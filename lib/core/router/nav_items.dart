@@ -29,13 +29,14 @@ List<String> primaryPaths(UserRole role) => switch (role) {
     '/academic',
     '/profile',
   ],
-  UserRole.lecturer => ['/dashboard', '/classes', '/profile'],
+  UserRole.lecturer => ['/dashboard', '/classes', '/attendance', '/profile'],
   UserRole.admin => ['/dashboard', '/profile', '/settings'],
 };
 
 List<String> sidebarPaths(UserRole role) => [
   for (final path in primaryPaths(role)) ...[
     if (role == UserRole.student && path == '/profile') ...[
+      '/attendance',
       '/study-plan',
       '/grades',
     ],

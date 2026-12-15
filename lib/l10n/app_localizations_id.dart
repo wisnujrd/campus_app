@@ -9,6 +9,159 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get attProject => 'Mode proyektor';
+
+  @override
+  String get attExitProject => 'Keluar dari mode proyektor';
+
+  @override
+  String get attDemo =>
+      'Simulasi lokal · Data hanya tersedia di aplikasi ini hingga dimulai ulang. Validasi dilakukan di perangkat.';
+
+  @override
+  String get attOpen => 'Buka sesi';
+
+  @override
+  String get attClose => 'Tutup sesi';
+
+  @override
+  String get attMeeting => 'Pertemuan';
+
+  @override
+  String get attMinutes => 'Durasi (menit)';
+
+  @override
+  String get attRadius => 'Radius (meter)';
+
+  @override
+  String get attLat => 'Lintang';
+
+  @override
+  String get attLon => 'Bujur';
+
+  @override
+  String get attUseLocation => 'Gunakan lokasi perangkat';
+
+  @override
+  String get attPoint =>
+      'Koordinat awal adalah contoh. Sesuaikan titik pusat untuk kelas ini.';
+
+  @override
+  String get attEmpty => 'Tidak ada sesi aktif.';
+
+  @override
+  String get attHistory => 'Riwayat kehadiran';
+
+  @override
+  String get attRecap => 'Rekap pertemuan';
+
+  @override
+  String get attPresent => 'Hadir';
+
+  @override
+  String get attNone => 'Belum tercatat';
+
+  @override
+  String get attEnded => 'Selesai';
+
+  @override
+  String get attSession => 'Sisa sesi';
+
+  @override
+  String get attCode => 'QR berganti dalam';
+
+  @override
+  String get attInside => 'Simulasi QR · Dalam radius';
+
+  @override
+  String get attOutside => 'Simulasi QR · Luar radius';
+
+  @override
+  String get attDevice => 'Kamera dan lokasi perangkat';
+
+  @override
+  String get attDemoMode => 'Simulasi';
+
+  @override
+  String get attDeviceMode => 'Perangkat';
+
+  @override
+  String get attScan =>
+      'Arahkan kamera ke QR sesi ini. Lokasi perangkat akan diperiksa setelah pemindaian.';
+
+  @override
+  String get attSuccess => 'Presensi berhasil dicatat.';
+
+  @override
+  String get attNoHistory => 'Belum ada pertemuan dengan sesi presensi.';
+
+  @override
+  String get attForbidden => 'Anda tidak mengampu kelas ini.';
+
+  @override
+  String get attNotEnrolled => 'Anda tidak terdaftar di kelas ini.';
+
+  @override
+  String get attInvalidSettings =>
+      'Periksa koordinat, durasi 1–1440 menit dan radius lebih dari 0 hingga 10.000 m.';
+
+  @override
+  String get attAlreadyOpen => 'Masih ada sesi aktif di kelas ini.';
+
+  @override
+  String get attClosed => 'Sesi telah ditutup.';
+
+  @override
+  String get attExpired => 'Waktu sesi telah habis.';
+
+  @override
+  String get attInvalidToken => 'QR tidak sesuai dengan sesi ini.';
+
+  @override
+  String get attExpiredToken => 'QR kedaluwarsa. Pindai QR terbaru.';
+
+  @override
+  String get attOutsideError => 'Lokasi berada di luar radius kelas.';
+
+  @override
+  String get attDuplicate => 'Kehadiran untuk pertemuan ini sudah tercatat.';
+
+  @override
+  String get attDenied =>
+      'Izin ditolak. Izinkan akses di pengaturan perangkat atau browser.';
+
+  @override
+  String get attUnsupported =>
+      'Perangkat atau browser tidak mendukung fitur ini.';
+
+  @override
+  String get attLocationOff => 'Aktifkan layanan lokasi perangkat.';
+
+  @override
+  String get attLocationFailed =>
+      'Lokasi tidak tersedia. Periksa izin, GPS atau koneksi HTTPS.';
+
+  @override
+  String get attCameraFailed =>
+      'Kamera tidak tersedia. Periksa izin kamera dan koneksi HTTPS.';
+
+  @override
+  String get attUnavailable =>
+      'Presensi tidak tersedia. Gunakan mode demo dan masuk kembali.';
+
+  @override
+  String get attLive => 'Sesi aktif';
+
+  @override
+  String get attClass => 'Kelas';
+
+  @override
+  String get attRetry => 'Coba lagi';
+
+  @override
+  String get attWaiting => 'Menunggu lokasi perangkat…';
+
+  @override
   String get searchLibrary => 'Cari mata kuliah atau materi';
 
   @override

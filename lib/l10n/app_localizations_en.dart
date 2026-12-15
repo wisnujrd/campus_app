@@ -9,6 +9,159 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get attProject => 'Projector mode';
+
+  @override
+  String get attExitProject => 'Exit projector mode';
+
+  @override
+  String get attDemo =>
+      'Local demo · Data stays in this app until restart. Validation runs on the client.';
+
+  @override
+  String get attOpen => 'Open session';
+
+  @override
+  String get attClose => 'Close session';
+
+  @override
+  String get attMeeting => 'Meeting';
+
+  @override
+  String get attMinutes => 'Duration (minutes)';
+
+  @override
+  String get attRadius => 'Radius (meters)';
+
+  @override
+  String get attLat => 'Latitude';
+
+  @override
+  String get attLon => 'Longitude';
+
+  @override
+  String get attUseLocation => 'Use device location';
+
+  @override
+  String get attPoint =>
+      'Initial coordinates are examples. Set the center for this class.';
+
+  @override
+  String get attEmpty => 'No active sessions.';
+
+  @override
+  String get attHistory => 'Attendance history';
+
+  @override
+  String get attRecap => 'Meeting reports';
+
+  @override
+  String get attPresent => 'Present';
+
+  @override
+  String get attNone => 'No record';
+
+  @override
+  String get attEnded => 'Ended';
+
+  @override
+  String get attSession => 'Session remaining';
+
+  @override
+  String get attCode => 'QR refresh in';
+
+  @override
+  String get attInside => 'Simulate QR · Inside radius';
+
+  @override
+  String get attOutside => 'Simulate QR · Outside radius';
+
+  @override
+  String get attDevice => 'Device camera and location';
+
+  @override
+  String get attDemoMode => 'Simulation';
+
+  @override
+  String get attDeviceMode => 'Device';
+
+  @override
+  String get attScan =>
+      'Point the camera at this session’s QR. Device location will be checked after scanning.';
+
+  @override
+  String get attSuccess => 'Attendance recorded.';
+
+  @override
+  String get attNoHistory => 'No meetings with attendance sessions yet.';
+
+  @override
+  String get attForbidden => 'You are not assigned to this class.';
+
+  @override
+  String get attNotEnrolled => 'You are not enrolled in this class.';
+
+  @override
+  String get attInvalidSettings =>
+      'Check coordinates, duration of 1–1440 minutes and radius above 0 up to 10,000 m.';
+
+  @override
+  String get attAlreadyOpen => 'This class already has an active session.';
+
+  @override
+  String get attClosed => 'The session is closed.';
+
+  @override
+  String get attExpired => 'The session has expired.';
+
+  @override
+  String get attInvalidToken => 'QR does not match this session.';
+
+  @override
+  String get attExpiredToken => 'QR expired. Scan the current code.';
+
+  @override
+  String get attOutsideError => 'Location is outside the class radius.';
+
+  @override
+  String get attDuplicate => 'Already checked in for this meeting.';
+
+  @override
+  String get attDenied =>
+      'Permission denied. Allow access in device or browser settings.';
+
+  @override
+  String get attUnsupported =>
+      'This device or browser does not support this feature.';
+
+  @override
+  String get attLocationOff => 'Turn on device location services.';
+
+  @override
+  String get attLocationFailed =>
+      'Location unavailable. Check permissions, GPS or HTTPS.';
+
+  @override
+  String get attCameraFailed =>
+      'Camera unavailable. Check camera access and HTTPS.';
+
+  @override
+  String get attUnavailable =>
+      'Attendance unavailable. Use demo mode and sign in again.';
+
+  @override
+  String get attLive => 'Active sessions';
+
+  @override
+  String get attClass => 'Class';
+
+  @override
+  String get attRetry => 'Retry';
+
+  @override
+  String get attWaiting => 'Waiting for device location…';
+
+  @override
   String get searchLibrary => 'Search courses or materials';
 
   @override

@@ -3,6 +3,7 @@ import 'package:campus_app/core/router/nav_items.dart';
 import 'package:campus_app/core/theme/app_theme.dart';
 import 'package:campus_app/features/academic/providers/academic_providers.dart';
 import 'package:campus_app/features/academic/repositories/academic_repository.dart';
+import 'package:campus_app/features/attendance/providers/attendance_providers.dart';
 import 'package:campus_app/features/auth/repositories/auth_repository.dart';
 import 'package:campus_app/features/classes/providers/lecturer_providers.dart';
 import 'package:campus_app/features/classes/repositories/lecturer_repository.dart';
@@ -62,6 +63,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           mockDatabaseProvider.overrideWithValue(db),
+          attendanceDemoProvider.overrideWithValue(true),
           authRepositoryProvider.overrideWithValue(MockAuthRepository(db)),
           academicRepositoryProvider.overrideWithValue(
             MockAcademicRepository(db, 'pr-student'),

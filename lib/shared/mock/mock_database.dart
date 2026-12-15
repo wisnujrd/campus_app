@@ -1,8 +1,13 @@
+import 'package:flutter/foundation.dart';
+import '../../features/attendance/services/attendance_services.dart';
+import '../../features/attendance/models/attendance.dart';
 import '../models/entities.dart';
 import '../models/user_role.dart';
 
 /// Single in-memory source for all demo data. Resets when the app restarts.
 class MockDatabase {
+  final attendanceRevision = ValueNotifier<int>(0);
+  final attendanceQr = DemoQr();
   MockDatabase() {
     _seed();
   }
@@ -48,6 +53,9 @@ class MockDatabase {
     Lecturer('lc-1', 'pr-lecturer', 'sp-if', '0312048901'),
   ];
 
+  final meetings = <String, ClassMeeting>{};
+  final attendanceSessions = <AttendanceSession>[];
+  final attendanceRecords = <AttendanceRecord>[];
   final courses = <Course>[];
   final classes = <CourseClass>[];
   final schedules = <ClassSchedule>[];

@@ -1,0 +1,21 @@
+import '../../../l10n/app_localizations.dart';
+import '../models/attendance.dart';
+
+String issueText(AppLocalizations l, AttendanceIssue issue) => switch (issue) {
+  AttendanceIssue.forbidden => l.attForbidden,
+  AttendanceIssue.notEnrolled => l.attNotEnrolled,
+  AttendanceIssue.invalidSettings => l.attInvalidSettings,
+  AttendanceIssue.alreadyOpen => l.attAlreadyOpen,
+  AttendanceIssue.closed => l.attClosed,
+  AttendanceIssue.expired => l.attExpired,
+  AttendanceIssue.invalidToken => l.attInvalidToken,
+  AttendanceIssue.expiredToken => l.attExpiredToken,
+  AttendanceIssue.outside => l.attOutsideError,
+  AttendanceIssue.duplicate => l.attDuplicate,
+  AttendanceIssue.denied => l.attDenied,
+  AttendanceIssue.unsupported => l.attUnsupported,
+  AttendanceIssue.locationOff => l.attLocationOff,
+  AttendanceIssue.locationFailed => l.attLocationFailed,
+  AttendanceIssue.cameraFailed => l.attCameraFailed,
+  AttendanceIssue.unavailable => l.attUnavailable,
+};

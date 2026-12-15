@@ -98,6 +98,294 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @attProject.
+  ///
+  /// In id, this message translates to:
+  /// **'Mode proyektor'**
+  String get attProject;
+
+  /// No description provided for @attExitProject.
+  ///
+  /// In id, this message translates to:
+  /// **'Keluar dari mode proyektor'**
+  String get attExitProject;
+
+  /// No description provided for @attDemo.
+  ///
+  /// In id, this message translates to:
+  /// **'Simulasi lokal · Data hanya tersedia di aplikasi ini hingga dimulai ulang. Validasi dilakukan di perangkat.'**
+  String get attDemo;
+
+  /// No description provided for @attOpen.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka sesi'**
+  String get attOpen;
+
+  /// No description provided for @attClose.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup sesi'**
+  String get attClose;
+
+  /// No description provided for @attMeeting.
+  ///
+  /// In id, this message translates to:
+  /// **'Pertemuan'**
+  String get attMeeting;
+
+  /// No description provided for @attMinutes.
+  ///
+  /// In id, this message translates to:
+  /// **'Durasi (menit)'**
+  String get attMinutes;
+
+  /// No description provided for @attRadius.
+  ///
+  /// In id, this message translates to:
+  /// **'Radius (meter)'**
+  String get attRadius;
+
+  /// No description provided for @attLat.
+  ///
+  /// In id, this message translates to:
+  /// **'Lintang'**
+  String get attLat;
+
+  /// No description provided for @attLon.
+  ///
+  /// In id, this message translates to:
+  /// **'Bujur'**
+  String get attLon;
+
+  /// No description provided for @attUseLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Gunakan lokasi perangkat'**
+  String get attUseLocation;
+
+  /// No description provided for @attPoint.
+  ///
+  /// In id, this message translates to:
+  /// **'Koordinat awal adalah contoh. Sesuaikan titik pusat untuk kelas ini.'**
+  String get attPoint;
+
+  /// No description provided for @attEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada sesi aktif.'**
+  String get attEmpty;
+
+  /// No description provided for @attHistory.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat kehadiran'**
+  String get attHistory;
+
+  /// No description provided for @attRecap.
+  ///
+  /// In id, this message translates to:
+  /// **'Rekap pertemuan'**
+  String get attRecap;
+
+  /// No description provided for @attPresent.
+  ///
+  /// In id, this message translates to:
+  /// **'Hadir'**
+  String get attPresent;
+
+  /// No description provided for @attNone.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum tercatat'**
+  String get attNone;
+
+  /// No description provided for @attEnded.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai'**
+  String get attEnded;
+
+  /// No description provided for @attSession.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa sesi'**
+  String get attSession;
+
+  /// No description provided for @attCode.
+  ///
+  /// In id, this message translates to:
+  /// **'QR berganti dalam'**
+  String get attCode;
+
+  /// No description provided for @attInside.
+  ///
+  /// In id, this message translates to:
+  /// **'Simulasi QR · Dalam radius'**
+  String get attInside;
+
+  /// No description provided for @attOutside.
+  ///
+  /// In id, this message translates to:
+  /// **'Simulasi QR · Luar radius'**
+  String get attOutside;
+
+  /// No description provided for @attDevice.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamera dan lokasi perangkat'**
+  String get attDevice;
+
+  /// No description provided for @attDemoMode.
+  ///
+  /// In id, this message translates to:
+  /// **'Simulasi'**
+  String get attDemoMode;
+
+  /// No description provided for @attDeviceMode.
+  ///
+  /// In id, this message translates to:
+  /// **'Perangkat'**
+  String get attDeviceMode;
+
+  /// No description provided for @attScan.
+  ///
+  /// In id, this message translates to:
+  /// **'Arahkan kamera ke QR sesi ini. Lokasi perangkat akan diperiksa setelah pemindaian.'**
+  String get attScan;
+
+  /// No description provided for @attSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Presensi berhasil dicatat.'**
+  String get attSuccess;
+
+  /// No description provided for @attNoHistory.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada pertemuan dengan sesi presensi.'**
+  String get attNoHistory;
+
+  /// No description provided for @attForbidden.
+  ///
+  /// In id, this message translates to:
+  /// **'Anda tidak mengampu kelas ini.'**
+  String get attForbidden;
+
+  /// No description provided for @attNotEnrolled.
+  ///
+  /// In id, this message translates to:
+  /// **'Anda tidak terdaftar di kelas ini.'**
+  String get attNotEnrolled;
+
+  /// No description provided for @attInvalidSettings.
+  ///
+  /// In id, this message translates to:
+  /// **'Periksa koordinat, durasi 1–1440 menit dan radius lebih dari 0 hingga 10.000 m.'**
+  String get attInvalidSettings;
+
+  /// No description provided for @attAlreadyOpen.
+  ///
+  /// In id, this message translates to:
+  /// **'Masih ada sesi aktif di kelas ini.'**
+  String get attAlreadyOpen;
+
+  /// No description provided for @attClosed.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi telah ditutup.'**
+  String get attClosed;
+
+  /// No description provided for @attExpired.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu sesi telah habis.'**
+  String get attExpired;
+
+  /// No description provided for @attInvalidToken.
+  ///
+  /// In id, this message translates to:
+  /// **'QR tidak sesuai dengan sesi ini.'**
+  String get attInvalidToken;
+
+  /// No description provided for @attExpiredToken.
+  ///
+  /// In id, this message translates to:
+  /// **'QR kedaluwarsa. Pindai QR terbaru.'**
+  String get attExpiredToken;
+
+  /// No description provided for @attOutsideError.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi berada di luar radius kelas.'**
+  String get attOutsideError;
+
+  /// No description provided for @attDuplicate.
+  ///
+  /// In id, this message translates to:
+  /// **'Kehadiran untuk pertemuan ini sudah tercatat.'**
+  String get attDuplicate;
+
+  /// No description provided for @attDenied.
+  ///
+  /// In id, this message translates to:
+  /// **'Izin ditolak. Izinkan akses di pengaturan perangkat atau browser.'**
+  String get attDenied;
+
+  /// No description provided for @attUnsupported.
+  ///
+  /// In id, this message translates to:
+  /// **'Perangkat atau browser tidak mendukung fitur ini.'**
+  String get attUnsupported;
+
+  /// No description provided for @attLocationOff.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktifkan layanan lokasi perangkat.'**
+  String get attLocationOff;
+
+  /// No description provided for @attLocationFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi tidak tersedia. Periksa izin, GPS atau koneksi HTTPS.'**
+  String get attLocationFailed;
+
+  /// No description provided for @attCameraFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamera tidak tersedia. Periksa izin kamera dan koneksi HTTPS.'**
+  String get attCameraFailed;
+
+  /// No description provided for @attUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Presensi tidak tersedia. Gunakan mode demo dan masuk kembali.'**
+  String get attUnavailable;
+
+  /// No description provided for @attLive.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi aktif'**
+  String get attLive;
+
+  /// No description provided for @attClass.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelas'**
+  String get attClass;
+
+  /// No description provided for @attRetry.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba lagi'**
+  String get attRetry;
+
+  /// No description provided for @attWaiting.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu lokasi perangkat…'**
+  String get attWaiting;
+
   /// No description provided for @searchLibrary.
   ///
   /// In id, this message translates to:

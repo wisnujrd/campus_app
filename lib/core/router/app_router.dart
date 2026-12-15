@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/attendance/pages/attendance_page.dart';
 import '../../features/academic/pages/academic_page.dart';
 import '../../features/auth/pages/login_page.dart';
 import '../../features/classes/pages/classes_page.dart';
@@ -50,6 +51,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   const StudentDashboard(),
                 '/elearning' when role == UserRole.student =>
                   const ElearningPage(),
+                '/attendance'
+                    when role == UserRole.student ||
+                        role == UserRole.lecturer =>
+                  const AttendancePage(),
                 '/schedule' when role == UserRole.student =>
                   const SchedulePage(),
                 '/grades' when role == UserRole.student => const GradesPage(),

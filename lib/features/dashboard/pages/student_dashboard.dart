@@ -128,7 +128,7 @@ class StudentDashboard extends ConsumerWidget {
               (Icons.calendar_month_outlined, l.schedule, '/schedule'),
               (Icons.school_outlined, l.academic, '/academic'),
               (Icons.menu_book_outlined, l.elearning, '/elearning'),
-              (Icons.tune_rounded, l.settings, '/settings'),
+              (Icons.qr_code_scanner, l.attendance, '/attendance'),
             ];
             final quick = LayoutBuilder(
               builder: (context, box) => Wrap(

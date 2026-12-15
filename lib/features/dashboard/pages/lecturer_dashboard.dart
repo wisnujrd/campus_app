@@ -41,7 +41,7 @@ class LecturerDashboard extends ConsumerWidget {
             );
             final menu = [
               (Icons.groups_outlined, l.classes, '/classes'),
-              (Icons.person_outline, l.profile, '/profile'),
+              (Icons.qr_code_scanner, l.attendance, '/attendance'),
               (Icons.tune_rounded, l.settings, '/settings'),
             ];
             return SingleChildScrollView(
