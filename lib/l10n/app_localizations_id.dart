@@ -296,4 +296,62 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get history => 'Riwayat KRS';
+
+  @override
+  String get classes => 'Kelas Saya';
+
+  @override
+  String get studentList => 'Mahasiswa';
+
+  @override
+  String get gradeTab => 'Nilai';
+
+  @override
+  String get searchStudent => 'Cari mahasiswa';
+
+  @override
+  String get enterScores => 'Input nilai';
+
+  @override
+  String get weights => 'Atur bobot';
+
+  @override
+  String get publishGrades => 'Publikasikan nilai';
+
+  @override
+  String get published => 'Dipublikasikan';
+
+  @override
+  String get finalScore => 'Nilai akhir';
+
+  @override
+  String get save => 'Simpan';
+
+  @override
+  String get notEntered => 'Belum lengkap';
+
+  @override
+  String get weightTotalErr => 'Bobot harus bilangan positif dan totalnya 100.';
+
+  @override
+  String get scoreRangeErr => 'Nilai harus 0 sampai 100.';
+
+  @override
+  String get incompleteErr => 'Masih ada nilai yang kosong.';
+
+  @override
+  String get lockedErr => 'Nilai sudah dipublikasikan dan dikunci.';
+
+  @override
+  String get publishConfirm =>
+      'Publikasikan nilai? Mahasiswa langsung bisa melihatnya.';
+
+  @override
+  String get savedOk => 'Tersimpan.';
+
+  @override
+  String get publishedOk => 'Nilai dipublikasikan.';
+
+  @override
+  String get teachingToday => 'Mengajar Hari Ini';
 }

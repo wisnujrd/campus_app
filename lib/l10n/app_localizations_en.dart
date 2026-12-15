@@ -296,4 +296,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get history => 'Plan history';
+
+  @override
+  String get classes => 'My classes';
+
+  @override
+  String get studentList => 'Students';
+
+  @override
+  String get gradeTab => 'Grades';
+
+  @override
+  String get searchStudent => 'Search students';
+
+  @override
+  String get enterScores => 'Enter scores';
+
+  @override
+  String get weights => 'Set weights';
+
+  @override
+  String get publishGrades => 'Publish grades';
+
+  @override
+  String get published => 'Published';
+
+  @override
+  String get finalScore => 'Final score';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get notEntered => 'Incomplete';
+
+  @override
+  String get weightTotalErr => 'Weights must be positive and total 100.';
+
+  @override
+  String get scoreRangeErr => 'Score must be between 0 and 100.';
+
+  @override
+  String get incompleteErr => 'Some scores are missing.';
+
+  @override
+  String get lockedErr => 'Published grades are locked.';
+
+  @override
+  String get publishConfirm =>
+      'Publish grades? Students will see them immediately.';
+
+  @override
+  String get savedOk => 'Saved.';
+
+  @override
+  String get publishedOk => 'Grades published.';
+
+  @override
+  String get teachingToday => 'Teaching today';
 }

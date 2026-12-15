@@ -661,6 +661,120 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Riwayat KRS'**
   String get history;
+
+  /// No description provided for @classes.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelas Saya'**
+  String get classes;
+
+  /// No description provided for @studentList.
+  ///
+  /// In id, this message translates to:
+  /// **'Mahasiswa'**
+  String get studentList;
+
+  /// No description provided for @gradeTab.
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai'**
+  String get gradeTab;
+
+  /// No description provided for @searchStudent.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari mahasiswa'**
+  String get searchStudent;
+
+  /// No description provided for @enterScores.
+  ///
+  /// In id, this message translates to:
+  /// **'Input nilai'**
+  String get enterScores;
+
+  /// No description provided for @weights.
+  ///
+  /// In id, this message translates to:
+  /// **'Atur bobot'**
+  String get weights;
+
+  /// No description provided for @publishGrades.
+  ///
+  /// In id, this message translates to:
+  /// **'Publikasikan nilai'**
+  String get publishGrades;
+
+  /// No description provided for @published.
+  ///
+  /// In id, this message translates to:
+  /// **'Dipublikasikan'**
+  String get published;
+
+  /// No description provided for @finalScore.
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai akhir'**
+  String get finalScore;
+
+  /// No description provided for @save.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan'**
+  String get save;
+
+  /// No description provided for @notEntered.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum lengkap'**
+  String get notEntered;
+
+  /// No description provided for @weightTotalErr.
+  ///
+  /// In id, this message translates to:
+  /// **'Bobot harus bilangan positif dan totalnya 100.'**
+  String get weightTotalErr;
+
+  /// No description provided for @scoreRangeErr.
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai harus 0 sampai 100.'**
+  String get scoreRangeErr;
+
+  /// No description provided for @incompleteErr.
+  ///
+  /// In id, this message translates to:
+  /// **'Masih ada nilai yang kosong.'**
+  String get incompleteErr;
+
+  /// No description provided for @lockedErr.
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai sudah dipublikasikan dan dikunci.'**
+  String get lockedErr;
+
+  /// No description provided for @publishConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Publikasikan nilai? Mahasiswa langsung bisa melihatnya.'**
+  String get publishConfirm;
+
+  /// No description provided for @savedOk.
+  ///
+  /// In id, this message translates to:
+  /// **'Tersimpan.'**
+  String get savedOk;
+
+  /// No description provided for @publishedOk.
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai dipublikasikan.'**
+  String get publishedOk;
+
+  /// No description provided for @teachingToday.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengajar Hari Ini'**
+  String get teachingToday;
 }
 
 class _AppLocalizationsDelegate
