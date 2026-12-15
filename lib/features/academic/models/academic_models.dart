@@ -1,0 +1,56 @@
+class GradeRow {
+  const GradeRow(this.code, this.name, this.credits, this.semester, this.score,
+      this.point);
+  final String code, name;
+  final int credits, semester;
+  final double score, point;
+  String get letter => point >= 4 ? 'A' : (point >= 3.7 ? 'A-' : 'B');
+}
+
+double gpaOf(Iterable<GradeRow> rows) {
+  final credits = rows.fold(0, (sum, r) => sum + r.credits);
+  if (credits == 0) return 0;
+  return rows.fold(0.0, (sum, r) => sum + r.point * r.credits) / credits;
+}
+
+class ClassInfo {
+  const ClassInfo({
+    required this.classId,
+    required this.code,
+    required this.name,
+    required this.credits,
+    required this.day,
+    required this.start,
+    required this.end,
+    required this.room,
+    required this.lecturer,
+    required this.capacity,
+    required this.filled,
+    required this.isRequired,
+    this.prerequisite,
+  });
+  final String classId, code, name, start, end, room, lecturer;
+  final int credits, day, capacity, filled;
+  final bool isRequired;
+  final String? prerequisite;
+}
+
+class AcademicData {
+  const AcademicData({
+    required this.now,
+    required this.grades,
+    required this.enrolled,
+    required this.offered,
+    required this.plannedIds,
+    required this.planStatus,
+    required this.history,
+    required this.maxCredits,
+  });
+  final DateTime now;
+  final List<GradeRow> grades;
+  final List<ClassInfo> enrolled, offered;
+  final Set<String> plannedIds;
+  final String planStatus;
+  final List<({String semesterId, String status})> history;
+  final int maxCredits;
+}

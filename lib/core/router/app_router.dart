@@ -1,7 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/academic/pages/academic_page.dart';
 import '../../features/auth/pages/login_page.dart';
+import '../../features/grades/pages/grades_page.dart';
+import '../../features/schedule/pages/schedule_page.dart';
+import '../../features/study_plan/pages/study_plan_page.dart';
 import '../../features/dashboard/pages/student_dashboard.dart';
 import '../../features/profile/pages/profile_page.dart';
 import '../../features/settings/pages/settings_page.dart';
@@ -39,6 +43,13 @@ final routerProvider = Provider<GoRouter>((ref) {
               builder: (_, __) => switch (item.path) {
                 '/dashboard' when role == UserRole.student =>
                   const StudentDashboard(),
+                '/schedule' when role == UserRole.student =>
+                  const SchedulePage(),
+                '/grades' when role == UserRole.student => const GradesPage(),
+                '/academic' when role == UserRole.student =>
+                  const AcademicPage(),
+                '/study-plan' when role == UserRole.student =>
+                  const StudyPlanPage(),
                 '/profile' => const ProfilePage(),
                 '/settings' => const SettingsPage(),
                 _ => ComingSoonView(item: item),

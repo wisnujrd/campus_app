@@ -50,6 +50,60 @@ class MockDatabase {
         'unpaid'),
   ];
 
+  static const krsSemesterId = 'sm-6';
+
+  /// Demo limit, not a campus rule.
+  static const maxCredits = 9;
+  final classInfo = <String,
+      ({
+    int capacity,
+    int filled,
+    bool isRequired,
+    String? prerequisite,
+    String lecturer
+  })>{};
+
+  void _offer() {
+    const lecturerNames = {
+      'cl-if501': 'Dr. Andi Wijaya, M.Kom.',
+      'cl-if502': 'Prof. Siti Rahma, Ph.D.',
+      'cl-if503': 'Dr. Rina Kartika, M.T.',
+    };
+    for (final entry in lecturerNames.entries) {
+      classInfo[entry.key] = (
+        capacity: 40,
+        filled: 32,
+        isRequired: true,
+        prerequisite: null,
+        lecturer: entry.value
+      );
+    }
+    studyPlans.add(const StudyPlan('pl-6', 'st-1', krsSemesterId, 'draft'));
+    const offered = [
+      ('IF601', 'Keamanan Siber', 3, 1, '08:00', '10:30', 25, true, 'IF402'),
+      ('IF602', 'Komputasi Awan', 3, 1, '09:00', '11:30', 20, false, null),
+      ('IF603', 'Proyek Perangkat Lunak', 3, 3, '08:00', '10:30', 18, true, 'IF503'),
+      ('IF604', 'Data Mining', 3, 4, '08:00', '10:30', 40, false, null),
+      ('IF605', 'Etika Profesi', 2, 5, '08:00', '09:40', 10, true, null),
+      ('IF606', 'Visi Komputer', 3, 2, '13:00', '15:30', 22, false, null),
+      ('IF607', 'Kewirausahaan', 2, 4, '13:00', '14:40', 12, false, null),
+    ];
+    for (final (code, name, credits, day, start, end, filled, req, pre)
+        in offered) {
+      final id = code.toLowerCase();
+      courses.add(Course('co-$id', code, name, credits));
+      classes.add(CourseClass('cl-$id', 'co-$id', krsSemesterId, 'A'));
+      schedules.add(ClassSchedule('sc-$id', 'cl-$id', 'A.201', day, start, end));
+      classInfo['cl-$id'] = (
+        capacity: 40,
+        filled: filled,
+        isRequired: req,
+        prerequisite: pre,
+        lecturer: 'Dr. Andi Wijaya, M.Kom.'
+      );
+    }
+  }
+
   String _enroll(String code, String name, int semester, [double? score]) {
     final id = code.toLowerCase();
     courses.add(Course('co-$id', code, name, 3));
@@ -89,6 +143,7 @@ class MockDatabase {
       schedules.add(
           ClassSchedule('sc-$code', classId, room, day, start, end));
     }
+    _offer();
     classLecturers.add((classId: 'cl-if501', lecturerId: 'lc-1'));
   }
 }

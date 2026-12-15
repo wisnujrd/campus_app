@@ -118,3 +118,32 @@ class HeaderStack extends StatelessWidget {
       );
   }
 }
+
+class BlueBanner extends StatelessWidget {
+  const BlueBanner(this.title, {super.key, this.subtitle});
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(bottom: AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        decoration: BoxDecoration(
+          gradient: AppColors.headerGradient,
+          borderRadius: BorderRadius.circular(AppRadius.header),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title,
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700)),
+            if (subtitle != null)
+              Text(subtitle!, style: const TextStyle(color: Colors.white)),
+          ],
+        ),
+      );
+}

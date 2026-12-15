@@ -33,9 +33,10 @@ class MockDashboardRepository implements DashboardRepository {
       points += grade.gradePoint * course.credits;
     }
 
-    final enrolled = db.studyPlanItems
-        .where((i) => planIds.contains(i.studyPlanId))
-        .map((i) => i.classId)
+    final enrolled = db.enrollments
+        .map((e) => db.studyPlanItems
+            .firstWhere((i) => i.id == e.studyPlanItemId)
+            .classId)
         .toSet();
     final schedule = db.schedules.firstWhere(
         (s) => s.dayOfWeek == db.now.weekday && enrolled.contains(s.classId));
@@ -48,7 +49,7 @@ class MockDashboardRepository implements DashboardRepository {
     return StudentSummary(
       fullName: profile.fullName,
       studyProgram: MockDatabase.studyProgramName,
-      semester: plans.length,
+      semester: plans.where((p) => p.status == 'approved').length,
       gpa: credits == 0 ? 0 : points / credits,
       creditsEarned: credits,
       creditsRequired: MockDatabase.requiredCredits,
