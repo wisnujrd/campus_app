@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ui.dart';
+import '../../finance/pages/payment_page.dart';
 import '../providers/dashboard_provider.dart';
 
 class StudentDashboard extends ConsumerWidget {
@@ -230,6 +231,7 @@ class StudentDashboard extends ConsumerWidget {
                   bill,
                   const SizedBox(height: AppSpacing.lg),
                 ],
+                if (bill == null) const TuitionLink(paidOnly: true),
                 quick,
               ],
             );

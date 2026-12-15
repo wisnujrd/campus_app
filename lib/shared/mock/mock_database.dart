@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../../features/attendance/services/attendance_services.dart';
 import '../../features/attendance/models/attendance.dart';
+import '../../features/finance/models/payment.dart';
 import '../models/entities.dart';
 import '../models/user_role.dart';
 
@@ -66,6 +67,7 @@ class MockDatabase {
   final gradeComponents = <GradeComponent>[];
   final grades = <Grade>[];
   final classLecturers = <({String classId, String lecturerId})>[];
+  final payments = <Payment>[];
   final bills = <Bill>[
     Bill(
       'bl-5',

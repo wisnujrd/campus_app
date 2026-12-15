@@ -9,6 +9,85 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get payDemo =>
+      'Tuition simulation. Use the demo controls to test transaction outcomes.';
+
+  @override
+  String get payEmpty => 'No tuition bills.';
+
+  @override
+  String get payDue => 'Due date';
+
+  @override
+  String get payBill => 'Bill details';
+
+  @override
+  String get payUnpaid => 'Unpaid';
+
+  @override
+  String get payPaid => 'Paid';
+
+  @override
+  String get payVa => 'Demo virtual account';
+
+  @override
+  String get payQris => 'Demo QRIS';
+
+  @override
+  String get payConfirm => 'Create a demo transaction?';
+
+  @override
+  String get payHistory => 'Transaction history';
+
+  @override
+  String get payReceipt => 'Demo payment receipt';
+
+  @override
+  String get payCheck => 'Check status';
+
+  @override
+  String get paySuccessDemo => 'Simulate success';
+
+  @override
+  String get payFailDemo => 'Simulate failure';
+
+  @override
+  String get payCancel => 'Cancel transaction';
+
+  @override
+  String get payCancelConfirm => 'Cancel this transaction?';
+
+  @override
+  String get payPending => 'Pending';
+
+  @override
+  String get paySuccess => 'Successful';
+
+  @override
+  String get payFailed => 'Failed';
+
+  @override
+  String get payExpired => 'Expired';
+
+  @override
+  String get payCancelled => 'Cancelled';
+
+  @override
+  String get payVaHelp =>
+      'Use this DEMO reference with the simulation controls. It cannot receive transfers.';
+
+  @override
+  String get payQrHelp =>
+      'This QRIS flow is simulated. Use the demo controls to complete it.';
+
+  @override
+  String get payError =>
+      'The transaction is unavailable or its status has changed.';
+
+  @override
+  String get payNoHistory => 'No transactions yet.';
+
+  @override
   String get attProject => 'Projector mode';
 
   @override

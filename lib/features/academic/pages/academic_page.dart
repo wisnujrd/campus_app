@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ui.dart';
 import '../../dashboard/providers/dashboard_provider.dart';
+import '../../finance/pages/payment_page.dart';
 import '../../grades/widgets/grade_list.dart';
 import '../models/academic_models.dart';
 import '../providers/academic_providers.dart';
@@ -74,6 +75,8 @@ class AcademicPage extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          const TuitionLink(),
           SectionTitle(l.services),
           CardGrid(
             minWidth: 136,

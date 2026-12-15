@@ -98,6 +98,156 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @payDemo.
+  ///
+  /// In id, this message translates to:
+  /// **'Simulasi UKT. Gunakan kontrol demo untuk menguji status transaksi.'**
+  String get payDemo;
+
+  /// No description provided for @payEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada tagihan UKT.'**
+  String get payEmpty;
+
+  /// No description provided for @payDue.
+  ///
+  /// In id, this message translates to:
+  /// **'Jatuh tempo'**
+  String get payDue;
+
+  /// No description provided for @payBill.
+  ///
+  /// In id, this message translates to:
+  /// **'Detail tagihan'**
+  String get payBill;
+
+  /// No description provided for @payUnpaid.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum lunas'**
+  String get payUnpaid;
+
+  /// No description provided for @payPaid.
+  ///
+  /// In id, this message translates to:
+  /// **'Lunas'**
+  String get payPaid;
+
+  /// No description provided for @payVa.
+  ///
+  /// In id, this message translates to:
+  /// **'Virtual Account simulasi'**
+  String get payVa;
+
+  /// No description provided for @payQris.
+  ///
+  /// In id, this message translates to:
+  /// **'QRIS simulasi'**
+  String get payQris;
+
+  /// No description provided for @payConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat transaksi simulasi?'**
+  String get payConfirm;
+
+  /// No description provided for @payHistory.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat transaksi'**
+  String get payHistory;
+
+  /// No description provided for @payReceipt.
+  ///
+  /// In id, this message translates to:
+  /// **'Bukti pembayaran simulasi'**
+  String get payReceipt;
+
+  /// No description provided for @payCheck.
+  ///
+  /// In id, this message translates to:
+  /// **'Periksa status'**
+  String get payCheck;
+
+  /// No description provided for @paySuccessDemo.
+  ///
+  /// In id, this message translates to:
+  /// **'Simulasikan berhasil'**
+  String get paySuccessDemo;
+
+  /// No description provided for @payFailDemo.
+  ///
+  /// In id, this message translates to:
+  /// **'Simulasikan gagal'**
+  String get payFailDemo;
+
+  /// No description provided for @payCancel.
+  ///
+  /// In id, this message translates to:
+  /// **'Batalkan transaksi'**
+  String get payCancel;
+
+  /// No description provided for @payCancelConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Batalkan transaksi ini?'**
+  String get payCancelConfirm;
+
+  /// No description provided for @payPending.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu pembayaran'**
+  String get payPending;
+
+  /// No description provided for @paySuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Berhasil'**
+  String get paySuccess;
+
+  /// No description provided for @payFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal'**
+  String get payFailed;
+
+  /// No description provided for @payExpired.
+  ///
+  /// In id, this message translates to:
+  /// **'Kedaluwarsa'**
+  String get payExpired;
+
+  /// No description provided for @payCancelled.
+  ///
+  /// In id, this message translates to:
+  /// **'Dibatalkan'**
+  String get payCancelled;
+
+  /// No description provided for @payVaHelp.
+  ///
+  /// In id, this message translates to:
+  /// **'Gunakan referensi DEMO ini di kontrol simulasi. Referensi tidak dapat ditransfer.'**
+  String get payVaHelp;
+
+  /// No description provided for @payQrHelp.
+  ///
+  /// In id, this message translates to:
+  /// **'QRIS ini berupa simulasi alur. Jalankan kontrol demo untuk menyelesaikannya.'**
+  String get payQrHelp;
+
+  /// No description provided for @payError.
+  ///
+  /// In id, this message translates to:
+  /// **'Transaksi tidak tersedia atau statusnya sudah berubah.'**
+  String get payError;
+
+  /// No description provided for @payNoHistory.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada transaksi.'**
+  String get payNoHistory;
+
   /// No description provided for @attProject.
   ///
   /// In id, this message translates to:

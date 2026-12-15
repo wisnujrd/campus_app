@@ -39,6 +39,7 @@ List<String> sidebarPaths(UserRole role) => [
       '/attendance',
       '/study-plan',
       '/grades',
+      '/finance',
     ],
     path,
   ],

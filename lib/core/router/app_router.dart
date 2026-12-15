@@ -6,6 +6,7 @@ import '../../features/academic/pages/academic_page.dart';
 import '../../features/auth/pages/login_page.dart';
 import '../../features/classes/pages/classes_page.dart';
 import '../../features/dashboard/pages/lecturer_dashboard.dart';
+import '../../features/finance/pages/payment_page.dart';
 import '../../features/grades/pages/grades_page.dart';
 import '../../features/elearning/pages/elearning_page.dart';
 import '../../features/schedule/pages/schedule_page.dart';
@@ -57,6 +58,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   const AttendancePage(),
                 '/schedule' when role == UserRole.student =>
                   const SchedulePage(),
+                '/finance' when role == UserRole.student => const PaymentPage(),
                 '/grades' when role == UserRole.student => const GradesPage(),
                 '/academic' when role == UserRole.student =>
                   const AcademicPage(),

@@ -91,3 +91,6 @@ Setelah persetujuan pengguna, prioritaskan tes isolasi dua mahasiswa, dua dosen 
 
 ## Tindak lanjut 2R-1
 Temuan di atas adalah baseline a8f4a2b sebelum remediasi. Lihat PROJECT_PROGRESS dan HANDOFF untuk hasil terbaru P1 nomor 2–3, konsistensi peserta, dashboard kosong dan kelulusan. P1 nomor 4 tetap menjadi lingkup integrasi produksi.
+
+## Tindak lanjut Stage 2R-2B
+Gap UKT mahasiswa ditangani dalam mode demo. Bundle lokal menghubungkan tagihan dan transaksi dari store yang sama. VA dan QRIS menggunakan instruksi serta kontrol demo. Persistensi server, webhook, sandbox gateway dan pemantauan admin tetap menjadi pekerjaan berikutnya.

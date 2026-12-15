@@ -9,6 +9,85 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get payDemo =>
+      'Simulasi UKT. Gunakan kontrol demo untuk menguji status transaksi.';
+
+  @override
+  String get payEmpty => 'Tidak ada tagihan UKT.';
+
+  @override
+  String get payDue => 'Jatuh tempo';
+
+  @override
+  String get payBill => 'Detail tagihan';
+
+  @override
+  String get payUnpaid => 'Belum lunas';
+
+  @override
+  String get payPaid => 'Lunas';
+
+  @override
+  String get payVa => 'Virtual Account simulasi';
+
+  @override
+  String get payQris => 'QRIS simulasi';
+
+  @override
+  String get payConfirm => 'Buat transaksi simulasi?';
+
+  @override
+  String get payHistory => 'Riwayat transaksi';
+
+  @override
+  String get payReceipt => 'Bukti pembayaran simulasi';
+
+  @override
+  String get payCheck => 'Periksa status';
+
+  @override
+  String get paySuccessDemo => 'Simulasikan berhasil';
+
+  @override
+  String get payFailDemo => 'Simulasikan gagal';
+
+  @override
+  String get payCancel => 'Batalkan transaksi';
+
+  @override
+  String get payCancelConfirm => 'Batalkan transaksi ini?';
+
+  @override
+  String get payPending => 'Menunggu pembayaran';
+
+  @override
+  String get paySuccess => 'Berhasil';
+
+  @override
+  String get payFailed => 'Gagal';
+
+  @override
+  String get payExpired => 'Kedaluwarsa';
+
+  @override
+  String get payCancelled => 'Dibatalkan';
+
+  @override
+  String get payVaHelp =>
+      'Gunakan referensi DEMO ini di kontrol simulasi. Referensi tidak dapat ditransfer.';
+
+  @override
+  String get payQrHelp =>
+      'QRIS ini berupa simulasi alur. Jalankan kontrol demo untuk menyelesaikannya.';
+
+  @override
+  String get payError =>
+      'Transaksi tidak tersedia atau statusnya sudah berubah.';
+
+  @override
+  String get payNoHistory => 'Belum ada transaksi.';
+
+  @override
   String get attProject => 'Mode proyektor';
 
   @override
