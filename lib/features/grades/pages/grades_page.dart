@@ -17,6 +17,7 @@ class GradesPage extends StatefulWidget {
 
 class _GradesPageState extends State<GradesPage> {
   int? _selected;
+  bool _trend = false;
 
   @override
   Widget build(BuildContext context) {
@@ -34,36 +35,121 @@ class _GradesPageState extends State<GradesPage> {
       return ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
-          BlueBanner(
-            '${l.ipk} ${gpaOf(data.grades).toStringAsFixed(2)}',
-            subtitle: '${l.totalCredits}: $credits',
-          ),
-          SectionTitle(l.trend),
-          for (final s in terms)
-            Row(
-              children: [
-                SizedBox(width: 96, child: Text('Semester $s')),
-                Expanded(
-                  child: LinearProgressIndicator(
-                    value: gpaOf(of(s)) / 4,
-                    minHeight: 10,
-                  ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l.grades,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                Text(gpaOf(of(s)).toStringAsFixed(2)),
+              ),
+              IconButton(
+                tooltip: l.trend,
+                icon: const Icon(Icons.insights_rounded),
+                onPressed: () => setState(() => _trend = !_trend),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: AppColors.headerGradient,
+              borderRadius: BorderRadius.circular(AppRadius.card),
+            ),
+            child: DefaultTextStyle(
+              style: const TextStyle(color: Colors.white, fontSize: 13),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.gpaTitle),
+                  Text(
+                    gpaOf(data.grades).toStringAsFixed(2),
+                    style: const TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const Divider(color: Colors.white24),
+                  Row(
+                    children: [
+                      for (final (label, value) in [
+                        ('${l.ips} · S$term', gpaOf(rows).toStringAsFixed(2)),
+                        (l.totalCredits, '$credits'),
+                        (l.classes, '${data.enrolled.length}'),
+                      ])
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(label),
+                              Text(
+                                value,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_trend) ...[
+            SectionTitle(l.trend),
+            AppCard(
+              child: Column(
+                children: [
+                  for (final s in terms)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        children: [
+                          SizedBox(width: 96, child: Text('Semester $s')),
+                          Expanded(
+                            child: LinearProgressIndicator(
+                              value: gpaOf(of(s)) / 4,
+                              minHeight: 10,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(gpaOf(of(s)).toStringAsFixed(2)),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.md),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              spacing: AppSpacing.sm,
+              children: [
+                for (final s in terms.reversed)
+                  ChoiceChip(
+                    label: Text(
+                      'Semester $s',
+                      style: TextStyle(
+                        color: s == term
+                            ? Theme.of(context).colorScheme.onPrimary
+                            : null,
+                      ),
+                    ),
+                    selectedColor: Theme.of(context).colorScheme.primary,
+                    shape: const StadiumBorder(),
+                    selected: s == term,
+                    onSelected: (_) => setState(() => _selected = s),
+                  ),
               ],
             ),
-          const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.sm,
-            children: [
-              for (final s in terms.reversed)
-                ChoiceChip(
-                  label: Text('Semester $s'),
-                  selected: s == term,
-                  onSelected: (_) => setState(() => _selected = s),
-                ),
-            ],
           ),
           SectionTitle(l.khs),
           Padding(

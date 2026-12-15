@@ -9,6 +9,12 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get searchLibrary => 'Cari mata kuliah atau materi';
+
+  @override
+  String get noMatches => 'Tidak ada hasil yang cocok.';
+
+  @override
   String get appName => 'KampusOne';
 
   @override

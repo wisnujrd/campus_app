@@ -26,11 +26,82 @@ class _SchedulePageState extends State<SchedulePage> {
       final monday = data.now.subtract(Duration(days: data.now.weekday - 1));
       DateTime date(int day) => monday.add(Duration(days: day - 1));
       final clock = DateFormat('HH:mm').format(data.now);
-      return ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+      return CampusPage(
+        title: l.schedule,
+        subtitle: DateFormat.yMMMM(locale).format(data.now),
+        trailing: IconButton(
+          tooltip: MaterialLocalizations.of(context).datePickerHelpText,
+          icon: const Icon(Icons.calendar_month_outlined, color: Colors.white),
+          onPressed: () async {
+            final picked = await showDatePicker(
+              context: context,
+              firstDate: date(1),
+              lastDate: date(5),
+              initialDate: date(selected),
+            );
+            if (!mounted || picked == null) return;
+            setState(() {
+              _day = picked.weekday;
+              _weekly = false;
+            });
+          },
+        ),
+        bottom: _weekly
+            ? null
+            : Row(
+                children: [
+                  for (var d = 1; d <= 5; d++)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        child: Material(
+                          color: d == selected
+                              ? Colors.white
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(12),
+                          clipBehavior: Clip.antiAlias,
+                          child: Semantics(
+                            selected: d == selected,
+                            button: true,
+                            child: InkWell(
+                              onTap: () => setState(() => _day = d),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 7,
+                                ),
+                                child: DefaultTextStyle(
+                                  style: TextStyle(
+                                    color: d == selected
+                                        ? AppColors.blue
+                                        : Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        DateFormat.E(locale).format(date(d)),
+                                      ),
+                                      Text(
+                                        '${date(d).day}',
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
         children: [
-          BlueBanner(l.schedule,
-              subtitle: DateFormat.yMMMM(locale).format(data.now)),
+          const SizedBox(height: 12),
           SegmentedButton<bool>(
             segments: [
               ButtonSegment(value: false, label: Text(l.daily)),
@@ -39,51 +110,65 @@ class _SchedulePageState extends State<SchedulePage> {
             selected: {_weekly},
             onSelectionChanged: (v) => setState(() => _weekly = v.first),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          if (!_weekly)
-            Wrap(spacing: AppSpacing.sm, children: [
-              for (var d = 1; d <= 5; d++)
-                ChoiceChip(
-                  label: Text(DateFormat('E d', locale).format(date(d))),
-                  selected: d == selected,
-                  onSelected: (_) => setState(() => _day = d),
-                ),
-            ]),
           for (var d = 1; d <= 5; d++)
             if (_weekly || d == selected) ...[
               SectionTitle(DateFormat.MMMMEEEEd(locale).format(date(d))),
               if (!data.enrolled.any((c) => c.day == d)) Text(l.noClass),
-              for (final c in data.enrolled.where((c) => c.day == d).toList()
-                ..sort((a, b) => a.start.compareTo(b.start)))
+              for (final c
+                  in data.enrolled.where((c) => c.day == d).toList()
+                    ..sort((a, b) => a.start.compareTo(b.start)))
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                   child: AppCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(c.name,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w700)),
+                        Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
+                            Text(
+                              c.name,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            StatusChip(
+                              d != data.now.weekday
+                                  ? l.scheduled
+                                  : clock.compareTo(c.end) > 0
+                                  ? l.done
+                                  : clock.compareTo(c.start) >= 0
+                                  ? l.ongoing
+                                  : l.next,
+                              color:
+                                  d == data.now.weekday &&
+                                      clock.compareTo(c.start) >= 0 &&
+                                      clock.compareTo(c.end) <= 0
+                                  ? AppColors.success
+                                  : AppColors.blue,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
                         Text(
-                            '${c.start} - ${c.end}, ${l.room} ${c.room}\n${c.lecturer}'),
+                          '${c.start} – ${c.end} · ${l.room} ${c.room}\n${c.lecturer}',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
                         const SizedBox(height: AppSpacing.sm),
-                        StatusChip(d != data.now.weekday
-                            ? l.scheduled
-                            : clock.compareTo(c.end) > 0
-                                ? l.done
-                                : clock.compareTo(c.start) >= 0
-                                    ? l.ongoing
-                                    : l.next),
-                        Wrap(children: [
-                          TextButton(
-                            onPressed: () => context.go('/attendance'),
-                            child: Text(l.attendance),
-                          ),
-                          TextButton(
-                            onPressed: () => context.go('/elearning'),
-                            child: Text(l.materials),
-                          ),
-                        ]),
+                        Wrap(
+                          children: [
+                            TextButton(
+                              onPressed: () => context.go('/attendance'),
+                              child: Text(l.attendance),
+                            ),
+                            TextButton(
+                              onPressed: () => context.go('/elearning'),
+                              child: Text(l.materials),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),

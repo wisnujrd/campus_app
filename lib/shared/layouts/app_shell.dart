@@ -30,16 +30,31 @@ class _AppShellState extends ConsumerState<AppShell> {
     final desktop = width >= AppBreakpoints.desktop;
     final compact = !desktop || _collapsed;
     final primary = [
-      for (final path in primaryPaths(role))
+      for (final path in (phone ? primaryPaths(role) : sidebarPaths(role)))
         items.firstWhere((i) => i.path == path),
     ];
-    final found = primary.indexWhere((i) => i.path == widget.path);
+    final selectedPath =
+        phone && const ['/grades', '/study-plan'].contains(widget.path)
+        ? '/academic'
+        : widget.path;
+    final found = primary.indexWhere((i) => i.path == selectedPath);
     final surface = Theme.of(context).colorScheme.surface;
 
     final content = Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: AppBreakpoints.content),
+        constraints: BoxConstraints(
+          maxWidth:
+              const [
+                '/profile',
+                '/settings',
+                '/schedule',
+                '/study-plan',
+                '/classes',
+              ].contains(widget.path)
+              ? 800
+              : AppBreakpoints.content,
+        ),
         child: widget.child,
       ),
     );
@@ -50,7 +65,9 @@ class _AppShellState extends ConsumerState<AppShell> {
                 ? content
                 : SafeArea(child: content),
             bottomNavigationBar: NavigationBar(
-              selectedIndex: found < 0 ? primary.length - 1 : found,
+              selectedIndex: found < 0
+                  ? primary.indexWhere((i) => i.path == '/profile')
+                  : found,
               onDestinationSelected: (i) => context.go(primary[i].path),
               destinations: [
                 for (final item in primary)
@@ -82,18 +99,40 @@ class _AppShellState extends ConsumerState<AppShell> {
                                     setState(() => _collapsed = !_collapsed),
                               ),
                             ),
-                          if (!compact)
-                            Padding(
-                              padding: const EdgeInsets.all(AppSpacing.md),
-                              child: Text(l.appName,
-                                  style: const TextStyle(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w800)),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.school_rounded,
+                                  size: 30,
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                                if (!compact) ...[
+                                  const SizedBox(width: 10),
+                                  Flexible(
+                                    child: Text(
+                                      l.appName,
+                                      style: TextStyle(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.primary,
+                                        fontSize: 21,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
+                          ),
+                          const Divider(),
                           for (final item in primary)
                             Padding(
                               padding: const EdgeInsets.only(
-                                  bottom: AppSpacing.xs),
+                                bottom: AppSpacing.xs,
+                              ),
                               child: compact
                                   ? IconButton(
                                       tooltip: item.label(l),
@@ -101,25 +140,29 @@ class _AppShellState extends ConsumerState<AppShell> {
                                       style: IconButton.styleFrom(
                                         backgroundColor:
                                             item.path == widget.path
-                                                ? Theme.of(context)
-                                                    .colorScheme
-                                                    .primaryContainer
-                                                : null,
+                                            ? Theme.of(
+                                                context,
+                                              ).colorScheme.primaryContainer
+                                            : null,
                                       ),
                                       icon: Icon(item.icon),
                                       onPressed: () => context.go(item.path),
                                     )
                                   : ListTile(
                                       selected: item.path == widget.path,
-                                      selectedTileColor: Theme.of(context)
-                                          .colorScheme
-                                          .primaryContainer,
+                                      selectedTileColor: Theme.of(
+                                        context,
+                                      ).colorScheme.primaryContainer,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(
-                                            AppRadius.control),
+                                          AppRadius.control,
+                                        ),
                                       ),
                                       leading: Icon(item.icon),
                                       title: Text(item.label(l)),
+                                      selectedColor: Theme.of(
+                                        context,
+                                      ).colorScheme.onPrimaryContainer,
                                       onTap: () => context.go(item.path),
                                     ),
                             ),
@@ -134,7 +177,11 @@ class _AppShellState extends ConsumerState<AppShell> {
           );
 
     return AppConfig.demoMode
-        ? Banner(message: 'DEMO', location: BannerLocation.bottomEnd, child: page)
+        ? Banner(
+            message: 'DEMO',
+            location: BannerLocation.bottomEnd,
+            child: page,
+          )
         : page;
   }
 }

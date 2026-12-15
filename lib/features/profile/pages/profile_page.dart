@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/router/nav_items.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/models/user_role.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../../../shared/widgets/ui.dart';
 
@@ -17,36 +18,70 @@ class ProfilePage extends ConsumerWidget {
     final role = ref.watch(sessionProvider);
     if (role == null) return const SizedBox.shrink();
     final main = primaryPaths(role);
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+    final profile = ref.watch(currentProfileProvider);
+    return CampusPage(
+      title: profile?.fullName ?? l.profile,
+      leading: const CircleAvatar(
+        radius: 28,
+        backgroundColor: Colors.white24,
+        child: Icon(Icons.person_outline, color: Colors.white, size: 32),
+      ),
+      subtitle: switch (role) {
+        UserRole.student => l.student,
+        UserRole.lecturer => l.lecturer,
+        UserRole.admin => l.admin,
+      },
       children: [
         SectionTitle(l.profile),
-        if (ref.watch(currentProfileProvider) case final user?)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: AppCard(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const CircleAvatar(child: Icon(Icons.person)),
-                title: Text(user.fullName),
-                subtitle: Text(user.email),
-              ),
+        if (profile != null)
+          AppCard(
+            child: Row(
+              children: [
+                Text(l.email, style: Theme.of(context).textTheme.bodySmall),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    profile.email,
+                    textAlign: TextAlign.end,
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                ),
+              ],
             ),
           ),
+        SectionTitle(l.settings),
         for (final item in navItems)
-          if (item.roles.contains(role) && !main.contains(item.path))
+          if (sidebarPaths(role).contains(item.path) &&
+              !main.contains(item.path))
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: AppCard(
                 onTap: () => context.go(item.path),
-                child: Row(children: [
-                  Icon(item.icon, color: Theme.of(context).colorScheme.primary),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(child: Text(item.label(l))),
-                  const Icon(Icons.chevron_right),
-                ]),
+                child: Row(
+                  children: [
+                    ServiceIcon(item.icon),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(item.label(l))),
+                    const Icon(Icons.chevron_right),
+                  ],
+                ),
               ),
             ),
+        ExpansionTile(
+          leading: const Icon(Icons.apps_rounded),
+          title: Text(l.more),
+          subtitle: Text(l.comingSoon),
+          children: [
+            for (final item in navItems)
+              if (item.roles.contains(role) &&
+                  !sidebarPaths(role).contains(item.path))
+                ListTile(
+                  leading: Icon(item.icon),
+                  title: Text(item.label(l)),
+                  onTap: () => context.go(item.path),
+                ),
+          ],
+        ),
         const SizedBox(height: AppSpacing.md),
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(

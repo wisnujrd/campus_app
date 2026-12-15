@@ -9,6 +9,12 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get searchLibrary => 'Search courses or materials';
+
+  @override
+  String get noMatches => 'No matching results.';
+
+  @override
   String get appName => 'KampusOne';
 
   @override

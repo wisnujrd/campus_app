@@ -56,11 +56,6 @@ class StudentDashboard extends ConsumerWidget {
                   ),
                 ),
                 round(
-                  Icons.auto_awesome_outlined,
-                  l.intelligence,
-                  '/intelligence',
-                ),
-                round(
                   Icons.notifications_outlined,
                   l.notifications,
                   '/notifications',
@@ -78,8 +73,8 @@ class StudentDashboard extends ConsumerWidget {
                     ],
                   ),
                   Text(
-                    'IPK ${d.gpa.toStringAsFixed(2)}',
-                    style: text.headlineMedium?.merge(bold),
+                    '${l.ipk} ${d.gpa.toStringAsFixed(2)}',
+                    style: text.headlineSmall?.merge(bold),
                   ),
                   const Divider(),
                   Row(
@@ -103,6 +98,7 @@ class StudentDashboard extends ConsumerWidget {
             final bill = d.billDueInDays == null
                 ? null
                 : AppCard(
+                    borderColor: scheme.primary.withValues(alpha: .18),
                     color: scheme.brightness == Brightness.light
                         ? AppColors.softBlue
                         : null,
@@ -114,22 +110,25 @@ class StudentDashboard extends ConsumerWidget {
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: Text(l.billDue(d.billDueInDays!), style: bold),
+                          child: Text(
+                            l.billDue(d.billDueInDays!),
+                            style: text.labelLarge,
+                          ),
                         ),
                         FilledButton(
                           onPressed: () => context.go('/finance'),
-                          child: Text(l.pay),
+                          child: Text(l.more),
                         ),
                       ],
                     ),
                   );
             final menu = [
               (Icons.fact_check_outlined, l.studyPlan, '/study-plan'),
-              (Icons.qr_code_scanner, l.attendance, '/attendance'),
-              (Icons.account_balance_wallet_outlined, l.finance, '/finance'),
               (Icons.stacked_line_chart, l.grades, '/grades'),
-              (Icons.menu_book_outlined, l.materials, '/elearning'),
-              (Icons.description_outlined, l.administration, '/administration'),
+              (Icons.calendar_month_outlined, l.schedule, '/schedule'),
+              (Icons.school_outlined, l.academic, '/academic'),
+              (Icons.menu_book_outlined, l.elearning, '/elearning'),
+              (Icons.tune_rounded, l.settings, '/settings'),
             ];
             final quick = LayoutBuilder(
               builder: (context, box) => Wrap(
@@ -143,17 +142,7 @@ class StudentDashboard extends ConsumerWidget {
                         onTap: () => context.go(path),
                         child: Column(
                           children: [
-                            Container(
-                              width: 56,
-                              height: 56,
-                              decoration: BoxDecoration(
-                                color: scheme.primary.withValues(alpha: 0.08),
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.card,
-                                ),
-                              ),
-                              child: Icon(icon, color: scheme.primary),
-                            ),
+                            ServiceIcon(icon),
                             const SizedBox(height: AppSpacing.sm),
                             Text(
                               label,
@@ -199,7 +188,7 @@ class StudentDashboard extends ConsumerWidget {
                           FilledButton.icon(
                             onPressed: () => context.go('/attendance'),
                             icon: const Icon(Icons.qr_code_scanner),
-                            label: Text(l.scanQr),
+                            label: Text(l.attendance),
                           ),
                       ],
                     ),
@@ -211,6 +200,7 @@ class StudentDashboard extends ConsumerWidget {
                     onAction: () => context.go('/elearning'),
                   ),
                   AppCard(
+                    onTap: () => context.go('/elearning'),
                     child: Row(
                       children: [
                         Icon(
@@ -252,7 +242,7 @@ class StudentDashboard extends ConsumerWidget {
                     children: [
                       gpa,
                       const SizedBox(height: AppSpacing.lg),
-                      if (box.maxWidth < 760) ...[
+                      if (box.maxWidth < 710) ...[
                         main,
                         agenda,
                       ] else

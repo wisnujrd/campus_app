@@ -26,3 +26,11 @@ Masih terbuka kebijakan skala nilai, kelulusan, pengulangan, batas SKS, reservas
 - Enrollment menjadi sumber roster dan jumlah peserta kelas aktif. reservedSeats mewakili kursi simulasi penawaran semester depan yang belum memiliki roster. Draft atau submitted tidak membuat enrollment.
 - Penugasan dosen diperiksa ulang untuk setiap mutasi. Komponen dan enrollment harus berasal dari kelas yang sama. Bobot diganti satu set lengkap agar kegagalan tidak menyisakan sebagian perubahan.
 - Profil tambahan adalah fixture mock untuk tes dan tidak memperluas daftar akun login demo. Otorisasi ini terbatas pada aplikasi simulasi.
+
+## Kontribusi dan tampilan setelah 2R-1
+Pengguna menyetujui integrasi selektif dan perubahan visual sebelum 2R-2. Sumber fungsi tetap workspace. ZIP hanya memasok pola pencarian kelas, kalender, tautan dan presentasi. Lihat CONTRIBUTION_AUDIT untuk konflik SQL serta versi. E-Learning hanya menampilkan enrollment dan metadata materi yang tersedia. Pencarian tidak menciptakan materi, progres, tugas atau hak akses.
+
+Gunakan panduan visual lampiran dan docs/design-system.md di ZIP sebagai acuan sementara karena screenshot belum tersedia. Komponen AppCard, BlueBanner, HeaderStack, ServiceIcon dan CardGrid menyatukan pola visual. Ponsel memakai tujuan utama tiap peran, tablet sidebar ikon mulai 600 px dan desktop sidebar dengan label mulai 1024 px. KRS dan nilai mahasiswa tersedia langsung di sidebar. Tujuan yang belum siap dikelompokkan di Profil > Lainnya dan tetap memiliki placeholder. Otorisasi tidak berubah.
+
+## Acuan visual download.png
+Gambar yang dilampirkan pengguna menggantikan acuan sementara unit 3 untuk tampilan mobile. Gunakan header terintegrasi, identitas akun aktif, ringkasan bertumpuk, kartu nilai berbaris dan pilihan tanggal pada header. Pertahankan sidebar dan grid untuk layar lebar. Tren nilai tetap dapat dibuka melalui ikon grafik. Ikuti layanan yang tersedia pada setiap peran. Contoh foto, label status, angka, progres, SSO, QR, pembayaran, dan tanda tangan pada gambar tidak memberi izin menambah data atau alur bisnis.

@@ -6,7 +6,7 @@ abstract final class AppColors {
   static const softBlue = Color(0xFFEFF6FF);
   static const pill = Color(0xFFDBEAFE);
   static const ink = Color(0xFF0F172A);
-  static const muted = Color(0xFF64748B);
+  static const muted = Color(0xFF586984);
   static const line = Color(0xFFE2E8F0);
   static const paper = Color(0xFFF8FAFC);
   static const success = Color(0xFF15803D);
@@ -19,7 +19,7 @@ abstract final class AppSpacing {
 }
 
 abstract final class AppRadius {
-  static const control = 12.0, card = 16.0, header = 28.0;
+  static const control = 12.0, card = 16.0, header = 22.0;
 }
 
 abstract final class AppElevation {

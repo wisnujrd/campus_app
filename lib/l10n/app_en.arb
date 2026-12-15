@@ -1,4 +1,6 @@
 {
+  "searchLibrary": "Search courses or materials",
+  "noMatches": "No matching results.",
   "@@locale": "en",
   "appName": "KampusOne",
   "dashboard": "Home",

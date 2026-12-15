@@ -6,6 +6,7 @@ import '../../features/auth/pages/login_page.dart';
 import '../../features/classes/pages/classes_page.dart';
 import '../../features/dashboard/pages/lecturer_dashboard.dart';
 import '../../features/grades/pages/grades_page.dart';
+import '../../features/elearning/pages/elearning_page.dart';
 import '../../features/schedule/pages/schedule_page.dart';
 import '../../features/study_plan/pages/study_plan_page.dart';
 import '../../features/dashboard/pages/student_dashboard.dart';
@@ -20,7 +21,9 @@ import 'nav_items.dart';
 String? guard(UserRole? role, String path) {
   if (role == null) return path == '/login' ? null : '/login';
   if (path == '/login' || path == '/') return '/dashboard';
-  final blocked = navItems.any((i) => i.path == path && !i.roles.contains(role));
+  final blocked = navItems.any(
+    (i) => i.path == path && !i.roles.contains(role),
+  );
   return blocked ? '/unauthorized' : null;
 }
 
@@ -45,6 +48,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               builder: (_, __) => switch (item.path) {
                 '/dashboard' when role == UserRole.student =>
                   const StudentDashboard(),
+                '/elearning' when role == UserRole.student =>
+                  const ElearningPage(),
                 '/schedule' when role == UserRole.student =>
                   const SchedulePage(),
                 '/grades' when role == UserRole.student => const GradesPage(),

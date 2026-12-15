@@ -98,6 +98,18 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @searchLibrary.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari mata kuliah atau materi'**
+  String get searchLibrary;
+
+  /// No description provided for @noMatches.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada hasil yang cocok.'**
+  String get noMatches;
+
   /// No description provided for @appName.
   ///
   /// In id, this message translates to:

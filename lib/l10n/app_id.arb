@@ -1,4 +1,6 @@
 {
+  "searchLibrary": "Cari mata kuliah atau materi",
+  "noMatches": "Tidak ada hasil yang cocok.",
   "@@locale": "id",
   "appName": "KampusOne",
   "dashboard": "Beranda",

@@ -1,26 +1,28 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ui.dart';
+import '../../dashboard/providers/dashboard_provider.dart';
 import '../../grades/widgets/grade_list.dart';
 import '../models/academic_models.dart';
 import '../providers/academic_providers.dart';
 
-class AcademicPage extends StatelessWidget {
+class AcademicPage extends ConsumerWidget {
   const AcademicPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final summary = ref.watch(studentSummaryProvider).asData?.value;
     final l = AppLocalizations.of(context);
     final services = [
       (Icons.fact_check_outlined, l.studyPlan, '/study-plan'),
-      (Icons.account_balance_wallet_outlined, l.finance, '/finance'),
+      (Icons.calendar_month_outlined, l.schedule, '/schedule'),
       (Icons.stacked_line_chart, l.grades, '/grades'),
-      (Icons.description_outlined, l.administration, '/administration'),
+      (Icons.menu_book_outlined, l.elearning, '/elearning'),
     ];
     return AcademicView((data) {
       final last = data.grades.isEmpty
@@ -33,53 +35,73 @@ class AcademicPage extends StatelessWidget {
       Widget stat(String label, String value) => Expanded(
         child: Column(
           children: [
-            Text(label, textAlign: TextAlign.center),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
             Text(
               value,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                fontSize: 20,
+                color: label == l.ipk
+                    ? Theme.of(context).colorScheme.primary
+                    : null,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ],
         ),
       );
-      return ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+      return CampusPage(
+        title: l.academic,
+        subtitle: summary == null
+            ? null
+            : '${summary.studyProgram} · Semester ${summary.semester}',
+        overlap: true,
         children: [
-          BlueBanner(l.academic),
           AppCard(
             child: Row(
               children: [
                 stat(l.ipk, gpaOf(data.grades).toStringAsFixed(2)),
                 stat(l.ips, gpaOf(rows).toStringAsFixed(2)),
-                stat(l.totalCredits, '$credits'),
+                stat(
+                  l.totalCredits,
+                  summary == null
+                      ? '$credits'
+                      : '$credits/${summary.creditsRequired}',
+                ),
               ],
             ),
           ),
           SectionTitle(l.services),
-          LayoutBuilder(
-            builder: (context, box) => Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
-                for (final (icon, label, path) in services)
-                  SizedBox(
-                    width: (box.maxWidth - AppSpacing.sm) / 2,
-                    child: AppCard(
-                      onTap: () => context.go(path),
-                      child: Column(
-                        children: [
-                          Icon(
-                            icon,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          Text(label, textAlign: TextAlign.center),
-                        ],
+          CardGrid(
+            minWidth: 136,
+            maxColumns: 4,
+            children: [
+              for (final (icon, label, path) in services)
+                AppCard(
+                  onTap: () => context.go(path),
+                  child: Row(
+                    children: [
+                      ServiceIcon(icon),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          label,
+                          style: Theme.of(context).textTheme.labelMedium,
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
-          SectionTitle(l.lastGrades),
+          SectionTitle(
+            l.lastGrades,
+            action: l.seeAll,
+            onAction: () => context.go('/grades'),
+          ),
           GradeList(rows),
         ],
       );

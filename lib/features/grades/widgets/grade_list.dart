@@ -12,28 +12,55 @@ class GradeList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Column(children: [
-      for (final r in rows)
-        Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-          child: AppCard(
-            child: Row(children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(r.name,
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
-                    Text(
-                        '${r.code}, ${r.credits} ${l.credits}, ${r.score.round()}'),
-                  ],
+    Widget entry(GradeRow r) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  r.name,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-              ),
-              StatusChip(r.letter,
-                  color: r.point >= 4 ? AppColors.success : AppColors.blueLight),
-            ]),
+                Text(
+                  '${r.code} · ${r.credits} ${l.credits} · ${r.score.round()}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
           ),
-        ),
-    ]);
+          StatusChip(
+            r.letter,
+            color: !r.passed
+                ? AppColors.danger
+                : r.point >= 4
+                ? AppColors.success
+                : AppColors.blueLight,
+          ),
+        ],
+      ),
+    );
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (box.maxWidth >= 640) {
+          return CardGrid(
+            children: [for (final row in rows) AppCard(child: entry(row))],
+          );
+        }
+        return AppCard(
+          child: Column(
+            children: [
+              for (final row in rows) ...[
+                if (row != rows.first) const Divider(height: 1),
+                entry(row),
+              ],
+            ],
+          ),
+        );
+      },
+    );
   }
 }

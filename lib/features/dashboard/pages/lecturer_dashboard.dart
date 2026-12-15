@@ -13,9 +13,11 @@ class LecturerDashboard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
+
     const bold = TextStyle(fontWeight: FontWeight.w700);
-    return ref.watch(lecturerProvider).when(
+    return ref
+        .watch(lecturerProvider)
+        .when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => Center(child: Text('$e')),
           data: (d) {
@@ -24,58 +26,74 @@ class LecturerDashboard extends ConsumerWidget {
                 if (c.info.day == d.now.weekday) c.info,
             ];
             Widget stat(String label, int value) => Expanded(
-                  child: Column(children: [
-                    Text('$value',
-                        style: const TextStyle(
-                            fontSize: 24, fontWeight: FontWeight.w700)),
-                    Text(label, textAlign: TextAlign.center),
-                  ]),
-                );
+              child: Column(
+                children: [
+                  Text(
+                    '$value',
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(label, textAlign: TextAlign.center),
+                ],
+              ),
+            );
             final menu = [
               (Icons.groups_outlined, l.classes, '/classes'),
-              (Icons.qr_code_scanner, l.attendance, '/attendance'),
-              (Icons.local_library_outlined, l.materials, '/elearning'),
-              (Icons.stacked_line_chart, l.gradeTab, '/classes'),
+              (Icons.person_outline, l.profile, '/profile'),
+              (Icons.tune_rounded, l.settings, '/settings'),
             ];
             return SingleChildScrollView(
               child: HeaderStack(
-                header: Row(children: [
-                  const CircleAvatar(
-                    radius: 24,
-                    backgroundColor: Colors.white24,
-                    child: Icon(Icons.person, color: Colors.white),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('${l.hello}, ${d.name}',
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700)),
-                        Text('NIDN ${d.nidn}',
-                            style: const TextStyle(color: Colors.white)),
-                      ],
+                header: Row(
+                  children: [
+                    const CircleAvatar(
+                      radius: 24,
+                      backgroundColor: Colors.white24,
+                      child: Icon(Icons.person, color: Colors.white),
                     ),
-                  ),
-                  IconButton.filled(
-                    tooltip: l.notifications,
-                    style:
-                        IconButton.styleFrom(backgroundColor: Colors.white24),
-                    color: Colors.white,
-                    icon: const Icon(Icons.notifications_outlined),
-                    onPressed: () => context.go('/notifications'),
-                  ),
-                ]),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${l.hello}, ${d.name}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            'NIDN ${d.nidn}',
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton.filled(
+                      tooltip: l.notifications,
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.white24,
+                      ),
+                      color: Colors.white,
+                      icon: const Icon(Icons.notifications_outlined),
+                      onPressed: () => context.go('/notifications'),
+                    ),
+                  ],
+                ),
                 overlap: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     AppCard(
-                      child: Row(children: [
-                        stat(l.classes, d.classes.length),
-                        stat(l.studentList, d.studentCount),
-                      ]),
+                      onTap: () => context.go('/classes'),
+                      child: Row(
+                        children: [
+                          stat(l.classes, d.classes.length),
+                          stat(l.studentList, d.studentCount),
+                        ],
+                      ),
                     ),
                     SectionTitle(l.teachingToday),
                     if (today.isEmpty) Text(l.noClass),
@@ -96,16 +114,22 @@ class LecturerDashboard extends ConsumerWidget {
                         children: [
                           for (final (icon, label, path) in menu)
                             SizedBox(
-                              width: box.maxWidth / 4,
+                              width: box.maxWidth / menu.length,
                               child: InkWell(
                                 onTap: () => context.go(path),
-                                child: Column(children: [
-                                  Icon(icon, color: scheme.primary),
-                                  Text(label,
+                                child: Column(
+                                  children: [
+                                    ServiceIcon(icon),
+                                    const SizedBox(height: AppSpacing.sm),
+                                    Text(
+                                      label,
                                       textAlign: TextAlign.center,
-                                      style:
-                                          Theme.of(context).textTheme.labelMedium),
-                                ]),
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.labelMedium,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                         ],
