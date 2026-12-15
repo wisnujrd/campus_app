@@ -1,7 +1,7 @@
 import '../../../shared/models/entities.dart';
 import '../../academic/models/academic_models.dart';
 
-enum GradeIssue { weightTotal, scoreRange, incomplete, locked }
+enum GradeIssue { unauthorized, weightTotal, scoreRange, incomplete, locked }
 
 class GradeFailure implements Exception {
   GradeFailure(this.issue);

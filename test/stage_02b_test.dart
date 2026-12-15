@@ -5,15 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('KRS rules and submission', () async {
-    final repo = MockAcademicRepository(MockDatabase());
+    final repo = MockAcademicRepository(MockDatabase(), 'pr-student');
     var data = await repo.load();
-    final passed = data.grades.map((g) => g.code).toSet();
+    final passed = data.passedCodes;
     KrsIssue? issue(String code, List<String> chosen) => krsIssue(
-          data.offered.firstWhere((c) => c.code == code),
-          data.offered.where((c) => chosen.contains(c.code)),
-          passed,
-          data.maxCredits,
-        );
+      data.offered.firstWhere((c) => c.code == code),
+      data.offered.where((c) => chosen.contains(c.code)),
+      passed,
+      data.maxCredits,
+    );
     expect(issue('IF601', []), isNull);
     expect(issue('IF602', ['IF601']), KrsIssue.conflict);
     expect(issue('IF603', []), KrsIssue.prerequisite);

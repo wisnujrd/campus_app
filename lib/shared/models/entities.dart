@@ -5,8 +5,14 @@ class Profile {
 }
 
 class Student {
-  const Student(this.id, this.profileId, this.studyProgramId, this.advisorId,
-      this.nim, this.entryYear);
+  const Student(
+    this.id,
+    this.profileId,
+    this.studyProgramId,
+    this.advisorId,
+    this.nim,
+    this.entryYear,
+  );
   final String id, profileId, studyProgramId, advisorId, nim;
   final int entryYear;
 }
@@ -28,8 +34,14 @@ class CourseClass {
 }
 
 class ClassSchedule {
-  const ClassSchedule(this.id, this.classId, this.roomCode, this.dayOfWeek,
-      this.startTime, this.endTime);
+  const ClassSchedule(
+    this.id,
+    this.classId,
+    this.roomCode,
+    this.dayOfWeek,
+    this.startTime,
+    this.endTime,
+  );
   final String id, classId, roomCode, startTime, endTime;
   final int dayOfWeek;
 }
@@ -55,16 +67,28 @@ class FinalGrade {
   final double finalScore;
 
   /// Demo grade scale, not an official campus rule.
-  double get gradePoint => finalScore >= 85
+  static const demoPassScore = 60;
+  static bool isPassing(double score) => score >= demoPassScore && score <= 100;
+  bool get passed => isPassing(finalScore);
+
+  double get gradePoint => !passed
+      ? 0.0
+      : finalScore >= 85
       ? 4.0
       : finalScore >= 80
-          ? 3.7
-          : 3.0;
+      ? 3.7
+      : 3.0;
 }
 
 class Bill {
-  const Bill(this.id, this.studentId, this.semesterId, this.totalAmount,
-      this.dueDate, this.status);
+  const Bill(
+    this.id,
+    this.studentId,
+    this.semesterId,
+    this.totalAmount,
+    this.dueDate,
+    this.status,
+  );
   final String id, studentId, semesterId, status;
   final int totalAmount;
   final DateTime dueDate;

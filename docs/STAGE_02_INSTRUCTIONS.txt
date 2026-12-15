@@ -1,0 +1,52 @@
+STAGE 2 — UI & INTERACTIVE IMPLEMENTATION
+Versi ringkas rekonstruksi dari prompt Stage 2 dalam percakapan; gunakan untuk audit, bukan instruksi mengulang tahap yang selesai.
+
+1. Tujuan dan konteks
+Lanjutkan campus_app/KampusOne setelah Stage 1 dan UI redesign. Lengkapi halaman, navigasi, interaksi, state management dan simulasi bisnis. Baca PROJECT_INSTRUCTIONS.txt dan source code aktual. Pertahankan desain terbaru, requirement, ERD, stack dan arsitektur. Jangan mengulang Stage 1. Gunakan komponen, logo, warna, tipografi, spacing, radius, tema dan navigasi yang tersedia. Perbaiki overflow dan aksesibilitas seperlunya; desktop tidak sekadar memperbesar layout mobile.
+
+2. Arsitektur
+Flutter 3.35.4, Dart 3.9.2, Supabase, PostgreSQL, Riverpod, GoRouter, Repository Pattern, Feature-First, Flutter Localization, Intl. Setiap fitur: models, repositories, providers, pages, widgets. UI -> Riverpod -> repository interface -> mock repository. Siapkan interface untuk Supabase berikutnya. Jangan menaruh business logic atau seluruh mock data dalam widget.
+
+3. Stage 2A — Authentication, navigation, shared mock data
+Role student, lecturer, admin. Login demo email/password, validasi, error, redirect dashboard sesuai role, logout, route guard. Tidak ada registrasi publik. Akun mahasiswa/dosen dibuat admin. Dokumentasikan akun demo. Mode demo eksplisit dan bukan bypass produksi. Shared mock store dengan ID dan relasi konsisten; dokumentasikan persistensi setelah restart.
+
+4. Stage 2B — Student Features
+Dashboard: identitas, NIM, prodi, semester, IPS/IPK, SKS, jadwal hari ini/berikutnya, KRS, pembayaran, presensi, deadline, materi, pengumuman, quick access yang berfungsi.
+KRS: daftar/search/filter/detail mata kuliah, pilih kelas, tambah/hapus, total SKS, batas SKS, prasyarat, bentrok jadwal, kuota, draft, pengajuan, status, riwayat. Status draft/submitted/revision_required/approved/rejected. Approval menghasilkan enrollment; jadwal mengikuti enrollment. Kebijakan yang belum ditetapkan menjadi konfigurasi demo.
+Jadwal: harian/mingguan, tanggal, mata kuliah, dosen, jam, ruang, detail pertemuan, status, navigasi presensi/materi.
+Nilai: filter semester, detail komponen, IPS/IPK berbobot SKS, SKS lulus, grafik, simulasi jika memungkinkan; hanya nilai sendiri yang dipublikasikan.
+Presensi: daftar kelas, riwayat, persentase, detail, scan QR, status dan countdown, simulasi validasi QR/geofence. Skenario valid, kedaluwarsa, luar radius, ganda, sesi ditutup. QR dinamis interval awal 30 detik. Bukan keamanan backend nyata.
+UKT: ringkasan, tagihan aktif/detail, riwayat, status, metode VA/QRIS, simulasi cicilan dan checkout, berhasil/pending/gagal. Nominal rupiah konsisten; perubahan status memperbarui dashboard. Tidak ada transaksi nyata.
+E-learning: kelas yang diikuti, detail, pertemuan 1–16, topik, PDF/PPT/video/referensi, progress, penanda selesai, catatan pribadi, tugas, detail, deadline, status submission. Jangan menampilkan file palsu sebagai unduhan nyata.
+Surat digital: jenis, form, validasi, riwayat, status, detail; belum tanda tangan resmi atau QR verifikasi resmi.
+Notifikasi: daftar, kategori, read/unread, tandai satu/semua, jumlah unread, navigasi terkait; belum push notification nyata.
+Profil/settings: informasi mahasiswa dan akademik, foto, bahasa, tema, preferensi notifikasi, simulasi ubah password jika tersedia, logout.
+
+5. Stage 2C — Lecturer Features
+Dashboard: identitas, jadwal, kelas, jumlah mahasiswa, sesi aktif, tugas belum dinilai, materi, quick access.
+Class management: kelas yang diampu, detail, mahasiswa, jadwal, pertemuan.
+Attendance: buka/tutup sesi, durasi, radius geofence, QR dinamis demo, countdown, mahasiswa hadir, rekap.
+Grades: mahasiswa per kelas, komponen, input/edit, validasi rentang dan total bobot, nilai akhir, publikasi.
+Learning: pertemuan, tambah/edit/hapus materi dengan konfirmasi, simulasi upload, jadwal publikasi, tugas, submission dan feedback. Dosen hanya mengelola kelas sendiri. Profil/settings menggunakan fondasi yang tersedia.
+Integrasi: sesi dosen terlihat mahasiswa terdaftar; presensi mahasiswa masuk rekap dosen; nilai dan materi terpublikasi terlihat mahasiswa; tugas/feedback dan dashboard konsisten.
+
+6. Stage 2D — Admin Features
+Dashboard: jumlah mahasiswa/dosen/prodi/kelas aktif, KRS pending, ringkasan pembayaran, statistik, aktivitas.
+User management: daftar mahasiswa/dosen, search/filter, tambah/edit, aktif/nonaktif, role, detail. Hanya mock repository; akun nyata melalui backend aman nanti.
+Master data: fakultas, prodi, tahun akademik, semester, kurikulum, mata kuliah, kelas, ruang, jadwal; search/filter/CRUD demo.
+KRS approval: daftar, filter status, detail mahasiswa dan item/SKS, approve/reject/revision, catatan admin. Sinkron dengan KRS mahasiswa.
+Finance: daftar tagihan, search/filter, detail, tambah tagihan, status, transaksi, ringkasan.
+Announcement: daftar, tambah/edit/hapus, target role, publikasi demo.
+
+7. Shared data
+Entitas: profiles, roles, user_roles, students, lecturers, study_programs, academic_years, semesters, courses, course_classes, class_schedules, study_plans, study_plan_items, study_plan_approvals, class_enrollments, class_meetings, attendance_sessions, attendance_records, grade_components, grades, final_grades, bills, payments, learning_materials, learning_progress, notifications, announcements. ID dan relasi konsisten. KRS/jadwal/kelas/materi/presensi/nilai/tagihan/dashboard harus memakai sumber yang sama, bukan dummy terpisah per halaman.
+
+8. Stage 2E — Integration & Testing
+Navigation, search, filter, sorting, validation, confirmation, dropdown, tabs, loading/empty/error/success/disabled states, refresh, status update, CRUD demo. Tombol utama berfungsi; fitur di luar scope diberi status jujur. Localization Indonesia/Inggris untuk teks baru, light/dark mode, responsive desktop/tablet/mobile/Android, tanpa overflow; tabel dan form usable.
+Acceptance: kompilasi, desain tetap, dashboard tiga role, navigasi dan interaksi MVP, shared data konsisten, perubahan lintas halaman/role, role guard demo, bilingual, responsive, repository siap integrasi. Jalankan flutter pub get, flutter gen-l10n, dart format lib, flutter analyze, flutter test jika relevan dan tersedia. Catat hasil aktual; jangan klaim runtime berhasil jika belum diuji.
+
+9. Batasan
+Tidak ada deployment database remote, SQL migration remote, auth produksi, akun Supabase nyata, payment gateway produksi, validasi presensi server-side nyata, push notification nyata, AI API, PDDikti, tanda tangan digital resmi, multi-tenant lengkap. Jangan mengubah config.json, memasukkan secret key, menghapus data Supabase, mengganti struktur yang disepakati, commit/push tanpa persetujuan.
+
+10. Output dan kesinambungan
+Prompt awal Claude Web meminta ZIP file baru/diubah, source lengkap, path relatif root, pubspec hanya jika berubah, tanpa .git/.dart_tool/build/config.json/secret. README berisi daftar perubahan, dependency, akun demo, cara run, fitur dan simulasi, pengujian aktual, keterbatasan. Substage 2A–2E dapat dikerjakan terpisah. Untuk Codex VS Code sekarang, gunakan workspace langsung sesuai persetujuan pengguna; ZIP tidak diperlukan. Audit dan dokumentasikan dahulu, jangan mengulang tahap selesai atau lanjut 2D sebelum konfirmasi. Perbarui progress/handoff per unit pekerjaan.

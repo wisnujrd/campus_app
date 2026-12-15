@@ -23,27 +23,36 @@ class AcademicPage extends StatelessWidget {
       (Icons.description_outlined, l.administration, '/administration'),
     ];
     return AcademicView((data) {
-      final last = data.grades.map((g) => g.semester).reduce(max);
+      final last = data.grades.isEmpty
+          ? null
+          : data.grades.map((g) => g.semester).reduce(max);
       final rows = data.grades.where((g) => g.semester == last).toList();
-      final credits = data.grades.fold(0, (sum, g) => sum + g.credits);
+      final credits = data.grades
+          .where((g) => g.passed)
+          .fold(0, (sum, g) => sum + g.credits);
       Widget stat(String label, String value) => Expanded(
-            child: Column(children: [
-              Text(label, textAlign: TextAlign.center),
-              Text(value,
-                  style: const TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.w700)),
-            ]),
-          );
+        child: Column(
+          children: [
+            Text(label, textAlign: TextAlign.center),
+            Text(
+              value,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+      );
       return ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
           BlueBanner(l.academic),
           AppCard(
-            child: Row(children: [
-              stat(l.ipk, gpaOf(data.grades).toStringAsFixed(2)),
-              stat(l.ips, gpaOf(rows).toStringAsFixed(2)),
-              stat(l.totalCredits, '$credits'),
-            ]),
+            child: Row(
+              children: [
+                stat(l.ipk, gpaOf(data.grades).toStringAsFixed(2)),
+                stat(l.ips, gpaOf(rows).toStringAsFixed(2)),
+                stat(l.totalCredits, '$credits'),
+              ],
+            ),
           ),
           SectionTitle(l.services),
           LayoutBuilder(
@@ -56,11 +65,15 @@ class AcademicPage extends StatelessWidget {
                     width: (box.maxWidth - AppSpacing.sm) / 2,
                     child: AppCard(
                       onTap: () => context.go(path),
-                      child: Column(children: [
-                        Icon(icon,
-                            color: Theme.of(context).colorScheme.primary),
-                        Text(label, textAlign: TextAlign.center),
-                      ]),
+                      child: Column(
+                        children: [
+                          Icon(
+                            icon,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          Text(label, textAlign: TextAlign.center),
+                        ],
+                      ),
                     ),
                   ),
               ],

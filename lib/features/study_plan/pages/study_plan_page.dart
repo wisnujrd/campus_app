@@ -25,11 +25,13 @@ class _StudyPlanPageState extends ConsumerState<StudyPlanPage> {
         content: Text(l.submitConfirm),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(dialog, false),
-              child: Text(l.cancel)),
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(l.cancel),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(dialog, true),
-              child: Text(l.submit)),
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(l.submit),
+          ),
         ],
       ),
     );
@@ -40,29 +42,35 @@ class _StudyPlanPageState extends ConsumerState<StudyPlanPage> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     String status(String s) => switch (s) {
-          'submitted' => l.submitted,
-          'approved' => l.approved,
-          'revision_required' => l.revision,
-          'rejected' => l.rejected,
-          _ => l.draft,
-        };
+      'submitted' => l.submitted,
+      'approved' => l.approved,
+      'revision_required' => l.revision,
+      'rejected' => l.rejected,
+      _ => l.draft,
+    };
     return AcademicView((data) {
       final chosen = data.offered
           .where((c) => data.plannedIds.contains(c.classId))
           .toList();
       final total = chosen.fold(0, (sum, c) => sum + c.credits);
-      final passed = data.grades.map((g) => g.code).toSet();
-      final editable = data.planStatus == 'draft' ||
-          data.planStatus == 'revision_required';
-      final shown = data.offered.where((c) =>
-          '${c.code} ${c.name}'.toLowerCase().contains(_query.toLowerCase()) &&
-          (_required == null || c.isRequired == _required));
+      final passed = data.passedCodes;
+      final editable =
+          data.planStatus == 'draft' || data.planStatus == 'revision_required';
+      final shown = data.offered.where(
+        (c) =>
+            '${c.code} ${c.name}'.toLowerCase().contains(
+              _query.toLowerCase(),
+            ) &&
+            (_required == null || c.isRequired == _required),
+      );
       return ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
-          BlueBanner('${l.studyPlan} Semester 6',
-              subtitle:
-                  '$total / ${data.maxCredits} ${l.credits}, ${status(data.planStatus)}'),
+          BlueBanner(
+            '${l.studyPlan} Semester 6',
+            subtitle:
+                '$total / ${data.maxCredits} ${l.credits}, ${status(data.planStatus)}',
+          ),
           if (editable) Text(l.autosaved),
           const SizedBox(height: AppSpacing.sm),
           TextField(
@@ -74,18 +82,21 @@ class _StudyPlanPageState extends ConsumerState<StudyPlanPage> {
             onChanged: (v) => setState(() => _query = v),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Wrap(spacing: AppSpacing.sm, children: [
-            for (final (value, label) in [
-              (null, l.all),
-              (true, l.mandatory),
-              (false, l.elective),
-            ])
-              ChoiceChip(
-                label: Text(label),
-                selected: _required == value,
-                onSelected: (_) => setState(() => _required = value),
-              ),
-          ]),
+          Wrap(
+            spacing: AppSpacing.sm,
+            children: [
+              for (final (value, label) in [
+                (null, l.all),
+                (true, l.mandatory),
+                (false, l.elective),
+              ])
+                ChoiceChip(
+                  label: Text(label),
+                  selected: _required == value,
+                  onSelected: (_) => setState(() => _required = value),
+                ),
+            ],
+          ),
           const SizedBox(height: AppSpacing.sm),
           for (final c in shown)
             () {
@@ -93,35 +104,36 @@ class _StudyPlanPageState extends ConsumerState<StudyPlanPage> {
               final issue = planned
                   ? null
                   : krsIssue(c, chosen, passed, data.maxCredits);
-              final day = DateFormat.E(l.localeName)
-                  .format(DateTime(2026, 12, 13 + c.day));
+              final day = DateFormat.E(
+                l.localeName,
+              ).format(DateTime(2026, 12, 13 + c.day));
               return Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: AppCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${c.code} ${c.name} (${c.credits} ${l.credits})',
-                          style: const TextStyle(fontWeight: FontWeight.w700)),
                       Text(
-                          '$day ${c.start} - ${c.end}, ${l.room} ${c.room}\n${c.lecturer}\n${l.seats}: ${c.filled}/${c.capacity}, ${l.prereq}: ${c.prerequisite ?? '-'}'),
+                        '${c.code} ${c.name} (${c.credits} ${l.credits})',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      Text(
+                        '$day ${c.start} - ${c.end}, ${l.room} ${c.room}\n${c.lecturer}\n${l.seats}: ${c.filled}/${c.capacity}, ${l.prereq}: ${c.prerequisite ?? '-'}',
+                      ),
                       if (issue != null)
-                        StatusChip(
-                          switch (issue) {
-                            KrsIssue.full => l.full,
-                            KrsIssue.prerequisite => l.noPrereq,
-                            KrsIssue.conflict => l.conflict,
-                            KrsIssue.credits => l.overLimit,
-                          },
-                          color: AppColors.danger,
-                        ),
+                        StatusChip(switch (issue) {
+                          KrsIssue.full => l.full,
+                          KrsIssue.prerequisite => l.noPrereq,
+                          KrsIssue.conflict => l.conflict,
+                          KrsIssue.credits => l.overLimit,
+                        }, color: AppColors.danger),
                       Align(
                         alignment: Alignment.centerRight,
                         child: OutlinedButton(
                           onPressed: editable && issue == null
                               ? () => ref
-                                  .read(academicProvider.notifier)
-                                  .setPlanned(c.classId, !planned)
+                                    .read(academicProvider.notifier)
+                                    .setPlanned(c.classId, !planned)
                               : null,
                           child: Text(planned ? l.remove : l.add),
                         ),

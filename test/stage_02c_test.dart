@@ -13,10 +13,14 @@ void main() {
     final id = cls.info.classId;
     expect(cls.students.length, 6);
 
-    await expectLater(repo.saveWeights(id, {'gc-1': 50, 'gc-2': 30, 'gc-3': 30}),
-        throwsA(isA<GradeFailure>()));
-    await expectLater(repo.setScore(cls.students.first.enrollmentId, 'gc-3', 120),
-        throwsA(isA<GradeFailure>()));
+    await expectLater(
+      repo.saveWeights(id, {'gc-1': 50, 'gc-2': 30, 'gc-3': 30}),
+      throwsA(isA<GradeFailure>()),
+    );
+    await expectLater(
+      repo.setScore(cls.students.first.enrollmentId, 'gc-3', 120),
+      throwsA(isA<GradeFailure>()),
+    );
     await expectLater(repo.publish(id), throwsA(isA<GradeFailure>()));
 
     for (final s in cls.students) {
@@ -24,12 +28,14 @@ void main() {
     }
     await repo.publish(id);
 
-    final student = await MockAcademicRepository(db).load();
+    final student = await MockAcademicRepository(db, 'pr-student').load();
     expect(student.grades.length, 33);
     expect(student.grades.any((g) => g.code == 'IF501'), isTrue);
     expect(student.history.length, 6);
-    final summary =
-        await MockDashboardRepository(db, 'pr-student').studentSummary();
+    final summary = await MockDashboardRepository(
+      db,
+      'pr-student',
+    ).studentSummary();
     expect(summary.creditsEarned, 99);
     await expectLater(repo.publish(id), throwsA(isA<GradeFailure>()));
   });

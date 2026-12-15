@@ -20,9 +20,14 @@ class SessionNotifier extends Notifier<UserRole?> {
   @override
   UserRole? build() => null;
 
+  // A different profile can have the same role.
+  @override
+  bool updateShouldNotify(UserRole? previous, UserRole? next) => true;
+
   Future<void> signIn(String email, String password) async {
-    final account =
-        await ref.read(authRepositoryProvider).signIn(email, password);
+    final account = await ref
+        .read(authRepositoryProvider)
+        .signIn(email, password);
     profileId = account.profileId;
     state = account.role;
   }
@@ -45,12 +50,15 @@ class LocaleNotifier extends Notifier<Locale> {
   void set(String code) => state = Locale(code);
 }
 
-final sessionProvider =
-    NotifierProvider<SessionNotifier, UserRole?>(SessionNotifier.new);
-final themeModeProvider =
-    NotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
-final localeProvider =
-    NotifierProvider<LocaleNotifier, Locale>(LocaleNotifier.new);
+final sessionProvider = NotifierProvider<SessionNotifier, UserRole?>(
+  SessionNotifier.new,
+);
+final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
+  ThemeModeNotifier.new,
+);
+final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
+  LocaleNotifier.new,
+);
 
 final currentProfileProvider = Provider<Profile?>((ref) {
   if (ref.watch(sessionProvider) == null) return null;

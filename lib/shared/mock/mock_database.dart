@@ -22,18 +22,29 @@ class MockDatabase {
 
   final profiles = <Profile>[
     Profile('pr-student', 'Budi Santoso', 'budi.santoso@kampus.ac.id'),
-    Profile('pr-lecturer', 'Dr. Andi Wijaya, M.Kom.', 'andi.wijaya@kampus.ac.id'),
+    Profile(
+      'pr-lecturer',
+      'Dr. Andi Wijaya, M.Kom.',
+      'andi.wijaya@kampus.ac.id',
+    ),
+    Profile(
+      'pr-lecturer2',
+      'Prof. Siti Rahma, Ph.D.',
+      'lecturer2@example.invalid',
+    ),
     Profile('pr-admin', 'Admin Akademik', 'admin@kampus.ac.id'),
   ];
   final userRoles = const {
     'pr-student': UserRole.student,
     'pr-lecturer': UserRole.lecturer,
     'pr-admin': UserRole.admin,
+    'pr-lecturer2': UserRole.lecturer,
   };
   final students = <Student>[
     Student('st-1', 'pr-student', 'sp-if', 'lc-1', '2206012345', 2024),
   ];
   final lecturers = const [
+    Lecturer('lc-2', 'pr-lecturer2', 'sp-if', '0312048902'),
     Lecturer('lc-1', 'pr-lecturer', 'sp-if', '0312048901'),
   ];
 
@@ -48,35 +59,49 @@ class MockDatabase {
   final grades = <Grade>[];
   final classLecturers = <({String classId, String lecturerId})>[];
   final bills = <Bill>[
-    Bill('bl-5', 'st-1', activeSemesterId, 5500000, DateTime(2026, 12, 20),
-        'unpaid'),
+    Bill(
+      'bl-5',
+      'st-1',
+      activeSemesterId,
+      5500000,
+      DateTime(2026, 12, 20),
+      'unpaid',
+    ),
   ];
 
   static const krsSemesterId = 'sm-6';
 
   /// Demo limit, not a campus rule.
   static const maxCredits = 9;
-  final classInfo = <String,
-      ({
-    int capacity,
-    int filled,
-    bool isRequired,
-    String? prerequisite,
-    String lecturer
-  })>{};
+  final classInfo =
+      <
+        String,
+        ({
+          int capacity,
+          int reservedSeats,
+          bool isRequired,
+          String? prerequisite,
+          String lecturer,
+        })
+      >{};
 
   /// Classmates of the demo student in IF501, plus its grade setup.
   void _roster() {
-    const names = ['Siti Aminah', 'Rizky Pratama', 'Dewi Lestari',
-        'Agus Setiawan', 'Maya Putri'];
+    const names = [
+      'Siti Aminah',
+      'Rizky Pratama',
+      'Dewi Lestari',
+      'Agus Setiawan',
+      'Maya Putri',
+    ];
     for (var i = 0; i < names.length; i++) {
       final n = i + 2;
       profiles.add(Profile('pr-st$n', names[i], 'mahasiswa$n@kampus.ac.id'));
-      students.add(Student(
-          'st-$n', 'pr-st$n', 'sp-if', 'lc-1', '22060123${46 + i}', 2024));
+      students.add(
+        Student('st-$n', 'pr-st$n', 'sp-if', 'lc-1', '22060123${46 + i}', 2024),
+      );
       studyPlans.add(StudyPlan('pl-r$n', 'st-$n', 'sm-5', 'approved'));
-      studyPlanItems
-          .add(StudyPlanItem('it-if501-st$n', 'pl-r$n', 'cl-if501'));
+      studyPlanItems.add(StudyPlanItem('it-if501-st$n', 'pl-r$n', 'cl-if501'));
       enrollments.add(ClassEnrollment('en-if501-st$n', 'it-if501-st$n'));
     }
     gradeComponents.addAll(const [
@@ -93,6 +118,14 @@ class MockDatabase {
     }
   }
 
+  List<ClassEnrollment> roster(String classId) {
+    final items = studyPlanItems
+        .where((i) => i.classId == classId)
+        .map((i) => i.id)
+        .toSet();
+    return enrollments.where((e) => items.contains(e.studyPlanItemId)).toList();
+  }
+
   void _offer() {
     const lecturerNames = {
       'cl-if501': 'Dr. Andi Wijaya, M.Kom.',
@@ -102,17 +135,27 @@ class MockDatabase {
     for (final entry in lecturerNames.entries) {
       classInfo[entry.key] = (
         capacity: 40,
-        filled: 32,
+        reservedSeats: 0,
         isRequired: true,
         prerequisite: null,
-        lecturer: entry.value
+        lecturer: entry.value,
       );
     }
-    studyPlans.add(const StudyPlan('pl-6', 'st-1', krsSemesterId, 'draft'));
+
     const offered = [
       ('IF601', 'Keamanan Siber', 3, 1, '08:00', '10:30', 25, true, 'IF402'),
       ('IF602', 'Komputasi Awan', 3, 1, '09:00', '11:30', 20, false, null),
-      ('IF603', 'Proyek Perangkat Lunak', 3, 3, '08:00', '10:30', 18, true, 'IF503'),
+      (
+        'IF603',
+        'Proyek Perangkat Lunak',
+        3,
+        3,
+        '08:00',
+        '10:30',
+        18,
+        true,
+        'IF503',
+      ),
       ('IF604', 'Data Mining', 3, 4, '08:00', '10:30', 40, false, null),
       ('IF605', 'Etika Profesi', 2, 5, '08:00', '09:40', 10, true, null),
       ('IF606', 'Visi Komputer', 3, 2, '13:00', '15:30', 22, false, null),
@@ -123,13 +166,15 @@ class MockDatabase {
       final id = code.toLowerCase();
       courses.add(Course('co-$id', code, name, credits));
       classes.add(CourseClass('cl-$id', 'co-$id', krsSemesterId, 'A'));
-      schedules.add(ClassSchedule('sc-$id', 'cl-$id', 'A.201', day, start, end));
+      schedules.add(
+        ClassSchedule('sc-$id', 'cl-$id', 'A.201', day, start, end),
+      );
       classInfo['cl-$id'] = (
         capacity: 40,
-        filled: filled,
+        reservedSeats: filled,
         isRequired: req,
         prerequisite: pre,
-        lecturer: 'Dr. Andi Wijaya, M.Kom.'
+        lecturer: 'Dr. Andi Wijaya, M.Kom.',
       );
     }
   }
@@ -160,8 +205,12 @@ class MockDatabase {
     }
     for (var i = 0; i < 27; i++) {
       final semester = i ~/ 9 + 1;
-      _enroll('IF$semester${i % 9 + 10}', 'Mata Kuliah ${i + 1}', semester,
-          i < 10 ? 88 : 82);
+      _enroll(
+        'IF$semester${i % 9 + 10}',
+        'Mata Kuliah ${i + 1}',
+        semester,
+        i < 10 ? 88 : 82,
+      );
     }
     const current = [
       ('IF501', 'Pemrograman Mobile', 'B.302', 1, '08:00', '10:30'),
@@ -170,11 +219,17 @@ class MockDatabase {
     ];
     for (final (code, name, room, day, start, end) in current) {
       final classId = _enroll(code, name, 5);
-      schedules.add(
-          ClassSchedule('sc-$code', classId, room, day, start, end));
+      schedules.add(ClassSchedule('sc-$code', classId, room, day, start, end));
     }
     _offer();
     _roster();
+    for (final student in students) {
+      studyPlans.add(
+        StudyPlan('pl-6-${student.id}', student.id, krsSemesterId, 'draft'),
+      );
+    }
+    classLecturers.add((classId: 'cl-if502', lecturerId: 'lc-2'));
+    gradeComponents.add(const GradeComponent('gc-4', 'cl-if502', 'UAS', 100));
     classLecturers.add((classId: 'cl-if501', lecturerId: 'lc-1'));
   }
 }

@@ -9,11 +9,12 @@ import '../models/lecturer_models.dart';
 import '../providers/lecturer_providers.dart';
 
 String _issueText(AppLocalizations l, GradeIssue i) => switch (i) {
-      GradeIssue.weightTotal => l.weightTotalErr,
-      GradeIssue.scoreRange => l.scoreRangeErr,
-      GradeIssue.incomplete => l.incompleteErr,
-      GradeIssue.locked => l.lockedErr,
-    };
+  GradeIssue.unauthorized => l.unauthorized,
+  GradeIssue.weightTotal => l.weightTotalErr,
+  GradeIssue.scoreRange => l.scoreRangeErr,
+  GradeIssue.incomplete => l.incompleteErr,
+  GradeIssue.locked => l.lockedErr,
+};
 
 class ClassDetailPage extends ConsumerWidget {
   const ClassDetailPage(this.classId, {super.key});
@@ -33,17 +34,17 @@ class ClassDetailPage extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text(cls.info.name),
-          bottom: TabBar(tabs: [
-            Tab(text: l.studentList),
-            Tab(text: l.schedule),
-            Tab(text: l.gradeTab),
-          ]),
+          bottom: TabBar(
+            tabs: [
+              Tab(text: l.studentList),
+              Tab(text: l.schedule),
+              Tab(text: l.gradeTab),
+            ],
+          ),
         ),
-        body: TabBarView(children: [
-          _StudentsTab(cls),
-          _ScheduleTab(cls),
-          _GradesTab(cls),
-        ]),
+        body: TabBarView(
+          children: [_StudentsTab(cls), _ScheduleTab(cls), _GradesTab(cls)],
+        ),
       ),
     );
   }
@@ -62,8 +63,9 @@ class _StudentsTabState extends State<_StudentsTab> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final rows = widget.cls.students.where((s) =>
-        '${s.name} ${s.nim}'.toLowerCase().contains(_query.toLowerCase()));
+    final rows = widget.cls.students.where(
+      (s) => '${s.name} ${s.nim}'.toLowerCase().contains(_query.toLowerCase()),
+    );
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
@@ -95,14 +97,16 @@ class _ScheduleTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final c = cls.info;
-    final day = DateFormat.EEEE(l.localeName)
-        .format(DateTime(2026, 12, 13 + c.day));
+    final day = DateFormat.EEEE(
+      l.localeName,
+    ).format(DateTime(2026, 12, 13 + c.day));
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
         AppCard(
           child: Text(
-              '${c.code} ${c.name}\n$day, ${c.start} - ${c.end}\n${l.room} ${c.room}'),
+            '${c.code} ${c.name}\n$day, ${c.start} - ${c.end}\n${l.room} ${c.room}',
+          ),
         ),
       ],
     );
@@ -113,12 +117,16 @@ class _GradesTab extends ConsumerWidget {
   const _GradesTab(this.cls);
   final TeachingClass cls;
 
-  Future<void> _act(BuildContext context, WidgetRef ref,
-      Future<void> Function(dynamic repo) action, String ok) async {
+  Future<void> _act(
+    BuildContext context,
+    WidgetRef ref,
+    Future<void> Function(dynamic repo) action,
+    String ok,
+  ) async {
     final l = AppLocalizations.of(context);
-    final issue = await ref.read(lecturerProvider.notifier).run(
-          (repo) => action(repo),
-        );
+    final issue = await ref
+        .read(lecturerProvider.notifier)
+        .run((repo) => action(repo));
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(issue == null ? ok : _issueText(l, issue))),
@@ -147,8 +155,9 @@ class _GradesTab extends ConsumerWidget {
       await _act(
         context,
         ref,
-        (repo) => repo.saveWeights(
-            id, {for (final e in res.entries) e.key: int.parse(e.value)}),
+        (repo) => repo.saveWeights(id, {
+          for (final e in res.entries) e.key: int.parse(e.value),
+        }),
         l.savedOk,
       );
     }
@@ -169,25 +178,31 @@ class _GradesTab extends ConsumerWidget {
           validator: (v) {
             if (v.isEmpty) return null;
             final n = double.tryParse(v);
-            return n == null || n < 0 || n > 100 ? l.scoreRangeErr : null;
+            return n == null || !n.isFinite || n < 0 || n > 100
+                ? l.scoreRangeErr
+                : null;
           },
         ),
       );
       if (res == null || !context.mounted) return;
       for (final e in res.entries.where((e) => e.value.isNotEmpty)) {
-        final issue = await ref.read(lecturerProvider.notifier).run(
+        final issue = await ref
+            .read(lecturerProvider.notifier)
+            .run(
               (repo) =>
                   repo.setScore(s.enrollmentId, e.key, double.parse(e.value)),
             );
         if (issue != null && context.mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(_issueText(l, issue))));
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(_issueText(l, issue))));
           return;
         }
       }
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l.savedOk)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.savedOk)));
       }
     }
 
@@ -198,11 +213,13 @@ class _GradesTab extends ConsumerWidget {
           content: Text(l.publishConfirm),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(d, false),
-                child: Text(l.cancel)),
+              onPressed: () => Navigator.pop(d, false),
+              child: Text(l.cancel),
+            ),
             FilledButton(
-                onPressed: () => Navigator.pop(d, true),
-                child: Text(l.publishGrades)),
+              onPressed: () => Navigator.pop(d, true),
+              child: Text(l.publishGrades),
+            ),
           ],
         ),
       );
@@ -218,17 +235,23 @@ class _GradesTab extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                  '${cls.components.map((c) => '${c.name} ${c.weight}%').join(', ')} (${cls.weightTotal}%)'),
+                '${cls.components.map((c) => '${c.name} ${c.weight}%').join(', ')} (${cls.weightTotal}%)',
+              ),
               const SizedBox(height: AppSpacing.sm),
-              Wrap(spacing: AppSpacing.sm, children: [
-                OutlinedButton(
+              Wrap(
+                spacing: AppSpacing.sm,
+                children: [
+                  OutlinedButton(
                     onPressed: cls.published ? null : weights,
-                    child: Text(l.weights)),
-                FilledButton(
+                    child: Text(l.weights),
+                  ),
+                  FilledButton(
                     onPressed: cls.published ? null : publish,
-                    child: Text(l.publishGrades)),
-                if (cls.published) StatusChip(l.published),
-              ]),
+                    child: Text(l.publishGrades),
+                  ),
+                  if (cls.published) StatusChip(l.published),
+                ],
+              ),
             ],
           ),
         ),
@@ -237,24 +260,30 @@ class _GradesTab extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: AppCard(
-              child: Row(children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(s.name,
-                          style: const TextStyle(fontWeight: FontWeight.w600)),
-                      Text(cls.finalScoreOf(s.enrollmentId) == null
-                          ? '${s.nim}, ${l.notEntered}'
-                          : '${s.nim}, ${l.finalScore}: ${cls.finalScoreOf(s.enrollmentId)!.toStringAsFixed(1)}'),
-                    ],
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          s.name,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        Text(
+                          cls.finalScoreOf(s.enrollmentId) == null
+                              ? '${s.nim}, ${l.notEntered}'
+                              : '${s.nim}, ${l.finalScore}: ${cls.finalScoreOf(s.enrollmentId)!.toStringAsFixed(1)}',
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                TextButton(
-                  onPressed: cls.published ? null : () => scores(s),
-                  child: Text(l.enterScores),
-                ),
-              ]),
+                  TextButton(
+                    onPressed: cls.published ? null : () => scores(s),
+                    child: Text(l.enterScores),
+                  ),
+                ],
+              ),
             ),
           ),
       ],
@@ -297,29 +326,37 @@ class _FieldsDialogState extends State<_FieldsDialog> {
       content: Form(
         key: _form,
         child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            for (final f in widget.fields)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.sm),
-                child: TextFormField(
-                  controller: _controllers[f.id],
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                      labelText: f.label, border: const OutlineInputBorder()),
-                  validator: (v) => widget.validator((v ?? '').trim()),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final f in widget.fields)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  child: TextFormField(
+                    controller: _controllers[f.id],
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: f.label,
+                      border: const OutlineInputBorder(),
+                    ),
+                    validator: (v) => widget.validator((v ?? '').trim()),
+                  ),
                 ),
-              ),
-          ]),
+            ],
+          ),
         ),
       ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.cancel),
+        ),
         FilledButton(
           onPressed: () {
             if (_form.currentState!.validate()) {
               Navigator.pop(context, {
-                for (final e in _controllers.entries) e.key: e.value.text.trim(),
+                for (final e in _controllers.entries)
+                  e.key: e.value.text.trim(),
               });
             }
           },

@@ -18,7 +18,9 @@ class StudentDashboard extends ConsumerWidget {
     const bold = TextStyle(fontWeight: FontWeight.w700);
     const white = TextStyle(color: Colors.white);
 
-    return ref.watch(studentSummaryProvider).when(
+    return ref
+        .watch(studentSummaryProvider)
+        .when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => Center(child: Text('$e')),
           data: (d) {
@@ -42,38 +44,53 @@ class StudentDashboard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${l.hello}, ${d.fullName}',
-                          style: text.titleMedium
-                              ?.merge(white)
-                              .merge(bold)),
-                      Text('${d.studyProgram}, Semester ${d.semester}',
-                          style: text.bodySmall?.merge(white)),
+                      Text(
+                        '${l.hello}, ${d.fullName}',
+                        style: text.titleMedium?.merge(white).merge(bold),
+                      ),
+                      Text(
+                        '${d.studyProgram}, Semester ${d.semester}',
+                        style: text.bodySmall?.merge(white),
+                      ),
                     ],
                   ),
                 ),
-                round(Icons.auto_awesome_outlined, l.intelligence,
-                    '/intelligence'),
-                round(Icons.notifications_outlined, l.notifications,
-                    '/notifications'),
+                round(
+                  Icons.auto_awesome_outlined,
+                  l.intelligence,
+                  '/intelligence',
+                ),
+                round(
+                  Icons.notifications_outlined,
+                  l.notifications,
+                  '/notifications',
+                ),
               ],
             );
             final gpa = AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(children: [
-                    Expanded(child: Text(l.gpaTitle, style: text.bodySmall)),
-                    StatusChip(l.active),
-                  ]),
-                  Text('IPK ${d.gpa.toStringAsFixed(2)}',
-                      style: text.headlineMedium?.merge(bold)),
+                  Row(
+                    children: [
+                      Expanded(child: Text(l.gpaTitle, style: text.bodySmall)),
+                      StatusChip(l.active),
+                    ],
+                  ),
+                  Text(
+                    'IPK ${d.gpa.toStringAsFixed(2)}',
+                    style: text.headlineMedium?.merge(bold),
+                  ),
                   const Divider(),
-                  Row(children: [
-                    Expanded(child: Text(l.creditProgress)),
-                    Text(
+                  Row(
+                    children: [
+                      Expanded(child: Text(l.creditProgress)),
+                      Text(
                         '${d.creditsEarned} / ${d.creditsRequired} ${l.credits}',
-                        style: bold),
-                  ]),
+                        style: bold,
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: AppSpacing.sm),
                   LinearProgressIndicator(
                     value: d.creditsEarned / d.creditsRequired,
@@ -83,19 +100,29 @@ class StudentDashboard extends ConsumerWidget {
                 ],
               ),
             );
-            final bill = AppCard(
-              color: scheme.brightness == Brightness.light
-                  ? AppColors.softBlue
-                  : null,
-              child: Row(children: [
-                Icon(Icons.receipt_long_outlined, color: scheme.primary),
-                const SizedBox(width: 12),
-                Expanded(child: Text(l.billDue(d.billDueInDays), style: bold)),
-                FilledButton(
-                    onPressed: () => context.go('/finance'),
-                    child: Text(l.pay)),
-              ]),
-            );
+            final bill = d.billDueInDays == null
+                ? null
+                : AppCard(
+                    color: scheme.brightness == Brightness.light
+                        ? AppColors.softBlue
+                        : null,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.receipt_long_outlined,
+                          color: scheme.primary,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(l.billDue(d.billDueInDays!), style: bold),
+                        ),
+                        FilledButton(
+                          onPressed: () => context.go('/finance'),
+                          child: Text(l.pay),
+                        ),
+                      ],
+                    ),
+                  );
             final menu = [
               (Icons.fact_check_outlined, l.studyPlan, '/study-plan'),
               (Icons.qr_code_scanner, l.attendance, '/attendance'),
@@ -114,22 +141,27 @@ class StudentDashboard extends ConsumerWidget {
                       child: InkWell(
                         borderRadius: BorderRadius.circular(AppRadius.card),
                         onTap: () => context.go(path),
-                        child: Column(children: [
-                          Container(
-                            width: 56,
-                            height: 56,
-                            decoration: BoxDecoration(
-                              color: scheme.primary.withValues(alpha: 0.08),
-                              borderRadius:
-                                  BorderRadius.circular(AppRadius.card),
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 56,
+                              height: 56,
+                              decoration: BoxDecoration(
+                                color: scheme.primary.withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.card,
+                                ),
+                              ),
+                              child: Icon(icon, color: scheme.primary),
                             ),
-                            child: Icon(icon, color: scheme.primary),
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          Text(label,
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              label,
                               textAlign: TextAlign.center,
-                              style: text.labelMedium),
-                        ]),
+                              style: text.labelMedium,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                 ],
@@ -138,57 +170,76 @@ class StudentDashboard extends ConsumerWidget {
             final agenda = Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SectionTitle(l.today,
-                    action: l.seeAll,
-                    onAction: () => context.go('/schedule')),
-                AppCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        spacing: AppSpacing.sm,
-                        children: [
-                          Text(d.courseName,
-                              style: text.titleMedium?.merge(bold)),
-                          StatusChip(l.ongoing),
-                        ],
-                      ),
-                      Text('${d.classTime}, ${l.room} ${d.roomCode}'),
-                      const SizedBox(height: AppSpacing.md),
-                      FilledButton.icon(
-                        onPressed: () => context.go('/attendance'),
-                        icon: const Icon(Icons.qr_code_scanner),
-                        label: Text(l.scanQr),
-                      ),
-                    ],
-                  ),
+                SectionTitle(
+                  l.today,
+                  action: l.seeAll,
+                  onAction: () => context.go('/schedule'),
                 ),
-                SectionTitle(l.latest,
-                    action: l.elearning,
-                    onAction: () => context.go('/elearning')),
-                AppCard(
-                  child: Row(children: [
-                    Icon(Icons.picture_as_pdf_outlined, color: scheme.primary),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(d.materialTitle, style: bold),
-                          Text(d.materialInfo, style: text.bodySmall),
-                        ],
-                      ),
+                if (d.courseName == null)
+                  AppCard(child: Text(l.noClass))
+                else
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          spacing: AppSpacing.sm,
+                          children: [
+                            Text(
+                              d.courseName!,
+                              style: text.titleMedium?.merge(bold),
+                            ),
+                            if (d.ongoing) StatusChip(l.ongoing),
+                          ],
+                        ),
+                        Text('${d.classTime}, ${l.room} ${d.roomCode}'),
+                        const SizedBox(height: AppSpacing.md),
+                        if (d.ongoing)
+                          FilledButton.icon(
+                            onPressed: () => context.go('/attendance'),
+                            icon: const Icon(Icons.qr_code_scanner),
+                            label: Text(l.scanQr),
+                          ),
+                      ],
                     ),
-                  ]),
-                ),
+                  ),
+                if (d.materialTitle != null) ...[
+                  SectionTitle(
+                    l.latest,
+                    action: l.elearning,
+                    onAction: () => context.go('/elearning'),
+                  ),
+                  AppCard(
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.picture_as_pdf_outlined,
+                          color: scheme.primary,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(d.materialTitle!, style: bold),
+                              Text(d.materialInfo, style: text.bodySmall),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             );
             final main = Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                bill,
-                const SizedBox(height: AppSpacing.lg),
+                if (bill != null) ...[
+                  bill,
+                  const SizedBox(height: AppSpacing.lg),
+                ],
                 quick,
               ],
             );
@@ -201,7 +252,10 @@ class StudentDashboard extends ConsumerWidget {
                     children: [
                       gpa,
                       const SizedBox(height: AppSpacing.lg),
-                      if (box.maxWidth < 760) ...[main, agenda] else
+                      if (box.maxWidth < 760) ...[
+                        main,
+                        agenda,
+                      ] else
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

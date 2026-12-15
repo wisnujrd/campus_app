@@ -1,10 +1,23 @@
+import '../../../shared/models/entities.dart';
+
 class GradeRow {
-  const GradeRow(this.code, this.name, this.credits, this.semester, this.score,
-      this.point);
+  const GradeRow(
+    this.code,
+    this.name,
+    this.credits,
+    this.semester,
+    this.score,
+    this.point,
+  );
   final String code, name;
   final int credits, semester;
   final double score, point;
-  String get letter => point >= 4 ? 'A' : (point >= 3.7 ? 'A-' : 'B');
+  bool get passed => FinalGrade.isPassing(score);
+  String get letter => !passed
+      ? 'E'
+      : point >= 4
+      ? 'A'
+      : (point >= 3.7 ? 'A-' : 'B');
 }
 
 double gpaOf(Iterable<GradeRow> rows) {
@@ -53,4 +66,6 @@ class AcademicData {
   final String planStatus;
   final List<({String semesterId, String status})> history;
   final int maxCredits;
+  Set<String> get passedCodes =>
+      grades.where((g) => g.passed).map((g) => g.code).toSet();
 }

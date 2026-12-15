@@ -1,0 +1,38 @@
+KAMPUSONE — PROJECT INSTRUCTIONS
+Dokumen rekonstruksi untuk audit; bukan salinan identik prompt awal.
+
+1. Tujuan
+Super App Akademik Kampus (campus_app), simulasi dahulu dan dikembangkan menuju penggunaan nyata. Flutter Android dan Web bersamaan, Bahasa Indonesia dan Inggris sejak awal. Role student, lecturer, admin. Akun mahasiswa dan dosen dibuat admin, tanpa registrasi publik; login email/password. KRS membutuhkan persetujuan admin. Presensi QR dinamis dan geofence. Pembayaran UKT menggunakan sandbox payment gateway.
+
+2. Stack dan arsitektur
+Flutter 3.35.4, Dart 3.9.2, Supabase/PostgreSQL, Riverpod, GoRouter, Repository Pattern, Feature-First, Flutter Localization dan Intl. Pertahankan desain KampusOne terbaru. UI -> provider -> repository interface -> mock atau Supabase repository. Struktur fitur: models/, repositories/, providers/, pages/, widgets/. Gunakan lib/core/, lib/shared/, lib/features/, lib/l10n/ sesuai implementasi aktual. Jangan merombak struktur tanpa persetujuan.
+
+3. Requirement
+Mahasiswa: dashboard, KRS, jadwal, nilai IPS/IPK, presensi, UKT, e-learning, surat digital, notifikasi, profil/settings.
+Dosen: dashboard, kelas yang diampu, daftar mahasiswa, pertemuan, sesi QR dan geofence, rekap presensi, komponen nilai dan publikasi, materi, tugas dan feedback.
+Admin: dashboard, pengelolaan akun, master akademik (fakultas, prodi, tahun akademik, semester, kurikulum, mata kuliah, kelas, ruang, jadwal), persetujuan KRS, tagihan dan pembayaran, pengumuman.
+Nonfungsional: responsive Android/Web, bilingual, konsistensi desain, validasi, loading/error/empty states, maintainability, pembatasan akses per role, keamanan kredensial.
+
+4. Aturan bisnis
+KRS draft/submitted/revision_required/approved/rejected; approval menghasilkan enrollment. Validasi SKS, prasyarat, kuota dan bentrok jadwal; kebijakan kampus yang belum ditentukan adalah konfigurasi demo. Mahasiswa hanya mengakses data sendiri dan kelas yang diikuti. Dosen hanya mengelola kelas yang diampu. Nilai hanya terlihat setelah publikasi; IPS/IPK berbobot SKS. QR demo berganti setiap 30 detik, cek masa berlaku, radius, enrollment, sesi aktif dan presensi ganda. Pembayaran simulasi tidak melakukan transaksi nyata. Data antar-role harus konsisten.
+
+5. Database dan ERD — baseline konseptual yang perlu diverifikasi
+Nama entitas berikut berasal dari instruksi Stage 2 yang masih tersedia. Relasi di bawah adalah rekonstruksi konseptual, bukan skema fisik final. Nama kolom, tipe, PK/FK, cardinality rinci, constraint dan RLS asli belum berhasil dipulihkan. Cocokkan dengan model aktual dan dokumentasi lama jika ditemukan; jangan menerapkan migration dari daftar ini tanpa persetujuan.
+- profiles, roles, user_roles: profil pengguna dan pemetaan role; students dan lecturers terkait profil.
+- study_programs, academic_years, semesters, courses: master akademik; tahun akademik memiliki semester; prodi terkait mahasiswa dan mata kuliah sesuai kurikulum.
+- course_classes, class_schedules: kelas terkait mata kuliah, semester, dosen; kelas memiliki jadwal.
+- study_plans, study_plan_items, study_plan_approvals: KRS mahasiswa per semester, item pilihan kelas, riwayat keputusan admin.
+- class_enrollments: relasi mahasiswa dan kelas setelah persetujuan KRS.
+- class_meetings, attendance_sessions, attendance_records: kelas memiliki pertemuan; sesi presensi terkait pertemuan; record terkait sesi dan mahasiswa/enrollment.
+- grade_components, grades, final_grades: komponen nilai per kelas, nilai mahasiswa per komponen, nilai akhir enrollment.
+- bills, payments: tagihan mahasiswa per semester dan transaksi pembayaran terkait tagihan.
+- learning_materials, learning_progress: materi terkait kelas/pertemuan dan progress mahasiswa.
+- notifications, announcements: notifikasi pengguna dan pengumuman berdasarkan target role.
+Entitas tambahan untuk fakultas, kurikulum, ruang, prasyarat, tugas, submission, surat digital dan preferensi harus diverifikasi terhadap rancangan awal atau kode; jangan menganggap nama tabel baru sudah disepakati.
+
+6. Keamanan dan integrasi
+Supabase Auth email/password; pembuatan akun nyata oleh admin melalui backend aman. Jangan gunakan service role di client. RLS dan otorisasi server-side wajib sebelum penggunaan nyata. Jangan mengubah config.json atau mengekspos kredensial. Jangan mengubah database remote, commit atau push tanpa persetujuan. Mode demo eksplisit, bukan bypass produksi. QR/geofence dan pembayaran nyata memerlukan validasi backend; jangan klaim simulasi sebagai integrasi.
+
+7. Roadmap
+Stage 1 foundation; UI redesign KampusOne; Stage 2A auth/navigation/shared mock; 2B student; 2C lecturer; 2D admin; 2E integration/testing; Stage 3 database foundation; Stage 4 Supabase functional integration; Stage 5 final testing.
+Status Stage 1 sampai 2B dinyatakan selesai oleh pengguna; verifikasi Stage 2C dan kondisi aktual dari workspace. Audit sebelum Stage 2D. Catat hasil nyata dalam AGENTS.md, docs/PROJECT_PROGRESS.md, HANDOFF.md, CHANGELOG.md, DECISIONS.md dan PROJECT_AUDIT.md. Jangan mengarang hasil pengujian.
