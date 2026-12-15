@@ -1,0 +1,53 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/auth/pages/login_page.dart';
+import '../../features/dashboard/pages/student_dashboard.dart';
+import '../../features/profile/pages/profile_page.dart';
+import '../../features/settings/pages/settings_page.dart';
+import '../../shared/layouts/app_shell.dart';
+import '../../shared/models/user_role.dart';
+import '../../shared/providers/app_providers.dart';
+import '../../shared/widgets/app_states.dart';
+import 'nav_items.dart';
+
+String? guard(UserRole? role, String path) {
+  if (role == null) return path == '/login' ? null : '/login';
+  if (path == '/login' || path == '/') return '/dashboard';
+  final blocked = navItems.any((i) => i.path == path && !i.roles.contains(role));
+  return blocked ? '/unauthorized' : null;
+}
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final role = ref.watch(sessionProvider);
+  final router = GoRouter(
+    initialLocation: role == null ? '/login' : '/dashboard',
+    redirect: (context, state) => guard(role, state.uri.path),
+    routes: [
+      GoRoute(path: '/login', builder: (_, __) => const LoginPage()),
+      ShellRoute(
+        builder: (_, state, child) =>
+            AppShell(path: state.uri.path, child: child),
+        routes: [
+          GoRoute(
+            path: '/unauthorized',
+            builder: (_, __) => const UnauthorizedView(),
+          ),
+          for (final item in navItems)
+            GoRoute(
+              path: item.path,
+              builder: (_, __) => switch (item.path) {
+                '/dashboard' when role == UserRole.student =>
+                  const StudentDashboard(),
+                '/profile' => const ProfilePage(),
+                '/settings' => const SettingsPage(),
+                _ => ComingSoonView(item: item),
+              },
+            ),
+        ],
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});

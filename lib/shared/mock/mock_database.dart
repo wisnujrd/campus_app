@@ -1,0 +1,94 @@
+import '../models/entities.dart';
+import '../models/user_role.dart';
+
+/// Single in-memory source for all demo data. Resets when the app restarts.
+class MockDatabase {
+  MockDatabase() {
+    _seed();
+  }
+
+  /// Fixed demo clock so schedules and due dates stay predictable.
+  final now = DateTime(2026, 12, 14, 8, 30);
+  static const activeSemesterId = 'sm-5';
+  static const requiredCredits = 144;
+  static const studyProgramName = 'Teknik Informatika';
+  static const demoPassword = 'demo123';
+
+  static const accounts = {
+    UserRole.student: 'budi.santoso@kampus.ac.id',
+    UserRole.lecturer: 'andi.wijaya@kampus.ac.id',
+    UserRole.admin: 'admin@kampus.ac.id',
+  };
+
+  final profiles = const [
+    Profile('pr-student', 'Budi Santoso', 'budi.santoso@kampus.ac.id'),
+    Profile('pr-lecturer', 'Dr. Andi Wijaya, M.Kom.', 'andi.wijaya@kampus.ac.id'),
+    Profile('pr-admin', 'Admin Akademik', 'admin@kampus.ac.id'),
+  ];
+  final userRoles = const {
+    'pr-student': UserRole.student,
+    'pr-lecturer': UserRole.lecturer,
+    'pr-admin': UserRole.admin,
+  };
+  final students = const [
+    Student('st-1', 'pr-student', 'sp-if', 'lc-1', '2206012345', 2024),
+  ];
+  final lecturers = const [
+    Lecturer('lc-1', 'pr-lecturer', 'sp-if', '0312048901'),
+  ];
+
+  final courses = <Course>[];
+  final classes = <CourseClass>[];
+  final schedules = <ClassSchedule>[];
+  final studyPlans = <StudyPlan>[];
+  final studyPlanItems = <StudyPlanItem>[];
+  final enrollments = <ClassEnrollment>[];
+  final finalGrades = <FinalGrade>[];
+  final classLecturers = <({String classId, String lecturerId})>[];
+  final bills = <Bill>[
+    Bill('bl-5', 'st-1', activeSemesterId, 5500000, DateTime(2026, 12, 20),
+        'unpaid'),
+  ];
+
+  String _enroll(String code, String name, int semester, [double? score]) {
+    final id = code.toLowerCase();
+    courses.add(Course('co-$id', code, name, 3));
+    classes.add(CourseClass('cl-$id', 'co-$id', 'sm-$semester', 'A'));
+    studyPlanItems.add(StudyPlanItem('it-$id', 'pl-$semester', 'cl-$id'));
+    enrollments.add(ClassEnrollment('en-$id', 'it-$id'));
+    if (score != null) finalGrades.add(FinalGrade('en-$id', score));
+    return 'cl-$id';
+  }
+
+  void _seed() {
+    for (var s = 1; s <= 5; s++) {
+      studyPlans.add(StudyPlan('pl-$s', 'st-1', 'sm-$s', 'approved'));
+    }
+    const fourth = [
+      ('IF401', 'Basis Data Lanjut', 91.0),
+      ('IF402', 'Jaringan Komputer', 88.0),
+      ('IF403', 'Interaksi Manusia Komputer', 83.0),
+      ('IF404', 'Sistem Operasi', 87.0),
+      ('IF405', 'Analisis & Desain Algoritma', 84.0),
+    ];
+    for (final (code, name, score) in fourth) {
+      _enroll(code, name, 4, score);
+    }
+    for (var i = 0; i < 27; i++) {
+      final semester = i ~/ 9 + 1;
+      _enroll('IF$semester${i % 9 + 10}', 'Mata Kuliah ${i + 1}', semester,
+          i < 10 ? 88 : 82);
+    }
+    const current = [
+      ('IF501', 'Pemrograman Mobile', 'B.302', 1, '08:00', '10:30'),
+      ('IF502', 'Kecerdasan Buatan', 'C.102', 1, '13:00', '15:30'),
+      ('IF503', 'Rekayasa Perangkat Lunak', 'A.301', 2, '10:00', '12:30'),
+    ];
+    for (final (code, name, room, day, start, end) in current) {
+      final classId = _enroll(code, name, 5);
+      schedules.add(
+          ClassSchedule('sc-$code', classId, room, day, start, end));
+    }
+    classLecturers.add((classId: 'cl-if501', lecturerId: 'lc-1'));
+  }
+}
