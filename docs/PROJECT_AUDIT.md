@@ -94,3 +94,6 @@ Temuan di atas adalah baseline a8f4a2b sebelum remediasi. Lihat PROJECT_PROGRESS
 
 ## Tindak lanjut Stage 2R-2B
 Gap UKT mahasiswa ditangani dalam mode demo. Bundle lokal menghubungkan tagihan dan transaksi dari store yang sama. VA dan QRIS menggunakan instruksi serta kontrol demo. Persistensi server, webhook, sandbox gateway dan pemantauan admin tetap menjadi pekerjaan berikutnya.
+
+### Regresi bukti UKT
+Benturan PageStorage pada detail transaksi menyebabkan cast bool ke double? di ScrollPosition.restoreScrollOffset. Kunci turunan pada SelectableText memisahkan data layout dari state ExpansionTile. Data tagihan dan status transaksi tetap ditetapkan repository. Empat regresi gagal dengan versi lama dan lulus setelah perbaikan.

@@ -231,7 +231,12 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
                         l.payReceipt,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
-                    SelectableText(p.id),
+                    // Keep the editable text's scroll offset separate from
+                    // the expansion flag stored under the transaction key.
+                    SelectableText(
+                      p.id,
+                      key: const PageStorageKey('payment-reference-scroll'),
+                    ),
                     Text('${method(p.method)} · ${p.billId}'),
                     if (p.finished != null) Text(timestamp.format(p.finished!)),
                     if (p.status == PaymentStatus.pending) ...[
