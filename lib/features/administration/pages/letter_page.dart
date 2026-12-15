@@ -1,0 +1,354 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../shared/models/user_role.dart';
+import '../../../shared/providers/app_providers.dart';
+import '../../../shared/widgets/ui.dart';
+import '../../elearning/pages/learning_editor.dart';
+import '../../elearning/providers/learning_providers.dart';
+import '../../notifications/providers/campus_services.dart';
+import '../models/letter.dart';
+
+String letterStatus(AppLocalizations l, LetterStatus status) =>
+    switch (status) {
+      LetterStatus.draft => l.learnDraft,
+      LetterStatus.submitted => l.letterSubmitted,
+      LetterStatus.review => l.letterReview,
+      LetterStatus.revision => l.letterRevision,
+      LetterStatus.approved => l.letterApprove,
+      LetterStatus.rejected => l.letterReject,
+      LetterStatus.issued => l.letterIssued,
+      LetterStatus.cancelled => l.letterCancelled,
+    };
+(String, String) letterService(AppLocalizations l, LetterType type) =>
+    switch (type) {
+      LetterType.active => (l.letterActive, l.letterActiveHelp),
+      LetterType.internship => (l.letterInternship, l.letterInternshipHelp),
+      LetterType.scholarship => (l.letterScholarship, l.letterScholarshipHelp),
+    };
+
+class LetterPage extends ConsumerStatefulWidget {
+  const LetterPage({super.key, this.reference});
+  final String? reference;
+  @override
+  ConsumerState<LetterPage> createState() => _LetterPageState();
+}
+
+class _LetterPageState extends ConsumerState<LetterPage> {
+  LetterStatus? filter;
+  String? selected;
+  bool handled = false;
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final repo = ref.watch(letterRepositoryProvider);
+    final role = ref.watch(sessionProvider);
+    final admin = role == UserRole.admin;
+    final profile = ref.watch(currentProfileProvider);
+    final rows = repo?.list() ?? [];
+    final date = DateFormat.yMMMd(l.localeName).add_Hm();
+    void toast(String message) => ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+    if (!handled && widget.reference != null) {
+      handled = true;
+      if (rows.any((r) => r.id == widget.reference)) {
+        selected = widget.reference;
+      } else {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) toast(l.noticeMissing);
+        });
+      }
+    }
+    Future<void> mutate(Future<void> Function() action) async {
+      try {
+        await action();
+        if (mounted) {
+          setState(() {});
+          toast(l.learnDone);
+        }
+      } catch (_) {
+        if (mounted) toast(l.letterError);
+      }
+    }
+
+    Future<void> edit(LetterType type, [LetterRequest? old]) async {
+      if (repo == null) return;
+      var purpose = old?.purpose ?? '';
+      var extra = old?.extra ?? '';
+      var attachment = old?.attachment;
+      final storage = ref.read(learningStorageProvider);
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, refresh) {
+            Future<void> save(bool submit) async {
+              if (submit) {
+                final ok = await showDialog<bool>(
+                  context: ctx,
+                  builder: (dialog) => AlertDialog(
+                    title: Text(l.letterConfirm),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialog),
+                        child: Text(l.cancel),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.pop(dialog, true),
+                        child: Text(l.letterSend),
+                      ),
+                    ],
+                  ),
+                );
+                if (ok != true || !ctx.mounted) return;
+              }
+              await mutate(() async {
+                final result = repo.save(
+                  type,
+                  purpose,
+                  extra,
+                  attachment,
+                  id: old?.id,
+                  submit: submit,
+                );
+                selected = result.id;
+                Navigator.pop(ctx);
+              });
+            }
+
+            return AlertDialog(
+              scrollable: true,
+              title: Text(letterService(l, type).$1),
+              content: SizedBox(
+                width: 440,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('${profile?.fullName ?? ''} · ${repo.student.nim}'),
+                    Text(letterService(l, type).$2),
+                    TextFormField(
+                      initialValue: purpose,
+                      maxLength: 500,
+                      decoration: InputDecoration(labelText: l.letterPurpose),
+                      onChanged: (v) => purpose = v,
+                    ),
+                    TextFormField(
+                      initialValue: extra,
+                      maxLength: 500,
+                      decoration: InputDecoration(labelText: l.letterExtra),
+                      onChanged: (v) => extra = v,
+                    ),
+                    TextButton(
+                      onPressed: () async {
+                        try {
+                          final file = await chooseLearningFile(storage);
+                          if (file != null && ctx.mounted) {
+                            refresh(() => attachment = file);
+                          }
+                        } catch (_) {
+                          if (mounted) toast(l.letterError);
+                        }
+                      },
+                      child: Text(l.learnAttachment),
+                    ),
+                    if (attachment != null) Text(storage.describe(attachment!)),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: Text(l.cancel),
+                ),
+                TextButton(
+                  onPressed: () => save(false),
+                  child: Text(l.learnDraft),
+                ),
+                FilledButton(
+                  onPressed: () => save(true),
+                  child: Text(l.letterSend),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+    }
+
+    Future<void> transition(LetterRequest row, LetterStatus status) async {
+      var note = '';
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(letterStatus(l, status)),
+          content: admin
+              ? TextField(
+                  onChanged: (v) => note = v,
+                  decoration: InputDecoration(labelText: l.letterNote),
+                )
+              : null,
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(MaterialLocalizations.of(ctx).okButtonLabel),
+            ),
+          ],
+        ),
+      );
+      if (ok == true && mounted) {
+        await mutate(() async => repo!.transition(row.id, status, note: note));
+      }
+    }
+
+    final current = rows.where((r) => r.id == selected).firstOrNull;
+    return CampusPage(
+      title: l.administration,
+      subtitle: admin ? l.letterReview : null,
+      children: [
+        if (repo != null && role == UserRole.student)
+          CardGrid(
+            children: [
+              for (final type in LetterType.values)
+                AppCard(
+                  onTap: () => edit(type),
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const ServiceIcon(Icons.description_outlined),
+                    title: Text(letterService(l, type).$1),
+                    subtitle: Text(letterService(l, type).$2),
+                  ),
+                ),
+            ],
+          ),
+        SectionTitle(l.letterHistory),
+        DropdownButton<LetterStatus?>(
+          value: filter,
+          items: [
+            DropdownMenuItem(value: null, child: Text(l.noticeAll)),
+            for (final status in LetterStatus.values)
+              DropdownMenuItem(
+                value: status,
+                child: Text(letterStatus(l, status)),
+              ),
+          ],
+          onChanged: (status) => setState(() => filter = status),
+        ),
+        if (!rows.any((r) => filter == null || r.status == filter))
+          Text(l.letterEmpty),
+        for (final row in rows.where(
+          (r) => filter == null || r.status == filter,
+        ))
+          AppCard(
+            onTap: () => setState(() => selected = row.id),
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(letterService(l, row.type).$1),
+              subtitle: Text(
+                '${row.id} · ${date.format(row.steps.first.time)}',
+              ),
+              trailing: StatusChip(letterStatus(l, row.status)),
+            ),
+          ),
+        if (current != null) ...[
+          SectionTitle('${current.id} · ${letterService(l, current.type).$1}'),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('${current.name} · ${current.nim} · ${current.program}'),
+                Text(current.purpose),
+                Text(current.extra),
+                if (current.attachment != null)
+                  Text('${current.attachment!.name} · ${l.learnMockFile}'),
+                for (final step in current.steps)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.radio_button_checked),
+                    title: Text(letterStatus(l, step.status)),
+                    subtitle: Text(
+                      '${date.format(step.time)}${step.note.isEmpty ? '' : '\n${step.note}'}',
+                    ),
+                  ),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    if (!admin &&
+                        [
+                          LetterStatus.draft,
+                          LetterStatus.revision,
+                        ].contains(current.status))
+                      TextButton(
+                        onPressed: () => edit(current.type, current),
+                        child: Text(l.learnEdit),
+                      ),
+                    for (final status
+                        in (admin
+                            ? switch (current.status) {
+                                LetterStatus.submitted => [LetterStatus.review],
+                                LetterStatus.review => [
+                                  LetterStatus.revision,
+                                  LetterStatus.approved,
+                                  LetterStatus.rejected,
+                                ],
+                                LetterStatus.approved => [LetterStatus.issued],
+                                _ => <LetterStatus>[],
+                              }
+                            : [
+                                if ([
+                                  LetterStatus.draft,
+                                  LetterStatus.submitted,
+                                  LetterStatus.revision,
+                                ].contains(current.status))
+                                  LetterStatus.cancelled,
+                              ]))
+                      OutlinedButton(
+                        onPressed: () => transition(current, status),
+                        child: Text(letterStatus(l, status)),
+                      ),
+                    if (current.status == LetterStatus.issued)
+                      FilledButton(
+                        onPressed: () {
+                          try {
+                            final number = repo!.document(current.id);
+                            showDialog<void>(
+                              context: context,
+                              builder: (ctx) => AlertDialog(
+                                scrollable: true,
+                                title: Text(l.letterDemo),
+                                content: SelectableText(
+                                  'KampusOne\n${letterService(l, current.type).$1}\n$number\n'
+                                  '${current.name} · ${current.nim}\n${current.program}\n${current.purpose}\n${current.extra}\n${date.format(current.steps.last.time)}',
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(ctx),
+                                    child: Text(
+                                      MaterialLocalizations.of(
+                                        ctx,
+                                      ).closeButtonLabel,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          } catch (_) {
+                            toast(l.letterError);
+                          }
+                        },
+                        child: Text(l.letterDocument),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}

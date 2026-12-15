@@ -1,3 +1,4 @@
+import '../../notifications/models/campus_notice.dart';
 import '../../../shared/mock/mock_database.dart';
 import '../../../shared/models/entities.dart';
 import '../../academic/repositories/academic_repository.dart';
@@ -157,5 +158,16 @@ class MockLecturerRepository implements LecturerRepository {
       results.add(FinalGrade(e.id, total));
     }
     db.finalGrades.addAll(results);
+    for (final grade in results) {
+      db.notify(
+        db.enrollmentProfile(grade.enrollmentId),
+        NoticeKind.academic,
+        NoticeEvent.gradesPublished,
+        classId,
+        '/grades',
+        classId,
+        DateTime.now(),
+      );
+    }
   }
 }

@@ -1,3 +1,4 @@
+import '../../notifications/models/campus_notice.dart';
 import '../../../shared/mock/mock_database.dart';
 import '../../../shared/models/entities.dart';
 import '../../study_plan/models/krs_rules.dart';
@@ -169,6 +170,15 @@ class MockAcademicRepository implements AcademicRepository {
       plan.studentId,
       plan.semesterId,
       'submitted',
+    );
+    db.notify(
+      profileId,
+      NoticeKind.academic,
+      NoticeEvent.planSubmitted,
+      plan.id,
+      '/study-plan',
+      plan.semesterId,
+      DateTime.now(),
     );
   }
 }

@@ -3,6 +3,8 @@ import '../../features/attendance/services/attendance_services.dart';
 import '../../features/attendance/models/attendance.dart';
 import '../../features/finance/models/payment.dart';
 import '../../features/elearning/models/learning.dart';
+import '../../features/administration/models/letter.dart';
+import '../../features/notifications/models/campus_notice.dart';
 import '../models/entities.dart';
 import '../models/user_role.dart';
 
@@ -68,6 +70,47 @@ class MockDatabase {
   final gradeComponents = <GradeComponent>[];
   final grades = <Grade>[];
   final classLecturers = <({String classId, String lecturerId})>[];
+  final letters = <LetterRequest>[];
+  final notices = <CampusNotice>[];
+  final noticeRevision = ValueNotifier<int>(0);
+
+  String? enrollmentProfile(String enrollmentId) {
+    final enrollment = enrollments
+        .where((e) => e.id == enrollmentId)
+        .firstOrNull;
+    final item = studyPlanItems
+        .where((i) => i.id == enrollment?.studyPlanItemId)
+        .firstOrNull;
+    final plan = studyPlans.where((p) => p.id == item?.studyPlanId).firstOrNull;
+    return students
+        .where((s) => s.id == plan?.studentId)
+        .firstOrNull
+        ?.profileId;
+  }
+
+  Iterable<String> classRecipients(String classId) => roster(
+    classId,
+  ).map((e) => enrollmentProfile(e.id)).whereType<String>().toSet();
+
+  void notify(
+    String? recipient,
+    NoticeKind kind,
+    NoticeEvent event,
+    String reference,
+    String route,
+    String detail,
+    DateTime time, {
+    String version = '',
+  }) {
+    if (recipient == null) return;
+    final id = '${event.name}:$reference:$version:$recipient';
+    if (notices.any((n) => n.id == id)) return;
+    notices.add(
+      CampusNotice(id, recipient, kind, event, reference, route, time, detail),
+    );
+    noticeRevision.value++;
+  }
+
   final learningRevision = ValueNotifier<int>(0);
   final learningItems = <LearningItem>[
     LearningItem(

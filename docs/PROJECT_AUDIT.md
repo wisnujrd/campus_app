@@ -100,3 +100,6 @@ Benturan PageStorage pada detail transaksi menyebabkan cast bool ke double? di S
 
 ### Tindak lanjut 2R-2C
 Daftar E-Learning baca saja telah dilengkapi alur materi, progres, tugas, kiriman, penilaian dan pengumuman per kelas dalam simulasi. Referensi backend untuk tugas dan Storage perlu direkonsiliasi terhadap ERD resmi. Lampiran demo dicatat sebagai metadata tanpa menyimpan isi file.
+
+### Tindak lanjut 2R-2D
+Surat Digital dan Notification Center tersedia dalam simulasi satu proses. Surat menggunakan workflow dan timeline, penerbitan admin demo dan pratinjau teks. Notifikasi dikirim dari mutasi repository yang tersedia dengan filter penerima dan deduplikasi. Tidak ada dokumen resmi, penyimpanan permanen, atau pengiriman lintas perangkat. Pemeriksaan manual E-Learning di browser dan perangkat fisik masih belum dikonfirmasi.

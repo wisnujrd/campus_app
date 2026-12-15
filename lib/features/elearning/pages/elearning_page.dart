@@ -10,7 +10,8 @@ import '../providers/learning_providers.dart';
 import 'learning_editor.dart';
 
 class ElearningPage extends ConsumerStatefulWidget {
-  const ElearningPage({super.key});
+  const ElearningPage({super.key, this.reference});
+  final String? reference;
   @override
   ConsumerState<ElearningPage> createState() => _ElearningPageState();
 }
@@ -18,6 +19,7 @@ class ElearningPage extends ConsumerStatefulWidget {
 class _ElearningPageState extends ConsumerState<ElearningPage> {
   String query = '';
   bool tasksOnly = false;
+  String? handledReference;
   @override
   Widget build(BuildContext context) {
     final repo = ref.watch(learningRepositoryProvider);
@@ -68,6 +70,21 @@ class _ElearningPageState extends ConsumerState<ElearningPage> {
       if (mounted) setState(() {});
     }
 
+    final reference = widget.reference;
+    if (reference != null && handledReference != reference) {
+      handledReference = reference;
+      final item = all.where((i) => i.id == reference).firstOrNull;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (item != null) {
+          open(classes.firstWhere((c) => c.id == item.classId), item: item);
+        } else {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l.noticeMissing)));
+        }
+      });
+    }
     return CampusPage(
       title: l.elearning,
       subtitle: '${l.classes} · ${classes.length}',

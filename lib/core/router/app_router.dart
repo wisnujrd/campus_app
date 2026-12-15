@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/attendance/pages/attendance_page.dart';
+import '../../features/administration/pages/letter_page.dart';
+import '../../features/notifications/pages/notification_page.dart';
 import '../../features/academic/pages/academic_page.dart';
 import '../../features/auth/pages/login_page.dart';
 import '../../features/classes/pages/classes_page.dart';
@@ -47,13 +49,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           for (final item in navItems)
             GoRoute(
               path: item.path,
-              builder: (_, __) => switch (item.path) {
+              builder: (_, state) => switch (item.path) {
                 '/dashboard' when role == UserRole.student =>
                   const StudentDashboard(),
                 '/elearning'
                     when role == UserRole.student ||
                         role == UserRole.lecturer =>
-                  const ElearningPage(),
+                  ElearningPage(reference: state.uri.queryParameters['ref']),
                 '/attendance'
                     when role == UserRole.student ||
                         role == UserRole.lecturer =>
@@ -70,6 +72,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   const LecturerDashboard(),
                 '/classes' when role == UserRole.lecturer =>
                   const ClassesPage(),
+                '/administration'
+                    when role == UserRole.student || role == UserRole.admin =>
+                  LetterPage(reference: state.uri.queryParameters['ref']),
+                '/notifications' => const NotificationPage(),
                 '/profile' => const ProfilePage(),
                 '/settings' => const SettingsPage(),
                 _ => ComingSoonView(item: item),

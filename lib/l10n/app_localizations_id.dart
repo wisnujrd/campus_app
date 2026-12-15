@@ -9,6 +9,118 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get letterActive => 'Surat Keterangan Aktif Kuliah';
+
+  @override
+  String get letterInternship => 'Surat Pengantar Magang';
+
+  @override
+  String get letterScholarship => 'Surat Rekomendasi Beasiswa';
+
+  @override
+  String get letterActiveHelp => 'Untuk membuktikan status kuliah aktif';
+
+  @override
+  String get letterInternshipHelp =>
+      'Untuk pengantar ke tempat magang atau kerja praktik';
+
+  @override
+  String get letterScholarshipHelp => 'Untuk mendukung pengajuan beasiswa';
+
+  @override
+  String get letterPurpose => 'Keperluan surat';
+
+  @override
+  String get letterExtra => 'Instansi tujuan atau informasi pendukung';
+
+  @override
+  String get letterSend => 'Ajukan surat';
+
+  @override
+  String get letterHistory => 'Riwayat surat';
+
+  @override
+  String get letterNote => 'Catatan verifikasi';
+
+  @override
+  String get letterReview => 'Diperiksa';
+
+  @override
+  String get letterRevision => 'Perlu revisi';
+
+  @override
+  String get letterApprove => 'Disetujui';
+
+  @override
+  String get letterReject => 'Ditolak';
+
+  @override
+  String get letterIssued => 'Diterbitkan';
+
+  @override
+  String get letterCancelled => 'Dibatalkan';
+
+  @override
+  String get letterSubmitted => 'Diajukan';
+
+  @override
+  String get letterDocument => 'Lihat dokumen';
+
+  @override
+  String get letterDemo => 'DOKUMEN SIMULASI · BUKAN SURAT RESMI';
+
+  @override
+  String get letterError => 'Periksa isian, izin atau status pengajuan.';
+
+  @override
+  String get letterConfirm => 'Kirim pengajuan ini?';
+
+  @override
+  String get letterEmpty => 'Belum ada pengajuan surat.';
+
+  @override
+  String get noticeEmpty => 'Belum ada notifikasi.';
+
+  @override
+  String get noticeUnread => 'Belum dibaca';
+
+  @override
+  String get noticeRead => 'Sudah dibaca';
+
+  @override
+  String get noticeAll => 'Semua';
+
+  @override
+  String get noticeMarkAll => 'Tandai semua dibaca';
+
+  @override
+  String get noticeMissing => 'Referensi sudah tidak tersedia.';
+
+  @override
+  String get noticePlan => 'KRS diajukan';
+
+  @override
+  String get noticeSession => 'Sesi presensi dibuka';
+
+  @override
+  String get noticeAttendance => 'Presensi tercatat';
+
+  @override
+  String get noticePayment => 'Status pembayaran berubah';
+
+  @override
+  String get noticePublished => 'Aktivitas kelas dipublikasikan';
+
+  @override
+  String get noticeDeadline => 'Tenggat tugas mendekat';
+
+  @override
+  String get noticeFeedback => 'Feedback tugas tersedia';
+
+  @override
+  String get noticeGrades => 'Nilai akademik dipublikasikan';
+
+  @override
   String get learnMaterial => 'Materi';
 
   @override

@@ -1,3 +1,4 @@
+import '../../notifications/models/campus_notice.dart';
 import '../../../shared/mock/mock_database.dart';
 import '../../../shared/models/user_role.dart';
 import '../models/learning.dart';
@@ -182,6 +183,19 @@ class MockLearningRepository implements LearningRepository {
     );
     if (old != null) db.learningItems.remove(old);
     db.learningItems.add(saved);
+    if (saved.published && (old == null || !old.published)) {
+      for (final recipient in db.classRecipients(saved.classId)) {
+        db.notify(
+          recipient,
+          NoticeKind.learning,
+          NoticeEvent.learningPublished,
+          saved.id,
+          '/elearning',
+          saved.title,
+          saved.updated,
+        );
+      }
+    }
     changed?.call();
     return saved;
   }
@@ -265,6 +279,15 @@ class MockLearningRepository implements LearningRepository {
       old.time,
       score: value,
       feedback: feedback.trim(),
+    );
+    db.notify(
+      db.enrollmentProfile(enrollment),
+      NoticeKind.learning,
+      NoticeEvent.feedback,
+      current.id,
+      '/elearning',
+      current.title,
+      now(),
     );
     changed?.call();
   }

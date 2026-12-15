@@ -10,6 +10,7 @@ import 'package:campus_app/features/classes/repositories/lecturer_repository.dar
 import 'package:campus_app/features/elearning/providers/learning_providers.dart';
 import 'package:campus_app/features/elearning/repositories/learning_repository.dart';
 import 'package:campus_app/features/elearning/services/learning_storage.dart';
+import 'package:campus_app/features/notifications/providers/campus_services.dart';
 import 'package:campus_app/features/finance/providers/payment_providers.dart';
 import 'package:campus_app/features/dashboard/providers/dashboard_provider.dart';
 import 'package:campus_app/features/dashboard/repositories/dashboard_repository.dart';
@@ -69,6 +70,7 @@ void main() {
           mockDatabaseProvider.overrideWithValue(db),
           attendanceDemoProvider.overrideWithValue(true),
           paymentDemoProvider.overrideWithValue(true),
+          campusServicesDemo.overrideWithValue(true),
           learningRepositoryProvider.overrideWith(
             (ref) => MockLearningRepository(
               db,

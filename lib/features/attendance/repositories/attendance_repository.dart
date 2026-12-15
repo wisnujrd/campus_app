@@ -1,3 +1,4 @@
+import '../../notifications/models/campus_notice.dart';
 import '../../../shared/mock/mock_database.dart';
 import '../../../shared/models/entities.dart';
 import '../../../shared/models/user_role.dart';
@@ -139,6 +140,17 @@ class MockAttendanceRepository implements AttendanceRepository {
       radius,
     );
     _db.attendanceSessions.add(s);
+    for (final recipient in _db.classRecipients(classId)) {
+      _db.notify(
+        recipient,
+        NoticeKind.attendance,
+        NoticeEvent.attendanceOpened,
+        s.id,
+        '/attendance',
+        classId,
+        now,
+      );
+    }
     changed?.call();
     return s;
   }
@@ -191,6 +203,15 @@ class MockAttendanceRepository implements AttendanceRepository {
     if (s.center.distanceTo(position) > s.radius) throw AttendanceIssue.outside;
     _db.attendanceRecords.add(
       AttendanceRecord(id, enrollment.id, now, simulated),
+    );
+    _db.notify(
+      profile,
+      NoticeKind.attendance,
+      NoticeEvent.attendanceRecorded,
+      id,
+      '/attendance',
+      s.meeting.classId,
+      now,
     );
     changed?.call();
   }

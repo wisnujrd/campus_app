@@ -9,6 +9,118 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get letterActive => 'Certificate of active enrollment';
+
+  @override
+  String get letterInternship => 'Internship introduction letter';
+
+  @override
+  String get letterScholarship => 'Scholarship recommendation';
+
+  @override
+  String get letterActiveHelp => 'For proof of active enrollment';
+
+  @override
+  String get letterInternshipHelp =>
+      'For an introduction to an internship host';
+
+  @override
+  String get letterScholarshipHelp => 'To support a scholarship application';
+
+  @override
+  String get letterPurpose => 'Purpose of letter';
+
+  @override
+  String get letterExtra => 'Destination or supporting information';
+
+  @override
+  String get letterSend => 'Submit request';
+
+  @override
+  String get letterHistory => 'Letter history';
+
+  @override
+  String get letterNote => 'Review note';
+
+  @override
+  String get letterReview => 'Under review';
+
+  @override
+  String get letterRevision => 'Revision required';
+
+  @override
+  String get letterApprove => 'Approved';
+
+  @override
+  String get letterReject => 'Rejected';
+
+  @override
+  String get letterIssued => 'Issued';
+
+  @override
+  String get letterCancelled => 'Cancelled';
+
+  @override
+  String get letterSubmitted => 'Submitted';
+
+  @override
+  String get letterDocument => 'View document';
+
+  @override
+  String get letterDemo => 'DEMO DOCUMENT · NOT AN OFFICIAL LETTER';
+
+  @override
+  String get letterError => 'Check the fields, access or request status.';
+
+  @override
+  String get letterConfirm => 'Submit this request?';
+
+  @override
+  String get letterEmpty => 'No letter requests yet.';
+
+  @override
+  String get noticeEmpty => 'No notifications yet.';
+
+  @override
+  String get noticeUnread => 'Unread';
+
+  @override
+  String get noticeRead => 'Read';
+
+  @override
+  String get noticeAll => 'All';
+
+  @override
+  String get noticeMarkAll => 'Mark all as read';
+
+  @override
+  String get noticeMissing => 'The referenced item is no longer available.';
+
+  @override
+  String get noticePlan => 'Study plan submitted';
+
+  @override
+  String get noticeSession => 'Attendance session opened';
+
+  @override
+  String get noticeAttendance => 'Attendance recorded';
+
+  @override
+  String get noticePayment => 'Payment status updated';
+
+  @override
+  String get noticePublished => 'Class activity published';
+
+  @override
+  String get noticeDeadline => 'Assignment deadline approaching';
+
+  @override
+  String get noticeFeedback => 'Assignment feedback available';
+
+  @override
+  String get noticeGrades => 'Academic grades published';
+
+  @override
   String get learnMaterial => 'Material';
 
   @override

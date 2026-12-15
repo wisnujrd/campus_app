@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ui.dart';
+import '../../notifications/pages/notification_page.dart';
 import '../../classes/providers/lecturer_providers.dart';
 
 class LecturerDashboard extends ConsumerWidget {
@@ -78,7 +79,7 @@ class LecturerDashboard extends ConsumerWidget {
                         backgroundColor: Colors.white24,
                       ),
                       color: Colors.white,
-                      icon: const Icon(Icons.notifications_outlined),
+                      icon: const NotificationBell(),
                       onPressed: () => context.go('/notifications'),
                     ),
                   ],

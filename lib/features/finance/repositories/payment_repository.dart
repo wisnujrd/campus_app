@@ -1,3 +1,4 @@
+import '../../notifications/models/campus_notice.dart';
 import '../../../shared/mock/mock_database.dart';
 import '../../../shared/models/entities.dart';
 import '../models/payment.dart';
@@ -106,6 +107,15 @@ class MockPaymentRepository implements PaymentRepository {
     }
     final next = p.settle(status, now);
     db.payments[db.payments.indexOf(p)] = next;
+    db.notify(
+      profile,
+      NoticeKind.payment,
+      NoticeEvent.payment,
+      next.id,
+      '/finance',
+      status.name,
+      now,
+    );
     return next;
   }
 }

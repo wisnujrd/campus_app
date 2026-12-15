@@ -8,6 +8,7 @@ import '../../../shared/widgets/ui.dart';
 import '../../elearning/models/learning.dart';
 import '../../elearning/providers/learning_providers.dart';
 import '../../finance/pages/payment_page.dart';
+import '../../notifications/pages/notification_page.dart';
 import '../providers/dashboard_provider.dart';
 
 class StudentDashboard extends ConsumerWidget {
@@ -47,7 +48,9 @@ class StudentDashboard extends ConsumerWidget {
                   tooltip: tip,
                   style: IconButton.styleFrom(backgroundColor: Colors.white24),
                   color: Colors.white,
-                  icon: Icon(icon),
+                  icon: path == '/notifications'
+                      ? const NotificationBell()
+                      : Icon(icon),
                   onPressed: () => context.go(path),
                 );
             final header = Row(

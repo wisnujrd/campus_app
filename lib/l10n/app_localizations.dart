@@ -98,6 +98,228 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @letterActive.
+  ///
+  /// In id, this message translates to:
+  /// **'Surat Keterangan Aktif Kuliah'**
+  String get letterActive;
+
+  /// No description provided for @letterInternship.
+  ///
+  /// In id, this message translates to:
+  /// **'Surat Pengantar Magang'**
+  String get letterInternship;
+
+  /// No description provided for @letterScholarship.
+  ///
+  /// In id, this message translates to:
+  /// **'Surat Rekomendasi Beasiswa'**
+  String get letterScholarship;
+
+  /// No description provided for @letterActiveHelp.
+  ///
+  /// In id, this message translates to:
+  /// **'Untuk membuktikan status kuliah aktif'**
+  String get letterActiveHelp;
+
+  /// No description provided for @letterInternshipHelp.
+  ///
+  /// In id, this message translates to:
+  /// **'Untuk pengantar ke tempat magang atau kerja praktik'**
+  String get letterInternshipHelp;
+
+  /// No description provided for @letterScholarshipHelp.
+  ///
+  /// In id, this message translates to:
+  /// **'Untuk mendukung pengajuan beasiswa'**
+  String get letterScholarshipHelp;
+
+  /// No description provided for @letterPurpose.
+  ///
+  /// In id, this message translates to:
+  /// **'Keperluan surat'**
+  String get letterPurpose;
+
+  /// No description provided for @letterExtra.
+  ///
+  /// In id, this message translates to:
+  /// **'Instansi tujuan atau informasi pendukung'**
+  String get letterExtra;
+
+  /// No description provided for @letterSend.
+  ///
+  /// In id, this message translates to:
+  /// **'Ajukan surat'**
+  String get letterSend;
+
+  /// No description provided for @letterHistory.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat surat'**
+  String get letterHistory;
+
+  /// No description provided for @letterNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan verifikasi'**
+  String get letterNote;
+
+  /// No description provided for @letterReview.
+  ///
+  /// In id, this message translates to:
+  /// **'Diperiksa'**
+  String get letterReview;
+
+  /// No description provided for @letterRevision.
+  ///
+  /// In id, this message translates to:
+  /// **'Perlu revisi'**
+  String get letterRevision;
+
+  /// No description provided for @letterApprove.
+  ///
+  /// In id, this message translates to:
+  /// **'Disetujui'**
+  String get letterApprove;
+
+  /// No description provided for @letterReject.
+  ///
+  /// In id, this message translates to:
+  /// **'Ditolak'**
+  String get letterReject;
+
+  /// No description provided for @letterIssued.
+  ///
+  /// In id, this message translates to:
+  /// **'Diterbitkan'**
+  String get letterIssued;
+
+  /// No description provided for @letterCancelled.
+  ///
+  /// In id, this message translates to:
+  /// **'Dibatalkan'**
+  String get letterCancelled;
+
+  /// No description provided for @letterSubmitted.
+  ///
+  /// In id, this message translates to:
+  /// **'Diajukan'**
+  String get letterSubmitted;
+
+  /// No description provided for @letterDocument.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat dokumen'**
+  String get letterDocument;
+
+  /// No description provided for @letterDemo.
+  ///
+  /// In id, this message translates to:
+  /// **'DOKUMEN SIMULASI · BUKAN SURAT RESMI'**
+  String get letterDemo;
+
+  /// No description provided for @letterError.
+  ///
+  /// In id, this message translates to:
+  /// **'Periksa isian, izin atau status pengajuan.'**
+  String get letterError;
+
+  /// No description provided for @letterConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim pengajuan ini?'**
+  String get letterConfirm;
+
+  /// No description provided for @letterEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada pengajuan surat.'**
+  String get letterEmpty;
+
+  /// No description provided for @noticeEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada notifikasi.'**
+  String get noticeEmpty;
+
+  /// No description provided for @noticeUnread.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum dibaca'**
+  String get noticeUnread;
+
+  /// No description provided for @noticeRead.
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah dibaca'**
+  String get noticeRead;
+
+  /// No description provided for @noticeAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua'**
+  String get noticeAll;
+
+  /// No description provided for @noticeMarkAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Tandai semua dibaca'**
+  String get noticeMarkAll;
+
+  /// No description provided for @noticeMissing.
+  ///
+  /// In id, this message translates to:
+  /// **'Referensi sudah tidak tersedia.'**
+  String get noticeMissing;
+
+  /// No description provided for @noticePlan.
+  ///
+  /// In id, this message translates to:
+  /// **'KRS diajukan'**
+  String get noticePlan;
+
+  /// No description provided for @noticeSession.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi presensi dibuka'**
+  String get noticeSession;
+
+  /// No description provided for @noticeAttendance.
+  ///
+  /// In id, this message translates to:
+  /// **'Presensi tercatat'**
+  String get noticeAttendance;
+
+  /// No description provided for @noticePayment.
+  ///
+  /// In id, this message translates to:
+  /// **'Status pembayaran berubah'**
+  String get noticePayment;
+
+  /// No description provided for @noticePublished.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktivitas kelas dipublikasikan'**
+  String get noticePublished;
+
+  /// No description provided for @noticeDeadline.
+  ///
+  /// In id, this message translates to:
+  /// **'Tenggat tugas mendekat'**
+  String get noticeDeadline;
+
+  /// No description provided for @noticeFeedback.
+  ///
+  /// In id, this message translates to:
+  /// **'Feedback tugas tersedia'**
+  String get noticeFeedback;
+
+  /// No description provided for @noticeGrades.
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai akademik dipublikasikan'**
+  String get noticeGrades;
+
   /// No description provided for @learnMaterial.
   ///
   /// In id, this message translates to:
