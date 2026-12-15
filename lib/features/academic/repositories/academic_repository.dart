@@ -21,7 +21,7 @@ class MockAcademicRepository implements AcademicRepository {
     return db.courses.firstWhere((c) => c.id == id);
   }
 
-  ClassInfo _info(String classId) {
+  ClassInfo classInfoOf(String classId) {
     final course = _course(classId);
     final time = db.schedules.firstWhere((s) => s.classId == classId);
     final info = db.classInfo[classId]!;
@@ -49,10 +49,19 @@ class MockAcademicRepository implements AcademicRepository {
     return db.studyPlanItems.firstWhere((i) => i.id == itemId).classId;
   }
 
+  bool _mine(String enrollmentId) {
+    final itemId = db.enrollments
+        .firstWhere((e) => e.id == enrollmentId)
+        .studyPlanItemId;
+    final planId =
+        db.studyPlanItems.firstWhere((i) => i.id == itemId).studyPlanId;
+    return db.studyPlans.firstWhere((p) => p.id == planId).studentId == 'st-1';
+  }
+
   @override
   Future<AcademicData> load() async {
     final grades = [
-      for (final g in db.finalGrades)
+      for (final g in db.finalGrades.where((g) => _mine(g.enrollmentId)))
         () {
           final classId = _classOf(g.enrollmentId);
           final course = _course(classId);
@@ -66,12 +75,12 @@ class MockAcademicRepository implements AcademicRepository {
       now: db.now,
       grades: grades,
       enrolled: [
-        for (final e in db.enrollments)
-          if (db.classInfo.containsKey(_classOf(e.id))) _info(_classOf(e.id)),
+        for (final e in db.enrollments.where((e) => _mine(e.id)))
+          if (db.classInfo.containsKey(_classOf(e.id))) classInfoOf(_classOf(e.id)),
       ],
       offered: [
         for (final c in db.classes)
-          if (c.semesterId == MockDatabase.krsSemesterId) _info(c.id),
+          if (c.semesterId == MockDatabase.krsSemesterId) classInfoOf(c.id),
       ],
       plannedIds: {
         for (final i in db.studyPlanItems)
@@ -79,7 +88,7 @@ class MockAcademicRepository implements AcademicRepository {
       },
       planStatus: _plan.status,
       history: [
-        for (final p in db.studyPlans)
+        for (final p in db.studyPlans.where((p) => p.studentId == 'st-1'))
           (semesterId: p.semesterId, status: p.status),
       ],
       maxCredits: MockDatabase.maxCredits,

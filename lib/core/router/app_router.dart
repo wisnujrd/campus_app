@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/academic/pages/academic_page.dart';
 import '../../features/auth/pages/login_page.dart';
+import '../../features/classes/pages/classes_page.dart';
+import '../../features/dashboard/pages/lecturer_dashboard.dart';
 import '../../features/grades/pages/grades_page.dart';
 import '../../features/schedule/pages/schedule_page.dart';
 import '../../features/study_plan/pages/study_plan_page.dart';
@@ -50,6 +52,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   const AcademicPage(),
                 '/study-plan' when role == UserRole.student =>
                   const StudyPlanPage(),
+                '/dashboard' when role == UserRole.lecturer =>
+                  const LecturerDashboard(),
+                '/classes' when role == UserRole.lecturer =>
+                  const ClassesPage(),
                 '/profile' => const ProfilePage(),
                 '/settings' => const SettingsPage(),
                 _ => ComingSoonView(item: item),

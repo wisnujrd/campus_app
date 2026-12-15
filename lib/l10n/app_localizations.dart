@@ -451,6 +451,216 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Autentikasi Supabase belum diintegrasikan. Gunakan mode demo.'**
   String get authUnavailable;
+
+  /// No description provided for @ips.
+  ///
+  /// In id, this message translates to:
+  /// **'IPS'**
+  String get ips;
+
+  /// No description provided for @ipk.
+  ///
+  /// In id, this message translates to:
+  /// **'IPK'**
+  String get ipk;
+
+  /// No description provided for @totalCredits.
+  ///
+  /// In id, this message translates to:
+  /// **'SKS Lulus'**
+  String get totalCredits;
+
+  /// No description provided for @daily.
+  ///
+  /// In id, this message translates to:
+  /// **'Harian'**
+  String get daily;
+
+  /// No description provided for @weekly.
+  ///
+  /// In id, this message translates to:
+  /// **'Mingguan'**
+  String get weekly;
+
+  /// No description provided for @noClass.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada kuliah.'**
+  String get noClass;
+
+  /// No description provided for @next.
+  ///
+  /// In id, this message translates to:
+  /// **'Berikutnya'**
+  String get next;
+
+  /// No description provided for @done.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai'**
+  String get done;
+
+  /// No description provided for @scheduled.
+  ///
+  /// In id, this message translates to:
+  /// **'Terjadwal'**
+  String get scheduled;
+
+  /// No description provided for @khs.
+  ///
+  /// In id, this message translates to:
+  /// **'Kartu Hasil Studi'**
+  String get khs;
+
+  /// No description provided for @services.
+  ///
+  /// In id, this message translates to:
+  /// **'Layanan Akademik'**
+  String get services;
+
+  /// No description provided for @lastGrades.
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai Semester Terakhir'**
+  String get lastGrades;
+
+  /// No description provided for @trend.
+  ///
+  /// In id, this message translates to:
+  /// **'Perkembangan IPS'**
+  String get trend;
+
+  /// No description provided for @search.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari mata kuliah'**
+  String get search;
+
+  /// No description provided for @all.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua'**
+  String get all;
+
+  /// No description provided for @mandatory.
+  ///
+  /// In id, this message translates to:
+  /// **'Wajib'**
+  String get mandatory;
+
+  /// No description provided for @elective.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilihan'**
+  String get elective;
+
+  /// No description provided for @add.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah'**
+  String get add;
+
+  /// No description provided for @remove.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus'**
+  String get remove;
+
+  /// No description provided for @seats.
+  ///
+  /// In id, this message translates to:
+  /// **'Kuota'**
+  String get seats;
+
+  /// No description provided for @prereq.
+  ///
+  /// In id, this message translates to:
+  /// **'Prasyarat'**
+  String get prereq;
+
+  /// No description provided for @full.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelas penuh'**
+  String get full;
+
+  /// No description provided for @noPrereq.
+  ///
+  /// In id, this message translates to:
+  /// **'Prasyarat belum lulus'**
+  String get noPrereq;
+
+  /// No description provided for @conflict.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadwal bentrok'**
+  String get conflict;
+
+  /// No description provided for @overLimit.
+  ///
+  /// In id, this message translates to:
+  /// **'Melebihi batas SKS'**
+  String get overLimit;
+
+  /// No description provided for @autosaved.
+  ///
+  /// In id, this message translates to:
+  /// **'Draft tersimpan otomatis.'**
+  String get autosaved;
+
+  /// No description provided for @submit.
+  ///
+  /// In id, this message translates to:
+  /// **'Ajukan KRS'**
+  String get submit;
+
+  /// No description provided for @submitConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Ajukan KRS? Setelah diajukan tidak bisa diubah.'**
+  String get submitConfirm;
+
+  /// No description provided for @cancel.
+  ///
+  /// In id, this message translates to:
+  /// **'Batal'**
+  String get cancel;
+
+  /// No description provided for @draft.
+  ///
+  /// In id, this message translates to:
+  /// **'Draft'**
+  String get draft;
+
+  /// No description provided for @submitted.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu persetujuan'**
+  String get submitted;
+
+  /// No description provided for @approved.
+  ///
+  /// In id, this message translates to:
+  /// **'Disetujui'**
+  String get approved;
+
+  /// No description provided for @revision.
+  ///
+  /// In id, this message translates to:
+  /// **'Perlu revisi'**
+  String get revision;
+
+  /// No description provided for @rejected.
+  ///
+  /// In id, this message translates to:
+  /// **'Ditolak'**
+  String get rejected;
+
+  /// No description provided for @history.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat KRS'**
+  String get history;
 }
 
 class _AppLocalizationsDelegate

@@ -190,4 +190,110 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authUnavailable =>
       'Supabase authentication is not integrated yet. Use demo mode.';
+
+  @override
+  String get ips => 'Term GPA';
+
+  @override
+  String get ipk => 'GPA';
+
+  @override
+  String get totalCredits => 'Credits passed';
+
+  @override
+  String get daily => 'Daily';
+
+  @override
+  String get weekly => 'Weekly';
+
+  @override
+  String get noClass => 'No classes.';
+
+  @override
+  String get next => 'Upcoming';
+
+  @override
+  String get done => 'Finished';
+
+  @override
+  String get scheduled => 'Scheduled';
+
+  @override
+  String get khs => 'Study results';
+
+  @override
+  String get services => 'Academic services';
+
+  @override
+  String get lastGrades => 'Latest term grades';
+
+  @override
+  String get trend => 'Term GPA trend';
+
+  @override
+  String get search => 'Search courses';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get mandatory => 'Required';
+
+  @override
+  String get elective => 'Elective';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get seats => 'Seats';
+
+  @override
+  String get prereq => 'Prerequisite';
+
+  @override
+  String get full => 'Class is full';
+
+  @override
+  String get noPrereq => 'Prerequisite not passed';
+
+  @override
+  String get conflict => 'Schedule conflict';
+
+  @override
+  String get overLimit => 'Credit limit exceeded';
+
+  @override
+  String get autosaved => 'Draft saves automatically.';
+
+  @override
+  String get submit => 'Submit plan';
+
+  @override
+  String get submitConfirm =>
+      'Submit this plan? It cannot be edited afterwards.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get draft => 'Draft';
+
+  @override
+  String get submitted => 'Awaiting approval';
+
+  @override
+  String get approved => 'Approved';
+
+  @override
+  String get revision => 'Revision required';
+
+  @override
+  String get rejected => 'Rejected';
+
+  @override
+  String get history => 'Plan history';
 }

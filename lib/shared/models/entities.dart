@@ -69,3 +69,15 @@ class Bill {
   final int totalAmount;
   final DateTime dueDate;
 }
+
+class GradeComponent {
+  const GradeComponent(this.id, this.classId, this.name, this.weight);
+  final String id, classId, name;
+  final int weight;
+}
+
+class Grade {
+  const Grade(this.enrollmentId, this.componentId, this.score);
+  final String enrollmentId, componentId;
+  final double score;
+}

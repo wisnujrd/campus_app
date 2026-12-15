@@ -20,7 +20,7 @@ class MockDatabase {
     UserRole.admin: 'admin@kampus.ac.id',
   };
 
-  final profiles = const [
+  final profiles = <Profile>[
     Profile('pr-student', 'Budi Santoso', 'budi.santoso@kampus.ac.id'),
     Profile('pr-lecturer', 'Dr. Andi Wijaya, M.Kom.', 'andi.wijaya@kampus.ac.id'),
     Profile('pr-admin', 'Admin Akademik', 'admin@kampus.ac.id'),
@@ -30,7 +30,7 @@ class MockDatabase {
     'pr-lecturer': UserRole.lecturer,
     'pr-admin': UserRole.admin,
   };
-  final students = const [
+  final students = <Student>[
     Student('st-1', 'pr-student', 'sp-if', 'lc-1', '2206012345', 2024),
   ];
   final lecturers = const [
@@ -44,6 +44,8 @@ class MockDatabase {
   final studyPlanItems = <StudyPlanItem>[];
   final enrollments = <ClassEnrollment>[];
   final finalGrades = <FinalGrade>[];
+  final gradeComponents = <GradeComponent>[];
+  final grades = <Grade>[];
   final classLecturers = <({String classId, String lecturerId})>[];
   final bills = <Bill>[
     Bill('bl-5', 'st-1', activeSemesterId, 5500000, DateTime(2026, 12, 20),
@@ -62,6 +64,34 @@ class MockDatabase {
     String? prerequisite,
     String lecturer
   })>{};
+
+  /// Classmates of the demo student in IF501, plus its grade setup.
+  void _roster() {
+    const names = ['Siti Aminah', 'Rizky Pratama', 'Dewi Lestari',
+        'Agus Setiawan', 'Maya Putri'];
+    for (var i = 0; i < names.length; i++) {
+      final n = i + 2;
+      profiles.add(Profile('pr-st$n', names[i], 'mahasiswa$n@kampus.ac.id'));
+      students.add(Student(
+          'st-$n', 'pr-st$n', 'sp-if', 'lc-1', '22060123${46 + i}', 2024));
+      studyPlans.add(StudyPlan('pl-r$n', 'st-$n', 'sm-5', 'approved'));
+      studyPlanItems
+          .add(StudyPlanItem('it-if501-st$n', 'pl-r$n', 'cl-if501'));
+      enrollments.add(ClassEnrollment('en-if501-st$n', 'it-if501-st$n'));
+    }
+    gradeComponents.addAll(const [
+      GradeComponent('gc-1', 'cl-if501', 'Tugas', 30),
+      GradeComponent('gc-2', 'cl-if501', 'UTS', 30),
+      GradeComponent('gc-3', 'cl-if501', 'UAS', 40),
+    ]);
+    const tugas = [90.0, 85.0, 78.0, 82.0, 88.0, 76.0];
+    const uts = [85.0, 80.0, 75.0, 84.0, 86.0, 79.0];
+    for (var i = 0; i < 6; i++) {
+      final id = i == 0 ? 'en-if501' : 'en-if501-st${i + 1}';
+      grades.add(Grade(id, 'gc-1', tugas[i]));
+      grades.add(Grade(id, 'gc-2', uts[i]));
+    }
+  }
 
   void _offer() {
     const lecturerNames = {
@@ -144,6 +174,7 @@ class MockDatabase {
           ClassSchedule('sc-$code', classId, room, day, start, end));
     }
     _offer();
+    _roster();
     classLecturers.add((classId: 'cl-if501', lecturerId: 'lc-1'));
   }
 }

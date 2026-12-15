@@ -18,7 +18,8 @@ class MockAuthRepository implements AuthRepository {
   Future<AuthAccount> signIn(String email, String password) async {
     final normalized = email.trim().toLowerCase();
     final match = db.profiles.where((p) => p.email == normalized);
-    if (match.isEmpty || password != MockDatabase.demoPassword) {
+    if (match.isEmpty ||
+        !MockDatabase.accounts.containsValue(normalized) || password != MockDatabase.demoPassword) {
       throw AuthFailure();
     }
     final id = match.first.id;

@@ -16,16 +16,19 @@ const _studentAdmin = [UserRole.student, UserRole.admin];
 const _campus = [UserRole.student, UserRole.lecturer];
 
 /// The five bottom navigation destinations on phones.
-List<String> primaryPaths(UserRole role) => [
-      '/dashboard',
-      '/schedule',
-      role == UserRole.admin ? '/study-plan' : '/elearning',
-      role == UserRole.lecturer ? '/attendance' : '/academic',
-      '/profile',
-    ];
+List<String> primaryPaths(UserRole role) => role == UserRole.lecturer
+    ? ['/dashboard', '/classes', '/attendance', '/profile']
+    : [
+        '/dashboard',
+        '/schedule',
+        role == UserRole.admin ? '/study-plan' : '/elearning',
+        '/academic',
+        '/profile',
+      ];
 
 final navItems = <NavItem>[
   NavItem('/dashboard', Icons.home_outlined, (l) => l.dashboard),
+  NavItem('/classes', Icons.groups_outlined, (l) => l.classes, const [UserRole.lecturer]),
   NavItem('/schedule', Icons.calendar_month_outlined, (l) => l.schedule),
   NavItem('/elearning', Icons.local_library_outlined, (l) => l.elearning),
   NavItem('/academic', Icons.school_outlined, (l) => l.academic, _studentAdmin),

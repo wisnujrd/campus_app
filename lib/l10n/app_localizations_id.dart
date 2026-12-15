@@ -191,4 +191,109 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get authUnavailable =>
       'Autentikasi Supabase belum diintegrasikan. Gunakan mode demo.';
+
+  @override
+  String get ips => 'IPS';
+
+  @override
+  String get ipk => 'IPK';
+
+  @override
+  String get totalCredits => 'SKS Lulus';
+
+  @override
+  String get daily => 'Harian';
+
+  @override
+  String get weekly => 'Mingguan';
+
+  @override
+  String get noClass => 'Tidak ada kuliah.';
+
+  @override
+  String get next => 'Berikutnya';
+
+  @override
+  String get done => 'Selesai';
+
+  @override
+  String get scheduled => 'Terjadwal';
+
+  @override
+  String get khs => 'Kartu Hasil Studi';
+
+  @override
+  String get services => 'Layanan Akademik';
+
+  @override
+  String get lastGrades => 'Nilai Semester Terakhir';
+
+  @override
+  String get trend => 'Perkembangan IPS';
+
+  @override
+  String get search => 'Cari mata kuliah';
+
+  @override
+  String get all => 'Semua';
+
+  @override
+  String get mandatory => 'Wajib';
+
+  @override
+  String get elective => 'Pilihan';
+
+  @override
+  String get add => 'Tambah';
+
+  @override
+  String get remove => 'Hapus';
+
+  @override
+  String get seats => 'Kuota';
+
+  @override
+  String get prereq => 'Prasyarat';
+
+  @override
+  String get full => 'Kelas penuh';
+
+  @override
+  String get noPrereq => 'Prasyarat belum lulus';
+
+  @override
+  String get conflict => 'Jadwal bentrok';
+
+  @override
+  String get overLimit => 'Melebihi batas SKS';
+
+  @override
+  String get autosaved => 'Draft tersimpan otomatis.';
+
+  @override
+  String get submit => 'Ajukan KRS';
+
+  @override
+  String get submitConfirm => 'Ajukan KRS? Setelah diajukan tidak bisa diubah.';
+
+  @override
+  String get cancel => 'Batal';
+
+  @override
+  String get draft => 'Draft';
+
+  @override
+  String get submitted => 'Menunggu persetujuan';
+
+  @override
+  String get approved => 'Disetujui';
+
+  @override
+  String get revision => 'Perlu revisi';
+
+  @override
+  String get rejected => 'Ditolak';
+
+  @override
+  String get history => 'Riwayat KRS';
 }
