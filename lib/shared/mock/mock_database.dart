@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import '../../features/attendance/services/attendance_services.dart';
 import '../../features/attendance/models/attendance.dart';
 import '../../features/finance/models/payment.dart';
+import '../../features/elearning/models/learning.dart';
 import '../models/entities.dart';
 import '../models/user_role.dart';
 
@@ -67,6 +68,23 @@ class MockDatabase {
   final gradeComponents = <GradeComponent>[];
   final grades = <Grade>[];
   final classLecturers = <({String classId, String lecturerId})>[];
+  final learningRevision = ValueNotifier<int>(0);
+  final learningItems = <LearningItem>[
+    LearningItem(
+      id: 'material-1',
+      classId: 'cl-if501',
+      kind: LearningKind.material,
+      meeting: 7,
+      title: 'Pertemuan 7: State Management Flutter',
+      body: 'Riverpod · ProviderScope · AsyncNotifier',
+      updated: DateTime(2026, 12, 14),
+      format: MaterialKind.document,
+      attachment: (name: 'State Management Flutter.pdf', size: 2048),
+    ),
+  ];
+  final learningProgress = <({String item, String enrollment})>{};
+  final submissions = <Submission>[];
+  int learningSequence = 1;
   final payments = <Payment>[];
   final bills = <Bill>[
     Bill(

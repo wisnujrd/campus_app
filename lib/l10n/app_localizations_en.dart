@@ -9,6 +9,128 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get learnMaterial => 'Material';
+
+  @override
+  String get learnTask => 'Assignment';
+
+  @override
+  String get learnAnnouncement => 'Class announcement';
+
+  @override
+  String get learnMeeting => 'Meeting';
+
+  @override
+  String get learnProgress => 'Learning progress';
+
+  @override
+  String get learnDeadline => 'Deadline';
+
+  @override
+  String get learnUpcoming => 'Assignments due soon';
+
+  @override
+  String get learnTitle => 'Title';
+
+  @override
+  String get learnBody => 'Content or instructions';
+
+  @override
+  String get learnAttachment => 'Choose attachment';
+
+  @override
+  String get learnSubmit => 'Submit assignment';
+
+  @override
+  String get learnReplace => 'Replace submission';
+
+  @override
+  String get learnGraded => 'Graded';
+
+  @override
+  String get learnSubmitted => 'Submitted';
+
+  @override
+  String get learnMissing => 'Not submitted';
+
+  @override
+  String get learnLate => 'Past deadline';
+
+  @override
+  String get learnFeedback => 'Feedback';
+
+  @override
+  String get learnScore => 'Score';
+
+  @override
+  String get learnMaximum => 'Maximum score';
+
+  @override
+  String get learnGrade => 'Grade submission';
+
+  @override
+  String get learnMark => 'Mark as studied';
+
+  @override
+  String get learnStudied => 'Studied';
+
+  @override
+  String get learnDraft => 'Draft';
+
+  @override
+  String get learnPublish => 'Publish';
+
+  @override
+  String get learnDocument => 'Document';
+
+  @override
+  String get learnLink => 'Link';
+
+  @override
+  String get learnVideo => 'External video';
+
+  @override
+  String get learnText => 'Text';
+
+  @override
+  String get learnDownload => 'Simulate download';
+
+  @override
+  String get learnMockFile => 'Demo mode · Only file metadata is stored.';
+
+  @override
+  String get learnError =>
+      'Check the fields or class access. Demo files are limited to 10 MiB.';
+
+  @override
+  String get learnDelete => 'Delete this item?';
+
+  @override
+  String get learnAll => 'All classes';
+
+  @override
+  String get learnHasTasks => 'With assignments';
+
+  @override
+  String get learnEmpty => 'No activity yet.';
+
+  @override
+  String get learnAdd => 'Add';
+
+  @override
+  String get learnEdit => 'Edit';
+
+  @override
+  String get learnRoster => 'Student submissions';
+
+  @override
+  String get learnDone => 'Saved';
+
+  @override
+  String get learnUnavailable =>
+      'E-Learning is available to student and lecturer demo accounts.';
+
+  @override
   String get payDemo =>
       'Tuition simulation. Use the demo controls to test transaction outcomes.';
 

@@ -50,7 +50,9 @@ final routerProvider = Provider<GoRouter>((ref) {
               builder: (_, __) => switch (item.path) {
                 '/dashboard' when role == UserRole.student =>
                   const StudentDashboard(),
-                '/elearning' when role == UserRole.student =>
+                '/elearning'
+                    when role == UserRole.student ||
+                        role == UserRole.lecturer =>
                   const ElearningPage(),
                 '/attendance'
                     when role == UserRole.student ||

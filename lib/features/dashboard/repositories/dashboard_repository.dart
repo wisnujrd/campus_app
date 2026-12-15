@@ -1,3 +1,4 @@
+import '../../elearning/models/learning.dart';
 import '../../../shared/mock/mock_database.dart';
 import '../models/student_summary.dart';
 
@@ -79,6 +80,17 @@ class MockDashboardRepository implements DashboardRepository {
     final bill = bills.firstOrNull;
     final today = DateTime(db.now.year, db.now.month, db.now.day);
 
+    final materials =
+        db.learningItems
+            .where(
+              (i) =>
+                  i.published &&
+                  i.kind == LearningKind.material &&
+                  enrolled.contains(i.classId),
+            )
+            .toList()
+          ..sort((a, b) => b.updated.compareTo(a.updated));
+    final latest = materials.firstOrNull;
     return StudentSummary(
       fullName: profile.fullName,
       studyProgram: MockDatabase.studyProgramName,
@@ -93,10 +105,8 @@ class MockDashboardRepository implements DashboardRepository {
           ? ''
           : '${schedule.startTime} - ${schedule.endTime}',
       roomCode: schedule?.roomCode ?? '',
-      materialTitle: enrolled.contains('cl-if501')
-          ? 'Pertemuan 7: State Management Flutter'
-          : null,
-      materialInfo: 'PDF',
+      materialTitle: latest?.title,
+      materialInfo: latest?.attachment?.name ?? latest?.url?.host ?? '',
     );
   }
 }

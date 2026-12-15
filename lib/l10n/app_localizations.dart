@@ -98,6 +98,246 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @learnMaterial.
+  ///
+  /// In id, this message translates to:
+  /// **'Materi'**
+  String get learnMaterial;
+
+  /// No description provided for @learnTask.
+  ///
+  /// In id, this message translates to:
+  /// **'Tugas'**
+  String get learnTask;
+
+  /// No description provided for @learnAnnouncement.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengumuman kelas'**
+  String get learnAnnouncement;
+
+  /// No description provided for @learnMeeting.
+  ///
+  /// In id, this message translates to:
+  /// **'Pertemuan'**
+  String get learnMeeting;
+
+  /// No description provided for @learnProgress.
+  ///
+  /// In id, this message translates to:
+  /// **'Progres belajar'**
+  String get learnProgress;
+
+  /// No description provided for @learnDeadline.
+  ///
+  /// In id, this message translates to:
+  /// **'Tenggat'**
+  String get learnDeadline;
+
+  /// No description provided for @learnUpcoming.
+  ///
+  /// In id, this message translates to:
+  /// **'Tugas mendekati tenggat'**
+  String get learnUpcoming;
+
+  /// No description provided for @learnTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Judul'**
+  String get learnTitle;
+
+  /// No description provided for @learnBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi atau instruksi'**
+  String get learnBody;
+
+  /// No description provided for @learnAttachment.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih lampiran'**
+  String get learnAttachment;
+
+  /// No description provided for @learnSubmit.
+  ///
+  /// In id, this message translates to:
+  /// **'Kumpulkan tugas'**
+  String get learnSubmit;
+
+  /// No description provided for @learnReplace.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah pengumpulan'**
+  String get learnReplace;
+
+  /// No description provided for @learnGraded.
+  ///
+  /// In id, this message translates to:
+  /// **'Dinilai'**
+  String get learnGraded;
+
+  /// No description provided for @learnSubmitted.
+  ///
+  /// In id, this message translates to:
+  /// **'Dikumpulkan'**
+  String get learnSubmitted;
+
+  /// No description provided for @learnMissing.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum dikumpulkan'**
+  String get learnMissing;
+
+  /// No description provided for @learnLate.
+  ///
+  /// In id, this message translates to:
+  /// **'Tenggat lewat'**
+  String get learnLate;
+
+  /// No description provided for @learnFeedback.
+  ///
+  /// In id, this message translates to:
+  /// **'Feedback'**
+  String get learnFeedback;
+
+  /// No description provided for @learnScore.
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai'**
+  String get learnScore;
+
+  /// No description provided for @learnMaximum.
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai maksimum'**
+  String get learnMaximum;
+
+  /// No description provided for @learnGrade.
+  ///
+  /// In id, this message translates to:
+  /// **'Beri nilai'**
+  String get learnGrade;
+
+  /// No description provided for @learnMark.
+  ///
+  /// In id, this message translates to:
+  /// **'Tandai sudah dipelajari'**
+  String get learnMark;
+
+  /// No description provided for @learnStudied.
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah dipelajari'**
+  String get learnStudied;
+
+  /// No description provided for @learnDraft.
+  ///
+  /// In id, this message translates to:
+  /// **'Draf'**
+  String get learnDraft;
+
+  /// No description provided for @learnPublish.
+  ///
+  /// In id, this message translates to:
+  /// **'Publikasikan'**
+  String get learnPublish;
+
+  /// No description provided for @learnDocument.
+  ///
+  /// In id, this message translates to:
+  /// **'Dokumen'**
+  String get learnDocument;
+
+  /// No description provided for @learnLink.
+  ///
+  /// In id, this message translates to:
+  /// **'Tautan'**
+  String get learnLink;
+
+  /// No description provided for @learnVideo.
+  ///
+  /// In id, this message translates to:
+  /// **'Video eksternal'**
+  String get learnVideo;
+
+  /// No description provided for @learnText.
+  ///
+  /// In id, this message translates to:
+  /// **'Teks'**
+  String get learnText;
+
+  /// No description provided for @learnDownload.
+  ///
+  /// In id, this message translates to:
+  /// **'Simulasikan unduhan'**
+  String get learnDownload;
+
+  /// No description provided for @learnMockFile.
+  ///
+  /// In id, this message translates to:
+  /// **'Mode demo · Hanya metadata file tersimpan.'**
+  String get learnMockFile;
+
+  /// No description provided for @learnError.
+  ///
+  /// In id, this message translates to:
+  /// **'Periksa isian atau akses kelas. File demo maksimal 10 MiB.'**
+  String get learnError;
+
+  /// No description provided for @learnDelete.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus item ini?'**
+  String get learnDelete;
+
+  /// No description provided for @learnAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua kelas'**
+  String get learnAll;
+
+  /// No description provided for @learnHasTasks.
+  ///
+  /// In id, this message translates to:
+  /// **'Dengan tugas'**
+  String get learnHasTasks;
+
+  /// No description provided for @learnEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada aktivitas.'**
+  String get learnEmpty;
+
+  /// No description provided for @learnAdd.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah'**
+  String get learnAdd;
+
+  /// No description provided for @learnEdit.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah'**
+  String get learnEdit;
+
+  /// No description provided for @learnRoster.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengumpulan mahasiswa'**
+  String get learnRoster;
+
+  /// No description provided for @learnDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Tersimpan'**
+  String get learnDone;
+
+  /// No description provided for @learnUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'E-Learning tersedia untuk akun demo mahasiswa dan dosen.'**
+  String get learnUnavailable;
+
   /// No description provided for @payDemo.
   ///
   /// In id, this message translates to:

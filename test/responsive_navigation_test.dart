@@ -7,6 +7,9 @@ import 'package:campus_app/features/attendance/providers/attendance_providers.da
 import 'package:campus_app/features/auth/repositories/auth_repository.dart';
 import 'package:campus_app/features/classes/providers/lecturer_providers.dart';
 import 'package:campus_app/features/classes/repositories/lecturer_repository.dart';
+import 'package:campus_app/features/elearning/providers/learning_providers.dart';
+import 'package:campus_app/features/elearning/repositories/learning_repository.dart';
+import 'package:campus_app/features/elearning/services/learning_storage.dart';
 import 'package:campus_app/features/finance/providers/payment_providers.dart';
 import 'package:campus_app/features/dashboard/providers/dashboard_provider.dart';
 import 'package:campus_app/features/dashboard/repositories/dashboard_repository.dart';
@@ -66,6 +69,15 @@ void main() {
           mockDatabaseProvider.overrideWithValue(db),
           attendanceDemoProvider.overrideWithValue(true),
           paymentDemoProvider.overrideWithValue(true),
+          learningRepositoryProvider.overrideWith(
+            (ref) => MockLearningRepository(
+              db,
+              ref.watch(currentProfileProvider)?.id ?? '',
+              role,
+              DateTime.now,
+              MockLearningStorage(),
+            ),
+          ),
           authRepositoryProvider.overrideWithValue(MockAuthRepository(db)),
           academicRepositoryProvider.overrideWithValue(
             MockAcademicRepository(db, 'pr-student'),

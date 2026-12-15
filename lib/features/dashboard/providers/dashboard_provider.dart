@@ -17,6 +17,10 @@ final dashboardRepositoryProvider = Provider<DashboardRepository>((ref) {
   );
 });
 
-final studentSummaryProvider = FutureProvider<StudentSummary>(
-  (ref) => ref.watch(dashboardRepositoryProvider).studentSummary(),
-);
+final studentSummaryProvider = FutureProvider<StudentSummary>((ref) {
+  final revision = ref.watch(mockDatabaseProvider).learningRevision;
+  void refresh() => ref.invalidateSelf();
+  revision.addListener(refresh);
+  ref.onDispose(() => revision.removeListener(refresh));
+  return ref.watch(dashboardRepositoryProvider).studentSummary();
+});

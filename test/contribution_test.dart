@@ -2,6 +2,10 @@ import 'package:campus_app/features/academic/providers/academic_providers.dart';
 import 'package:campus_app/features/academic/repositories/academic_repository.dart';
 import 'package:campus_app/features/dashboard/providers/dashboard_provider.dart';
 import 'package:campus_app/features/dashboard/repositories/dashboard_repository.dart';
+import 'package:campus_app/features/elearning/providers/learning_providers.dart';
+import 'package:campus_app/features/elearning/repositories/learning_repository.dart';
+import 'package:campus_app/features/elearning/services/learning_storage.dart';
+import 'package:campus_app/shared/models/user_role.dart';
 import 'package:campus_app/features/elearning/pages/elearning_page.dart';
 import 'package:campus_app/features/grades/pages/grades_page.dart';
 import 'package:campus_app/features/schedule/pages/schedule_page.dart';
@@ -16,6 +20,15 @@ void main() {
     final db = MockDatabase();
     return ProviderScope(
       overrides: [
+        learningRepositoryProvider.overrideWithValue(
+          MockLearningRepository(
+            db,
+            profile,
+            UserRole.student,
+            DateTime.now,
+            MockLearningStorage(),
+          ),
+        ),
         academicRepositoryProvider.overrideWithValue(
           MockAcademicRepository(db, profile),
         ),
@@ -47,6 +60,21 @@ void main() {
       expect(find.byType(LinearProgressIndicator), findsNWidgets(4));
     },
   );
+
+  testWidgets('student opens a material and updates progress', (tester) async {
+    await tester.pumpWidget(page(const ElearningPage(), 'pr-st2'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('State Management'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mark as studied'));
+    await tester.pumpAndSettle();
+    expect(find.text('Studied'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Learning progress · 100%'), findsOneWidget);
+  });
 
   testWidgets(
     'course search uses only enrolled classes and available material',

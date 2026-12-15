@@ -97,3 +97,6 @@ Gap UKT mahasiswa ditangani dalam mode demo. Bundle lokal menghubungkan tagihan 
 
 ### Regresi bukti UKT
 Benturan PageStorage pada detail transaksi menyebabkan cast bool ke double? di ScrollPosition.restoreScrollOffset. Kunci turunan pada SelectableText memisahkan data layout dari state ExpansionTile. Data tagihan dan status transaksi tetap ditetapkan repository. Empat regresi gagal dengan versi lama dan lulus setelah perbaikan.
+
+### Tindak lanjut 2R-2C
+Daftar E-Learning baca saja telah dilengkapi alur materi, progres, tugas, kiriman, penilaian dan pengumuman per kelas dalam simulasi. Referensi backend untuk tugas dan Storage perlu direkonsiliasi terhadap ERD resmi. Lampiran demo dicatat sebagai metadata tanpa menyimpan isi file.

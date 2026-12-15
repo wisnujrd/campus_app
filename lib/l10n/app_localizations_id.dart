@@ -9,6 +9,128 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get learnMaterial => 'Materi';
+
+  @override
+  String get learnTask => 'Tugas';
+
+  @override
+  String get learnAnnouncement => 'Pengumuman kelas';
+
+  @override
+  String get learnMeeting => 'Pertemuan';
+
+  @override
+  String get learnProgress => 'Progres belajar';
+
+  @override
+  String get learnDeadline => 'Tenggat';
+
+  @override
+  String get learnUpcoming => 'Tugas mendekati tenggat';
+
+  @override
+  String get learnTitle => 'Judul';
+
+  @override
+  String get learnBody => 'Isi atau instruksi';
+
+  @override
+  String get learnAttachment => 'Pilih lampiran';
+
+  @override
+  String get learnSubmit => 'Kumpulkan tugas';
+
+  @override
+  String get learnReplace => 'Ubah pengumpulan';
+
+  @override
+  String get learnGraded => 'Dinilai';
+
+  @override
+  String get learnSubmitted => 'Dikumpulkan';
+
+  @override
+  String get learnMissing => 'Belum dikumpulkan';
+
+  @override
+  String get learnLate => 'Tenggat lewat';
+
+  @override
+  String get learnFeedback => 'Feedback';
+
+  @override
+  String get learnScore => 'Nilai';
+
+  @override
+  String get learnMaximum => 'Nilai maksimum';
+
+  @override
+  String get learnGrade => 'Beri nilai';
+
+  @override
+  String get learnMark => 'Tandai sudah dipelajari';
+
+  @override
+  String get learnStudied => 'Sudah dipelajari';
+
+  @override
+  String get learnDraft => 'Draf';
+
+  @override
+  String get learnPublish => 'Publikasikan';
+
+  @override
+  String get learnDocument => 'Dokumen';
+
+  @override
+  String get learnLink => 'Tautan';
+
+  @override
+  String get learnVideo => 'Video eksternal';
+
+  @override
+  String get learnText => 'Teks';
+
+  @override
+  String get learnDownload => 'Simulasikan unduhan';
+
+  @override
+  String get learnMockFile => 'Mode demo · Hanya metadata file tersimpan.';
+
+  @override
+  String get learnError =>
+      'Periksa isian atau akses kelas. File demo maksimal 10 MiB.';
+
+  @override
+  String get learnDelete => 'Hapus item ini?';
+
+  @override
+  String get learnAll => 'Semua kelas';
+
+  @override
+  String get learnHasTasks => 'Dengan tugas';
+
+  @override
+  String get learnEmpty => 'Belum ada aktivitas.';
+
+  @override
+  String get learnAdd => 'Tambah';
+
+  @override
+  String get learnEdit => 'Ubah';
+
+  @override
+  String get learnRoster => 'Pengumpulan mahasiswa';
+
+  @override
+  String get learnDone => 'Tersimpan';
+
+  @override
+  String get learnUnavailable =>
+      'E-Learning tersedia untuk akun demo mahasiswa dan dosen.';
+
+  @override
   String get payDemo =>
       'Simulasi UKT. Gunakan kontrol demo untuk menguji status transaksi.';
 

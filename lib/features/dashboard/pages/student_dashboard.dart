@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ui.dart';
+import '../../elearning/models/learning.dart';
+import '../../elearning/providers/learning_providers.dart';
 import '../../finance/pages/payment_page.dart';
 import '../providers/dashboard_provider.dart';
 
@@ -14,6 +16,21 @@ class StudentDashboard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final learning = ref.watch(learningRepositoryProvider);
+    final now = learning?.now();
+    final upcoming = <LearningItem>[
+      if (learning != null && now != null)
+        for (final course in learning.classes())
+          ...learning
+              .items(course.id)
+              .where(
+                (i) =>
+                    i.kind == LearningKind.assignment &&
+                    i.deadline!.isAfter(now) &&
+                    i.deadline!.difference(now) <= const Duration(days: 7) &&
+                    learning.submission(i) == null,
+              ),
+    ]..sort((a, b) => a.deadline!.compareTo(b.deadline!));
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     const bold = TextStyle(fontWeight: FontWeight.w700);
@@ -233,6 +250,13 @@ class StudentDashboard extends ConsumerWidget {
                 ],
                 if (bill == null) const TuitionLink(paidOnly: true),
                 quick,
+                if (upcoming.isNotEmpty) ...[
+                  SectionTitle(l.learnUpcoming),
+                  AppCard(
+                    onTap: () => context.go('/elearning'),
+                    child: Text(upcoming.first.title),
+                  ),
+                ],
               ],
             );
             return SingleChildScrollView(
