@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'core/config/app_config.dart';
+import 'shared/providers/app_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,5 +14,11 @@ Future<void> main() async {
       publishableKey: AppConfig.supabaseKey,
     );
   }
-  runApp(const ProviderScope(child: CampusApp()));
+  // Restore before the first frame so a stored session opens on its page
+  // instead of flashing the login page.
+  final container = ProviderContainer();
+  await container.read(sessionProvider.notifier).restore();
+  runApp(
+    UncontrolledProviderScope(container: container, child: const CampusApp()),
+  );
 }

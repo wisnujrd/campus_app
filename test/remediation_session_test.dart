@@ -11,7 +11,17 @@ class _TestAccounts implements AuthRepository {
     role: profile.startsWith('pr-lecturer')
         ? UserRole.lecturer
         : UserRole.student,
+    profile: null,
   );
+
+  @override
+  Future<AuthAccount?> restoreSession() async => null;
+
+  @override
+  Future<void> signOut() async {}
+
+  @override
+  Stream<void> get sessionEnded => const Stream.empty();
 }
 
 void main() {
@@ -25,7 +35,7 @@ void main() {
       await session.signIn(id, '');
       expect(container.read(currentProfileProvider)?.id, id);
     }
-    session.signOut();
+    await session.signOut();
     expect(container.read(currentProfileProvider), isNull);
   });
 }

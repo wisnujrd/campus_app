@@ -85,3 +85,19 @@ Harness Node memakai @electric-sql/pglite versi 0.3.15 sebagai dependency penguj
 ## Migrasi dan pemulihan
 
 Uji reset dari kosong dan pemutakhiran terhadap salinan staging terisolasi. Jalankan migrasi berurutan melalui riwayat CLI. Sebelum rollout yang disetujui, ambil backup data/skema/Storage dan latihan restore. Jika transaksi migrasi gagal, rollback transaksi dan cek riwayat sebelum retry. Untuk migrasi yang sudah diterapkan, gunakan perubahan korektif maju atau pemulihan dari backup teruji sesuai dampak dan RPO yang disepakati. Seed sintetis hanya untuk lokal dan fixture pengujian. Rencana integrasi ada di [mapping Stage 4](../architecture/SUPABASE_STAGE4_MAPPING.md).
+
+## Config aplikasi untuk Supabase lokal
+
+Setiap anggota memakai config.json sendiri. Berkas ini diabaikan Git. Setelah supabase start, jalankan perintah berikut di root proyek dengan PowerShell. Perintah ini hanya mengambil API_URL dan PUBLISHABLE_KEY dari supabase status, lalu menulis UTF-8 tanpa BOM. Secret key dan service role key tidak ikut ditulis.
+
+```powershell
+$s = (supabase status -o json 2>$null | Out-String) | ConvertFrom-Json; [IO.File]::WriteAllText("$PWD\config.json", (@{ SUPABASE_URL = $s.API_URL; SUPABASE_KEY = $s.PUBLISHABLE_KEY } | ConvertTo-Json))
+```
+
+127.0.0.1 hanya berlaku untuk Chrome dan Windows. Emulator Android memakai http://10.0.2.2:54321 dan perangkat fisik memakai IP LAN komputer. Tanpa DEMO_MODE, login sudah memakai Supabase Auth. Repository fitur selain Auth belum ada dan halamannya menampilkan galat sampai unit Stage 4 berikutnya. Untuk mencoba fitur lain, tetap pakai DEMO_MODE=true.
+
+## Login ke Supabase lokal
+
+User seed dibuat tanpa password. Jalankan `powershell -File supabase/scripts/set_local_password.ps1`, lalu ketik password uji. Skrip hanya mau berjalan terhadap 127.0.0.1, tidak mencetak password dan memasangnya ke enam akun stage3-1 sampai stage3-6@kampusone.invalid. Password hilang lagi setelah `supabase db reset`.
+
+`powershell -File supabase/tests/auth_local.ps1` menguji adapter Auth Flutter terhadap stack lokal. Skrip membuat empat akun sementara dengan password acak (mahasiswa aktif, admin aktif, dosen nonaktif, user tanpa profil), menjalankan test/integration/supabase_auth_local_test.dart, lalu menghapus akun itu dan memeriksa bahwa tidak ada yang tersisa. User seed tidak disentuh. Pada `flutter test` biasa, tes integrasi ini dilewati.

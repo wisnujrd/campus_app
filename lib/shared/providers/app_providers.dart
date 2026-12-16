@@ -1,39 +1,90 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 
 import '../../core/config/app_config.dart';
 import '../../features/auth/repositories/auth_repository.dart';
+import '../../features/auth/repositories/supabase_auth_repository.dart';
 import '../models/entities.dart';
 import '../models/user_role.dart';
 import 'mock_database_provider.dart';
 
-final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  if (AppConfig.demoMode) {
-    return MockAuthRepository(ref.watch(mockDatabaseProvider));
-  }
-  throw StateError('Supabase authentication is not integrated yet.');
+enum AuthMode { demo, supabase, unavailable }
+
+/// Demo mode wins over a Supabase config. Release builds never run the demo.
+final authModeProvider = Provider<AuthMode>((ref) {
+  if (AppConfig.demoMode) return AuthMode.demo;
+  if (AppConfig.hasSupabase) return AuthMode.supabase;
+  return AuthMode.unavailable;
 });
+
+final authRepositoryProvider = Provider<AuthRepository>(
+  (ref) => switch (ref.watch(authModeProvider)) {
+    AuthMode.demo => MockAuthRepository(ref.watch(mockDatabaseProvider)),
+    AuthMode.supabase => SupabaseAuthRepository(Supabase.instance.client),
+    AuthMode.unavailable => const UnavailableAuthRepository(),
+  },
+);
 
 class SessionNotifier extends Notifier<UserRole?> {
   String? profileId;
 
+  /// Backend profile snapshot. Null in the demo, which reads the mock store.
+  Profile? profile;
+
   @override
-  UserRole? build() => null;
+  UserRole? build() {
+    final ended = ref
+        .read(authRepositoryProvider)
+        .sessionEnded
+        .listen((_) => _clear(), onError: (Object _) {});
+    ref.onDispose(ended.cancel);
+    return null;
+  }
 
   // A different profile can have the same role.
   @override
   bool updateShouldNotify(UserRole? previous, UserRole? next) => true;
 
   Future<void> signIn(String email, String password) async {
-    final account = await ref
-        .read(authRepositoryProvider)
-        .signIn(email, password);
+    _apply(await ref.read(authRepositoryProvider).signIn(email, password));
+  }
+
+  /// Restores a stored session at launch. Never throws: a failed restore
+  /// leaves the user on the login page.
+  Future<void> restore() async {
+    try {
+      final account = await ref.read(authRepositoryProvider).restoreSession();
+      if (account != null) _apply(account);
+    } catch (error, stack) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'session',
+          context: ErrorDescription('while restoring the stored session'),
+        ),
+      );
+    }
+  }
+
+  /// Clears the app session first, then ends the backend session.
+  Future<void> signOut() async {
+    final repository = ref.read(authRepositoryProvider);
+    _clear();
+    await repository.signOut();
+  }
+
+  void _apply(AuthAccount account) {
     profileId = account.profileId;
+    profile = account.profile;
     state = account.role;
   }
 
-  void signOut() {
+  void _clear() {
+    if (profileId == null && profile == null && state == null) return;
     profileId = null;
+    profile = null;
     state = null;
   }
 }
@@ -62,7 +113,9 @@ final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
 
 final currentProfileProvider = Provider<Profile?>((ref) {
   if (ref.watch(sessionProvider) == null) return null;
-  final id = ref.read(sessionProvider.notifier).profileId;
+  final session = ref.read(sessionProvider.notifier);
+  if (session.profile case final profile?) return profile;
+  final id = session.profileId;
   return ref
       .watch(mockDatabaseProvider)
       .profiles

@@ -190,8 +190,11 @@ Unit fungsi dan Storage selesai. KRS memakai penguncian tabel konservatif, valid
 - [x] Stage 3 · Tes runtime database dari kosong, seed, constraint, isolasi role, SQL Storage dan fungsi transaksi lulus pada PostgreSQL PGlite dengan stub Auth/Storage.
 - [x] Stage 3 · Verifikasi native Supabase lokal: migrasi dan seed, native_smoke dan native_full, 34 pemeriksaan HTTP Auth/PostgREST/Storage, serta KRS dua koneksi (commit dan rollback) lulus pada 16 Desember 2026.
 - [ ] Stage 3 · Konfirmasi kebijakan resmi kampus (kurikulum, nilai mutu, status akademik, surat, geofence, settlement terlambat) dan uji beban lock KRS. Tidak bisa diselesaikan dari kode.
-- [ ] Stage 4 · Menunggu persetujuan.
+- [ ] Stage 4 · Disetujui pengguna pada 16 Desember 2026 dan dikerjakan per unit. Unit Auth selesai. Repository fitur lain belum.
 
 Regresi akhir Stage 3 lulus. Analyze bersih, 58/58 tes Flutter lulus, build Web dan APK debug DEMO_MODE=true berhasil, git diff --check bersih. Harness PostgreSQL PGlite lulus ulang.
 
 Verifikasi native Stage 3 lulus pada stack Supabase lokal. Seed diperbaiki agar user seed terbaca GoTrue. Harness PGlite belum dijalankan ulang setelah perubahan seed karena paket PGlite tidak ada lagi di mesin ini. Rincian di HANDOFF.md.
+
+- [x] Lingkungan · Supabase lokal (kampusone-local) dipilih sebagai backend pengembangan sebelum Stage 4. Tujuh migrasi dan seed terpasang, Auth/PostgREST/Storage lokal menjawab. Perintah pembuat config.json lokal teruji. Setiap anggota memakai config.json sendiri. Supabase remote belum diperiksa.
+- [x] Stage 4 · Auth Supabase: login, profil sesi dari profiles, pemulihan sesi, logout server dan pesan galat ID/EN. Tes adapter, sesi, halaman login dan integrasi lokal lulus. Uji browser terhadap stack lokal lulus. Build APK tertahan instalasi NDK yang tidak lengkap di mesin ini.
