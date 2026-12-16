@@ -55,7 +55,7 @@ class MockAttendanceRepository implements AttendanceRepository {
 
   bool _allowed(String id) {
     if (!_db.classes.any(
-      (c) => c.id == id && c.semesterId == MockDatabase.activeSemesterId,
+      (c) => c.id == id && c.semesterId == _db.currentSemesterId,
     )) {
       return false;
     }

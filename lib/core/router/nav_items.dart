@@ -44,12 +44,47 @@ List<String> sidebarPaths(UserRole role) => [
     path,
   ],
   if (role == UserRole.lecturer) ...['/schedule', '/elearning'],
-  if (role == UserRole.admin) '/administration',
+  if (role == UserRole.admin) ...[
+    '/admin/users',
+    '/admin/master',
+    '/admin/plans',
+    '/admin/billing',
+    '/administration',
+    '/admin/monitor',
+    '/admin/announcements',
+  ],
   '/notifications',
   if (role != UserRole.admin) '/settings',
 ];
 
 final navItems = <NavItem>[
+  NavItem('/admin/users', Icons.people_outline, (l) => l.adminUsers, const [
+    UserRole.admin,
+  ]),
+  NavItem('/admin/master', Icons.storage_outlined, (l) => l.adminMaster, const [
+    UserRole.admin,
+  ]),
+  NavItem('/admin/plans', Icons.fact_check_outlined, (l) => l.studyPlan, const [
+    UserRole.admin,
+  ]),
+  NavItem(
+    '/admin/billing',
+    Icons.receipt_long_outlined,
+    (l) => l.finance,
+    const [UserRole.admin],
+  ),
+  NavItem(
+    '/admin/monitor',
+    Icons.monitor_outlined,
+    (l) => l.adminMonitor,
+    const [UserRole.admin],
+  ),
+  NavItem(
+    '/admin/announcements',
+    Icons.campaign_outlined,
+    (l) => l.adminAnnouncements,
+    const [UserRole.admin],
+  ),
   NavItem('/dashboard', Icons.home_outlined, (l) => l.dashboard),
   NavItem('/classes', Icons.groups_outlined, (l) => l.classes, const [
     UserRole.lecturer,

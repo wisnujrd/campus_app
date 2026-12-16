@@ -40,9 +40,7 @@ class MockDashboardRepository implements DashboardRepository {
 
     final activePlans = plans
         .where(
-          (p) =>
-              p.semesterId == MockDatabase.activeSemesterId &&
-              p.status == 'approved',
+          (p) => p.semesterId == db.currentSemesterId && p.status == 'approved',
         )
         .map((p) => p.id)
         .toSet();
@@ -93,7 +91,8 @@ class MockDashboardRepository implements DashboardRepository {
     final latest = materials.firstOrNull;
     return StudentSummary(
       fullName: profile.fullName,
-      studyProgram: MockDatabase.studyProgramName,
+      studyProgram:
+          db.programNameOf(student.studyProgramId) ?? student.studyProgramId,
       semester: plans.where((p) => p.status == 'approved').length,
       gpa: credits == 0 ? 0 : points / credits,
       creditsEarned: earned,

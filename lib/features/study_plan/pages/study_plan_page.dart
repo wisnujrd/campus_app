@@ -71,6 +71,8 @@ class _StudyPlanPageState extends ConsumerState<StudyPlanPage> {
             subtitle:
                 '$total / ${data.maxCredits} ${l.credits}, ${status(data.planStatus)}',
           ),
+          if (data.planNote.isNotEmpty)
+            Text('${l.letterNote} · ${data.planNote}'),
           if (editable) Text(l.autosaved),
           const SizedBox(height: AppSpacing.sm),
           TextField(

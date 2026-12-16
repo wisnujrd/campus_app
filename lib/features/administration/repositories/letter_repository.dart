@@ -79,7 +79,7 @@ class MockLetterRepository implements LetterRepository {
       student.id,
       db.profiles.singleWhere((p) => p.id == profile).fullName,
       student.nim,
-      MockDatabase.studyProgramName,
+      db.programNameOf(student.studyProgramId) ?? student.studyProgramId,
       type,
       purpose.trim(),
       extra.trim(),
@@ -135,6 +135,15 @@ class MockLetterRepository implements LetterRepository {
       ]),
     );
     _store(old, next, emit: true);
+    if (role == UserRole.admin) {
+      db.adminAudit.add((
+        actor: profile,
+        action: 'letter.${target.name}',
+        entity: id,
+        time: next.steps.last.time,
+        note: note.trim(),
+      ));
+    }
   }
 
   void _store(LetterRequest? old, LetterRequest next, {required bool emit}) {
@@ -144,6 +153,22 @@ class MockLetterRepository implements LetterRepository {
       db.letters[db.letters.indexOf(old)] = next;
     }
     if (emit) {
+      if (next.status == LetterStatus.submitted) {
+        for (final admin in db.userRoles.entries.where(
+          (e) => e.value == UserRole.admin,
+        )) {
+          db.notify(
+            admin.key,
+            NoticeKind.letters,
+            NoticeEvent.letter,
+            next.id,
+            '/administration',
+            next.status.name,
+            next.steps.last.time,
+            version: '${next.steps.length}',
+          );
+        }
+      }
       final owner = db.students
           .singleWhere((s) => s.id == next.studentId)
           .profileId;

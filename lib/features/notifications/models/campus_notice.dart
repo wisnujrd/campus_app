@@ -3,6 +3,8 @@ enum NoticeKind { letters, academic, attendance, payment, learning }
 enum NoticeEvent {
   letter,
   planSubmitted,
+  planDecision,
+  adminAnnouncement,
   attendanceOpened,
   attendanceRecorded,
   payment,

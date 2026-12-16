@@ -56,6 +56,7 @@ class AcademicData {
     required this.offered,
     required this.plannedIds,
     required this.planStatus,
+    this.planNote = '',
     required this.planSemesterId,
     required this.history,
     required this.maxCredits,
@@ -64,7 +65,7 @@ class AcademicData {
   final List<GradeRow> grades;
   final List<ClassInfo> enrolled, offered;
   final Set<String> plannedIds;
-  final String planStatus, planSemesterId;
+  final String planStatus, planSemesterId, planNote;
   final List<({String semesterId, String status})> history;
   final int maxCredits;
   Set<String> get passedCodes =>

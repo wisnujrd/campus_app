@@ -1,0 +1,17 @@
+# Checklist penerimaan demo 2R-3 dan 2D
+
+Mulai Web atau Android mode demo. Gunakan satu proses dan berganti akun melalui logout agar shared store tetap tersedia. Perangkat lain dan reload memiliki store tersendiri.
+
+- [ ] Mahasiswa login, periksa profil, jadwal, pengaturan, bandingkan bahasa/tema dan logout. URL admin serta kelas dosen wajib ditolak.
+- [ ] Dosen login, buka presensi IF501 dan mode proyektor. Periksa QR berubah 30 detik. Login mahasiswa tanpa reload, uji simulasi luar radius, dalam radius, lalu duplikasi. Login dosen dan periksa rekap.
+- [ ] Dosen terbitkan materi dan tugas. Mahasiswa melihat notifikasi, menandai materi dipelajari, memilih lampiran dan mengumpulkan. Dosen memberi nilai dan feedback, lalu mahasiswa membuka hasil.
+- [ ] Uji publikasi nilai akademik IF501, IPS/IPK dan penguncian nilai terbit.
+- [ ] Coba UKT gagal, kedaluwarsa atau batal, lalu ulangi hingga berhasil. Periksa Dashboard, Akademik, notifikasi, riwayat dan bukti setelah kartu ditutup dan dibuka lagi.
+- [ ] Mahasiswa ajukan surat. Admin cari pengajuan, minta revisi dengan catatan, setujui dan terbitkan setelah pengajuan ulang. Mahasiswa buka pratinjau dari notifikasi.
+- [ ] Admin tambah mahasiswa dan dosen, uji duplikasi NIM/NIDN/email, ubah informasi dan nonaktifkan akun. Pastikan akun nonaktif ditolak saat mencoba login.
+- [ ] Admin buat ruang, mata kuliah dan kelas dengan penugasan dosen. Coba bentrok hari/jam pada ruangan atau dosen. Uji penghapusan kelas yang sudah dipakai KRS.
+- [ ] Mahasiswa ajukan KRS. Admin buka notifikasi, tinjau item dan total SKS, uji revisi/penolakan lalu approval pada pengajuan lain. Pastikan approval ulang ditolak. Aktifkan semester penawaran dan cek jadwal serta roster.
+- [ ] Admin buat atau ubah tagihan. Mahasiswa memulai checkout, lalu cek perubahan nominal yang menyentuh transaksi lama ditolak dari admin.
+- [ ] Admin tinjau sesi presensi dan peserta melalui Monitoring. Terbitkan pengumuman untuk satu peran saja dan periksa inbox dua peran. Tarik pengumuman dan buka rujukan lama.
+- [ ] Telusuri sidebar desktop dan daftar kartu pada ponsel kecil, tema gelap dan ID/EN. Validasi keyboard, scroll, fokus dialog dan tombol kembali.
+- [ ] Catat browser, versi APK, viewport dan hasil aktual. Pengujian kamera/GPS fisik, pemilih file, CanvasKit dan perangkat terpisah berbeda dari hasil tes VM.

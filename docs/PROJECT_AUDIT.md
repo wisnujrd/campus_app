@@ -106,3 +106,6 @@ Surat Digital dan Notification Center tersedia dalam simulasi satu proses. Surat
 
 ### Tindak lanjut 2R-2E
 Gap prioritas yang ditangani meliputi profil akademik berdasarkan akun, agenda dosen tanpa kalender, status kelas pada jam selesai, semester KRS yang ditulis tetap dan ringkasan lintas modul. Data profil yang belum dimodelkan tetap tercatat sebagai gap. Lihat FEATURE_COMPLETENESS_MATRIX.md untuk status implementasi dan batas per fitur. Kartu mahasiswa digital dan ekspor dokumen akademik tidak ditetapkan dalam acuan yang tersedia.
+
+### Tindak lanjut 2R-3 dan 2D
+Sesi, otorisasi, dan event lintas role menggunakan satu store. UI admin sekarang menangani dashboard, data pengguna, master relasional, keputusan KRS, UKT, surat, monitoring dan pengumuman. Batas ERD konseptual tetap berlaku. Histori dan audit admin bersifat mock. KRS memakai semester penawaran demo, lalu jadwal mengikuti aktivasi semester. Uji fisik dan backend tetap terpisah. Lihat INTEGRATION_TEST_MATRIX.md dan FEATURE_COMPLETENESS_MATRIX.md.

@@ -98,6 +98,198 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @adminStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Status'**
+  String get adminStatus;
+
+  /// No description provided for @adminUsers.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna akademik'**
+  String get adminUsers;
+
+  /// No description provided for @adminMaster.
+  ///
+  /// In id, this message translates to:
+  /// **'Data master'**
+  String get adminMaster;
+
+  /// No description provided for @adminMonitor.
+  ///
+  /// In id, this message translates to:
+  /// **'Monitoring kelas'**
+  String get adminMonitor;
+
+  /// No description provided for @adminAnnouncements.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengumuman admin'**
+  String get adminAnnouncements;
+
+  /// No description provided for @adminActivity.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktivitas administratif'**
+  String get adminActivity;
+
+  /// No description provided for @adminError.
+  ///
+  /// In id, this message translates to:
+  /// **'Periksa isian, relasi, duplikasi atau izin.'**
+  String get adminError;
+
+  /// No description provided for @adminName.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama'**
+  String get adminName;
+
+  /// No description provided for @adminId.
+  ///
+  /// In id, this message translates to:
+  /// **'Identitas'**
+  String get adminId;
+
+  /// No description provided for @adminParent.
+  ///
+  /// In id, this message translates to:
+  /// **'ID induk'**
+  String get adminParent;
+
+  /// No description provided for @adminFaculty.
+  ///
+  /// In id, this message translates to:
+  /// **'Fakultas'**
+  String get adminFaculty;
+
+  /// No description provided for @adminYear.
+  ///
+  /// In id, this message translates to:
+  /// **'Tahun akademik'**
+  String get adminYear;
+
+  /// No description provided for @adminCurriculum.
+  ///
+  /// In id, this message translates to:
+  /// **'Kurikulum'**
+  String get adminCurriculum;
+
+  /// No description provided for @adminCourse.
+  ///
+  /// In id, this message translates to:
+  /// **'Mata kuliah'**
+  String get adminCourse;
+
+  /// No description provided for @adminSection.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode kelas'**
+  String get adminSection;
+
+  /// No description provided for @adminCapacity.
+  ///
+  /// In id, this message translates to:
+  /// **'Kapasitas'**
+  String get adminCapacity;
+
+  /// No description provided for @adminPrereq.
+  ///
+  /// In id, this message translates to:
+  /// **'Prasyarat'**
+  String get adminPrereq;
+
+  /// No description provided for @adminStart.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai (HH:mm)'**
+  String get adminStart;
+
+  /// No description provided for @adminEnd.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai (HH:mm)'**
+  String get adminEnd;
+
+  /// No description provided for @adminDay.
+  ///
+  /// In id, this message translates to:
+  /// **'Hari (1–5)'**
+  String get adminDay;
+
+  /// No description provided for @adminDisable.
+  ///
+  /// In id, this message translates to:
+  /// **'Nonaktifkan'**
+  String get adminDisable;
+
+  /// No description provided for @adminEnable.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktifkan'**
+  String get adminEnable;
+
+  /// No description provided for @adminInactive.
+  ///
+  /// In id, this message translates to:
+  /// **'Nonaktif'**
+  String get adminInactive;
+
+  /// No description provided for @adminAmount.
+  ///
+  /// In id, this message translates to:
+  /// **'Nominal rupiah'**
+  String get adminAmount;
+
+  /// No description provided for @adminConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Konfirmasi tindakan administratif'**
+  String get adminConfirm;
+
+  /// No description provided for @adminValidation.
+  ///
+  /// In id, this message translates to:
+  /// **'Validasi ulang saat persetujuan'**
+  String get adminValidation;
+
+  /// No description provided for @adminFilter.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari nama, kode atau status'**
+  String get adminFilter;
+
+  /// No description provided for @adminPaidSummary.
+  ///
+  /// In id, this message translates to:
+  /// **'Total tagihan lunas'**
+  String get adminPaidSummary;
+
+  /// No description provided for @adminTarget.
+  ///
+  /// In id, this message translates to:
+  /// **'Penerima'**
+  String get adminTarget;
+
+  /// No description provided for @adminActiveSemester.
+  ///
+  /// In id, this message translates to:
+  /// **'Semester aktif'**
+  String get adminActiveSemester;
+
+  /// No description provided for @adminEnrollment.
+  ///
+  /// In id, this message translates to:
+  /// **'Peserta'**
+  String get adminEnrollment;
+
+  /// No description provided for @adminRecords.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan presensi'**
+  String get adminRecords;
+
   /// No description provided for @profileCohort.
   ///
   /// In id, this message translates to:

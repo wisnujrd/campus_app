@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/attendance/pages/attendance_page.dart';
 import '../../features/administration/pages/letter_page.dart';
 import '../../features/notifications/pages/notification_page.dart';
+import '../../features/admin/pages/admin_page.dart';
 import '../../features/academic/pages/academic_page.dart';
 import '../../features/auth/pages/login_page.dart';
 import '../../features/classes/pages/classes_page.dart';
@@ -50,6 +52,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: item.path,
               builder: (_, state) => switch (item.path) {
+                '/dashboard' when role == UserRole.admin => const AdminPage(),
+                final path
+                    when path.startsWith('/admin/') && role == UserRole.admin =>
+                  AdminPage(
+                    key: ValueKey(path),
+                    section: path.split('/').last,
+                    reference: state.uri.queryParameters['ref'],
+                  ),
                 '/dashboard' when role == UserRole.student =>
                   const StudentDashboard(),
                 '/elearning'

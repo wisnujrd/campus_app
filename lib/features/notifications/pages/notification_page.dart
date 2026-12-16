@@ -107,6 +107,8 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
         LetterStatus.values.byName(n.detail),
       ),
       NoticeEvent.planSubmitted => l.noticePlan,
+      NoticeEvent.planDecision => l.studyPlan,
+      NoticeEvent.adminAnnouncement => l.learnAnnouncement,
       NoticeEvent.attendanceOpened => l.noticeSession,
       NoticeEvent.attendanceRecorded => l.noticeAttendance,
       NoticeEvent.payment => l.noticePayment,
@@ -117,6 +119,12 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
     };
     String body(CampusNotice n) => switch (n.event) {
       NoticeEvent.letter => '${l.administration} · ${n.reference}',
+      NoticeEvent.planDecision =>
+        '${switch (n.detail) {
+          'approved' => l.approved,
+          'rejected' => l.rejected,
+          _ => l.revision,
+        }} · ${n.reference}',
       NoticeEvent.payment =>
         '${switch (n.detail) {
           'success' => l.paySuccess,
@@ -141,10 +149,14 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
       NoticeKind.attendance => db.attendanceSessions.any(
         (r) => r.id == n.reference,
       ),
-      NoticeKind.academic =>
-        n.event == NoticeEvent.planSubmitted
-            ? db.studyPlans.any((r) => r.id == n.reference)
-            : db.classes.any((r) => r.id == n.reference),
+      NoticeKind.academic => switch (n.event) {
+        NoticeEvent.planSubmitted || NoticeEvent.planDecision =>
+          db.studyPlans.any((r) => r.id == n.reference),
+        NoticeEvent.adminAnnouncement => db.adminAnnouncements.any(
+          (r) => r.id == n.reference,
+        ),
+        _ => db.classes.any((r) => r.id == n.reference),
+      },
     };
     return CampusPage(
       title: l.notifications,
@@ -223,6 +235,16 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
                   ScaffoldMessenger.of(
                     context,
                   ).showSnackBar(SnackBar(content: Text(l.noticeMissing)));
+                  return;
+                }
+                if (n.event == NoticeEvent.adminAnnouncement) {
+                  showDialog<void>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: Text(l.learnAnnouncement),
+                      content: Text(n.detail),
+                    ),
+                  );
                   return;
                 }
                 context.go(

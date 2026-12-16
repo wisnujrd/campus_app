@@ -56,7 +56,7 @@ class LecturerDashboard extends ConsumerWidget {
           error: (e, _) => Center(child: Text('$e')),
           data: (d) {
             final today = [
-              for (final c in d.classes)
+              for (final c in d.activeClasses)
                 if (c.info.day == d.now.weekday) c.info,
             ];
             Widget stat(String label, int value) => Expanded(
@@ -124,8 +124,14 @@ class LecturerDashboard extends ConsumerWidget {
                       onTap: () => context.go('/classes'),
                       child: Row(
                         children: [
-                          stat(l.classes, d.classes.length),
-                          stat(l.studentList, d.studentCount),
+                          stat(l.classes, d.activeClasses.length),
+                          stat(
+                            l.studentList,
+                            d.activeClasses.fold(
+                              0,
+                              (sum, c) => sum + c.students.length,
+                            ),
+                          ),
                         ],
                       ),
                     ),

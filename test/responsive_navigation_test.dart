@@ -130,9 +130,7 @@ void main() {
             width < 600 ? findsOneWidget : findsNothing,
             reason: '$role $width $path',
           );
-          if (role != UserRole.admin || path != '/dashboard') {
-            expect(find.byType(ComingSoonView), findsNothing);
-          }
+          expect(find.byType(ComingSoonView), findsNothing);
         }
       }
     });

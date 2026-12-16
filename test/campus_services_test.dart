@@ -91,7 +91,7 @@ void main() {
       throwsA(LetterIssue.transition),
     );
     expect(MockNotificationRepository(db, 'pr-student').unread, 10);
-    expect(MockNotificationRepository(db, 'pr-admin').unread, 0);
+    expect(MockNotificationRepository(db, 'pr-admin').unread, 3);
   });
   test(
     'payment notice targets owner, deduplicates and protects read state',

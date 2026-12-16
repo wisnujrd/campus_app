@@ -9,6 +9,103 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get adminStatus => 'Status';
+
+  @override
+  String get adminUsers => 'Academic users';
+
+  @override
+  String get adminMaster => 'Master data';
+
+  @override
+  String get adminMonitor => 'Class monitoring';
+
+  @override
+  String get adminAnnouncements => 'Administrative announcements';
+
+  @override
+  String get adminActivity => 'Administrative activity';
+
+  @override
+  String get adminError =>
+      'Check the fields, relationships, duplicates or access.';
+
+  @override
+  String get adminName => 'Name';
+
+  @override
+  String get adminId => 'Identifier';
+
+  @override
+  String get adminParent => 'Parent ID';
+
+  @override
+  String get adminFaculty => 'Faculty';
+
+  @override
+  String get adminYear => 'Academic year';
+
+  @override
+  String get adminCurriculum => 'Curriculum';
+
+  @override
+  String get adminCourse => 'Course';
+
+  @override
+  String get adminSection => 'Class code';
+
+  @override
+  String get adminCapacity => 'Capacity';
+
+  @override
+  String get adminPrereq => 'Prerequisite';
+
+  @override
+  String get adminStart => 'Start (HH:mm)';
+
+  @override
+  String get adminEnd => 'End (HH:mm)';
+
+  @override
+  String get adminDay => 'Day (1–5)';
+
+  @override
+  String get adminDisable => 'Deactivate';
+
+  @override
+  String get adminEnable => 'Activate';
+
+  @override
+  String get adminInactive => 'Inactive';
+
+  @override
+  String get adminAmount => 'Amount in rupiah';
+
+  @override
+  String get adminConfirm => 'Confirm administrative action';
+
+  @override
+  String get adminValidation => 'Revalidated on approval';
+
+  @override
+  String get adminFilter => 'Search name, code or status';
+
+  @override
+  String get adminPaidSummary => 'Total paid bills';
+
+  @override
+  String get adminTarget => 'Recipients';
+
+  @override
+  String get adminActiveSemester => 'Active semester';
+
+  @override
+  String get adminEnrollment => 'Enrolled';
+
+  @override
+  String get adminRecords => 'Attendance records';
+
+  @override
   String get profileCohort => 'Entry year';
 
   @override

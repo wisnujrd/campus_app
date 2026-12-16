@@ -51,9 +51,13 @@ class LecturerData {
     required this.nidn,
     required this.now,
     required this.classes,
+    required this.activeClassIds,
   });
   final String name, nidn;
   final DateTime now;
   final List<TeachingClass> classes;
+  final Set<String> activeClassIds;
+  Iterable<TeachingClass> get activeClasses =>
+      classes.where((c) => activeClassIds.contains(c.info.classId));
   int get studentCount => classes.fold(0, (sum, c) => sum + c.students.length);
 }

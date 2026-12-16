@@ -9,6 +9,102 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get adminStatus => 'Status';
+
+  @override
+  String get adminUsers => 'Pengguna akademik';
+
+  @override
+  String get adminMaster => 'Data master';
+
+  @override
+  String get adminMonitor => 'Monitoring kelas';
+
+  @override
+  String get adminAnnouncements => 'Pengumuman admin';
+
+  @override
+  String get adminActivity => 'Aktivitas administratif';
+
+  @override
+  String get adminError => 'Periksa isian, relasi, duplikasi atau izin.';
+
+  @override
+  String get adminName => 'Nama';
+
+  @override
+  String get adminId => 'Identitas';
+
+  @override
+  String get adminParent => 'ID induk';
+
+  @override
+  String get adminFaculty => 'Fakultas';
+
+  @override
+  String get adminYear => 'Tahun akademik';
+
+  @override
+  String get adminCurriculum => 'Kurikulum';
+
+  @override
+  String get adminCourse => 'Mata kuliah';
+
+  @override
+  String get adminSection => 'Kode kelas';
+
+  @override
+  String get adminCapacity => 'Kapasitas';
+
+  @override
+  String get adminPrereq => 'Prasyarat';
+
+  @override
+  String get adminStart => 'Mulai (HH:mm)';
+
+  @override
+  String get adminEnd => 'Selesai (HH:mm)';
+
+  @override
+  String get adminDay => 'Hari (1–5)';
+
+  @override
+  String get adminDisable => 'Nonaktifkan';
+
+  @override
+  String get adminEnable => 'Aktifkan';
+
+  @override
+  String get adminInactive => 'Nonaktif';
+
+  @override
+  String get adminAmount => 'Nominal rupiah';
+
+  @override
+  String get adminConfirm => 'Konfirmasi tindakan administratif';
+
+  @override
+  String get adminValidation => 'Validasi ulang saat persetujuan';
+
+  @override
+  String get adminFilter => 'Cari nama, kode atau status';
+
+  @override
+  String get adminPaidSummary => 'Total tagihan lunas';
+
+  @override
+  String get adminTarget => 'Penerima';
+
+  @override
+  String get adminActiveSemester => 'Semester aktif';
+
+  @override
+  String get adminEnrollment => 'Peserta';
+
+  @override
+  String get adminRecords => 'Catatan presensi';
+
+  @override
   String get profileCohort => 'Angkatan';
 
   @override

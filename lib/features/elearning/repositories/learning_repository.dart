@@ -83,7 +83,7 @@ class MockLearningRepository implements LearningRepository {
   @override
   List<LearningClass> classes() => [
     for (final c in db.classes)
-      if (c.semesterId == MockDatabase.activeSemesterId &&
+      if (c.semesterId == db.currentSemesterId &&
           (_teaches(c.id) || _enrollment(c.id) != null))
         (
           id: c.id,

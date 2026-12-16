@@ -37,6 +37,7 @@ class LetterPage extends ConsumerStatefulWidget {
 
 class _LetterPageState extends ConsumerState<LetterPage> {
   LetterStatus? filter;
+  String query = '';
   String? selected;
   bool handled = false;
   @override
@@ -205,6 +206,13 @@ class _LetterPageState extends ConsumerState<LetterPage> {
       }
     }
 
+    final filtered = rows
+        .where(
+          (r) =>
+              (filter == null || r.status == filter) &&
+              '${r.name} ${r.nim} ${r.id}'.toLowerCase().contains(query),
+        )
+        .toList();
     final current = rows.where((r) => r.id == selected).firstOrNull;
     return CampusPage(
       title: l.administration,
@@ -226,6 +234,11 @@ class _LetterPageState extends ConsumerState<LetterPage> {
             ],
           ),
         SectionTitle(l.letterHistory),
+        if (admin)
+          TextField(
+            decoration: InputDecoration(labelText: l.adminFilter),
+            onChanged: (v) => setState(() => query = v.trim().toLowerCase()),
+          ),
         DropdownButton<LetterStatus?>(
           value: filter,
           items: [
@@ -238,11 +251,8 @@ class _LetterPageState extends ConsumerState<LetterPage> {
           ],
           onChanged: (status) => setState(() => filter = status),
         ),
-        if (!rows.any((r) => filter == null || r.status == filter))
-          Text(l.letterEmpty),
-        for (final row in rows.where(
-          (r) => filter == null || r.status == filter,
-        ))
+        if (filtered.isEmpty) Text(l.letterEmpty),
+        for (final row in filtered)
           AppCard(
             onTap: () => setState(() => selected = row.id),
             child: ListTile(

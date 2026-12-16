@@ -19,7 +19,10 @@ class MockAuthRepository implements AuthRepository {
     final normalized = email.trim().toLowerCase();
     final match = db.profiles.where((p) => p.email == normalized);
     if (match.isEmpty ||
-        !MockDatabase.accounts.containsValue(normalized) || password != MockDatabase.demoPassword) {
+        (!MockDatabase.accounts.containsValue(normalized) &&
+            !db.adminCreatedProfiles.contains(match.first.id)) ||
+        db.inactiveProfiles.contains(match.first.id) ||
+        password != MockDatabase.demoPassword) {
       throw AuthFailure();
     }
     final id = match.first.id;

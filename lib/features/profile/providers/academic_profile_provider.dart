@@ -25,9 +25,7 @@ AcademicProfile? academicProfile(
       if (student == null) return null;
       return (
         identifier: student.nim,
-        program: student.studyProgramId == 'sp-if'
-            ? MockDatabase.studyProgramName
-            : null,
+        program: db.programNameOf(student.studyProgramId),
         cohort: student.entryYear,
         semester: db.studyPlans
             .where((p) => p.studentId == student.id && p.status == 'approved')
@@ -47,9 +45,7 @@ AcademicProfile? academicProfile(
           .toSet();
       return (
         identifier: lecturer.nidn,
-        program: lecturer.studyProgramId == 'sp-if'
-            ? MockDatabase.studyProgramName
-            : null,
+        program: db.programNameOf(lecturer.studyProgramId),
         cohort: null,
         semester: null,
         classes: [

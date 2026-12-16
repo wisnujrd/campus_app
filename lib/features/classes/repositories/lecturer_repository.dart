@@ -82,6 +82,10 @@ class MockLecturerRepository implements LecturerRepository {
       nidn: lecturer.nidn,
       now: db.now,
       classes: _assigned.map(_readClass).toList(),
+      activeClassIds: db.classes
+          .where((c) => c.semesterId == db.currentSemesterId)
+          .map((c) => c.id)
+          .toSet(),
     );
   }
 

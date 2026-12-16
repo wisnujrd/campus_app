@@ -1,4 +1,4 @@
-# Kelengkapan fitur KampusOne setelah 2R-2E
+﻿# Kelengkapan fitur KampusOne setelah 2D
 
 Status berlaku untuk workspace dan konfigurasi demo. Acuan mencakup PROJECT_INSTRUCTIONS, STAGE_02_INSTRUCTIONS, audit dan rekonstruksi ERD konseptual. Skema fisik belum tersedia. Bukti lintas perangkat dan produksi dicatat terpisah.
 
@@ -6,7 +6,7 @@ Status berlaku untuk workspace dan konfigurasi demo. Acuan mencakup PROJECT_INST
 |---|---|---|
 | Login, logout, guard per peran | Complete in Demo | Sesi dan route guard. Logout mengakhiri akses profil aktif. |
 | Akun, perubahan password, biometrik | Pending Backend | Auth nyata dan pemulihan akun menunggu integrasi. Biometrik tidak tersedia dalam scope. |
-| Profil mahasiswa dan dosen | Partial | Nama, avatar, email, NIM/NIDN, prodi, angkatan, semester dan kelas jika relevan. Fakultas, status resmi serta foto unggahan belum memiliki sumber data. |
+| Profil mahasiswa dan dosen | Partial | Nama, avatar, email, NIM/NIDN, prodi, angkatan, semester dan kelas jika relevan. Nama prodi mengikuti master. Informasi fakultas belum ditampilkan. Status resmi serta foto unggahan belum memiliki sumber data. |
 | Kartu mahasiswa digital | Not Applicable | Motif kartu di referensi visual belum ditetapkan sebagai requirement. Usulan membutuhkan persetujuan sebelum implementasi. |
 | Bahasa ID/EN, tema light/dark/system, informasi aplikasi | Complete in Demo | Preferensi tampilan per proses, pilihan tema dan locale, info aplikasi, tautan pusat notifikasi. |
 | Penyimpanan preferensi pada restart dan preferensi notifikasi akun | Not Implemented | Tidak ada penyimpanan preferensi aktif. Notifikasi in-app tetap tersedia. |
@@ -14,7 +14,7 @@ Status berlaku untuk workspace dan konfigurasi demo. Acuan mencakup PROJECT_INST
 | Dashboard dosen | Complete in Demo | Jadwal, kelas, peserta, sesi, kiriman, tugas belum dinilai, pengumuman dan badge notifikasi. |
 | Kalender kuliah mahasiswa dan dosen | Complete in Demo | Harian/mingguan pada pekan referensi mock, detail dan tautan peran. Data mengikuti enrollment atau kelas yang diampu. |
 | KRS daftar, aturan, status dan pengajuan | Complete in Demo | Validasi repository, kuota, SKS, bentrok, prasyarat, penguncian dan riwayat. |
-| Keputusan KRS, revisi admin, pembuatan enrollment | Pending Admin | Aksi admin menunggu 2D. |
+| Keputusan KRS, revisi admin, pembuatan enrollment | Complete in Demo | UI admin, catatan, validasi ulang, enrollment idempotent dan kuota. Jadwal memakai semester aktif. |
 | Nilai, IPS/IPK, KHS dan publikasi dosen | Complete in Demo | Isolasi, filter semester, publikasi, penguncian dan kalkulasi tetap memakai aturan demo. |
 | Transkrip dan ekspor KHS | Not Applicable | Belum ditetapkan dalam acuan yang tersedia. |
 | Presensi dan QR proyektor | Complete in Demo | Token 30 detik, geofence, dua mode, catatan dan rekap dalam satu proses. |
@@ -25,6 +25,14 @@ Status berlaku untuk workspace dan konfigurasi demo. Acuan mencakup PROJECT_INST
 | Surat Digital | Complete in Demo | Pengajuan, review, revisi, approval, penolakan, penerbitan, pratinjau. PDF tidak ditetapkan sebagai keluaran tahap ini. |
 | Surat resmi dan Storage | Pending Backend | Nomor institusi, penyimpanan privat, verifikasi dan tanda tangan. |
 | Notification Center dan event in-app | Complete in Demo | Penerima, kategori, status baca, tautan dan pengingat ketika halaman dibuka. |
-| Notifikasi keputusan KRS dan pengelolaan administrasi | Pending Admin | Digabung dengan workflow yang sah di 2D. |
+| Notifikasi keputusan KRS dan pengajuan admin | Complete in Demo | Event pengajuan KRS dan surat masuk ke admin. Keputusan KRS dan surat dikirim ke pemilik. |
 | Realtime, push dan penjadwalan notifikasi | Pending Backend | Tidak berjalan lintas sesi perangkat atau di latar belakang. |
 | Assessment mandiri, diskusi/forum, skripsi, portofolio dan AI | Not Implemented | Placeholder disajikan sebagai menu yang sedang dikembangkan. Tidak menambah workflow di luar scope. |
+
+| Tambahan 2D | Status | Implementasi dan batas |
+|---|---|---|
+| Dashboard, admin routes dan audit trail | Complete in Demo | Statistik store, notifikasi admin, tautan modul, audit dalam memori. |
+| Administrasi mahasiswa dan dosen | Complete in Demo | Pencarian, filter, pembuatan, edit dan penonaktifan. Mekanisme login memakai kredensial demo yang sudah ada. |
+| Fakultas, prodi, tahun, semester, ruang, kurikulum, mata kuliah dan kelas | Complete in Demo | CRUD dan validasi relasi, tautan kurikulum ke mata kuliah, kelas dan prasyarat, penugasan serta jadwal. |
+| Kebijakan kurikulum dan status akademik formal | Pending Backend | Master demo dan status akses cukup untuk simulasi. Kebijakan universitas dan ERD fisik perlu dikonfirmasi. |
+| Monitoring administrasi | Complete in Demo | Tagihan dan transaksi, surat, peserta, riwayat presensi, ringkasan publikasi nilai, aktivitas dan pengumuman bertarget. |

@@ -218,8 +218,10 @@ class _SchedulePageState extends ConsumerState<SchedulePage> {
       return ref
           .watch(lecturerProvider)
           .when(
-            data: (data) =>
-                schedule(data.now, data.classes.map((c) => c.info).toList()),
+            data: (data) => schedule(
+              data.now,
+              data.activeClasses.map((c) => c.info).toList(),
+            ),
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (_, _) => Center(child: Text(l.learnUnavailable)),
           );

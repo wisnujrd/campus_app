@@ -98,7 +98,7 @@ class MockAcademicRepository implements AcademicRepository {
           if (db.classes.any(
             (c) =>
                 c.id == _classOf(e.id) &&
-                c.semesterId == MockDatabase.activeSemesterId &&
+                c.semesterId == db.currentSemesterId &&
                 db.classInfo.containsKey(c.id),
           ))
             db.classInfoOf(_classOf(e.id)),
@@ -112,12 +112,32 @@ class MockAcademicRepository implements AcademicRepository {
           if (i.studyPlanId == _plan.id) i.classId,
       },
       planStatus: _plan.status,
+      planNote:
+          db.adminAudit.reversed
+              .where(
+                (e) =>
+                    e.entity == _plan.id && e.action == 'krs.${_plan.status}',
+              )
+              .firstOrNull
+              ?.note ??
+          '',
       planSemesterId: _plan.semesterId,
       history: [
         for (final p in db.studyPlans.where((p) => p.studentId == _studentId))
           (semesterId: p.semesterId, status: p.status),
       ],
       maxCredits: MockDatabase.maxCredits,
+    );
+  }
+
+  /// Rechecks the current term before an authorized administrative decision.
+  void validateCurrentPlan() {
+    final plan = _plan;
+    _validate(
+      _snapshot(),
+      db.studyPlanItems
+          .where((i) => i.studyPlanId == plan.id)
+          .map((i) => i.classId),
     );
   }
 
@@ -181,5 +201,18 @@ class MockAcademicRepository implements AcademicRepository {
       plan.semesterId,
       DateTime.now(),
     );
+    for (final admin in db.userRoles.entries.where(
+      (e) => e.value.name == 'admin',
+    )) {
+      db.notify(
+        admin.key,
+        NoticeKind.academic,
+        NoticeEvent.planSubmitted,
+        plan.id,
+        '/admin/plans',
+        plan.semesterId,
+        DateTime.now(),
+      );
+    }
   }
 }

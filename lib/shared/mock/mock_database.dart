@@ -5,6 +5,7 @@ import '../../features/finance/models/payment.dart';
 import '../../features/elearning/models/learning.dart';
 import '../../features/administration/models/letter.dart';
 import '../../features/notifications/models/campus_notice.dart';
+import '../../features/admin/models/admin_models.dart';
 import '../models/entities.dart';
 import '../models/user_role.dart';
 
@@ -14,11 +15,20 @@ class MockDatabase {
   final attendanceQr = DemoQr();
   MockDatabase({DateTime? now}) : now = now ?? DateTime(2026, 12, 14, 8, 30) {
     _seed();
+    for (final room in schedules.map((s) => s.roomCode).toSet()) {
+      masterEntries.add((
+        kind: MasterKind.room,
+        id: room,
+        name: room,
+        parent: null,
+      ));
+    }
   }
 
   /// Fixed demo clock so schedules and due dates stay predictable.
   final DateTime now;
   static const activeSemesterId = 'sm-5';
+  String currentSemesterId = activeSemesterId;
   static const requiredCredits = 144;
   static const studyProgramName = 'Teknik Informatika';
   static const demoPassword = 'demo123';
@@ -43,7 +53,7 @@ class MockDatabase {
     ),
     Profile('pr-admin', 'Admin Akademik', 'admin@kampus.ac.id'),
   ];
-  final userRoles = const {
+  final userRoles = {
     'pr-student': UserRole.student,
     'pr-lecturer': UserRole.lecturer,
     'pr-admin': UserRole.admin,
@@ -52,7 +62,7 @@ class MockDatabase {
   final students = <Student>[
     Student('st-1', 'pr-student', 'sp-if', 'lc-1', '2206012345', 2024),
   ];
-  final lecturers = const [
+  final lecturers = [
     Lecturer('lc-2', 'pr-lecturer2', 'sp-if', '0312048902'),
     Lecturer('lc-1', 'pr-lecturer', 'sp-if', '0312048901'),
   ];
@@ -111,6 +121,43 @@ class MockDatabase {
     noticeRevision.value++;
   }
 
+  final inactiveProfiles = <String>{};
+  final adminCreatedProfiles = <String>{};
+  final adminAudit = <AuditEntry>[];
+  final curriculumCourses = <({String curriculum, String course})>{};
+  final adminAnnouncements = <AdminAnnouncement>[];
+  final masterEntries = <MasterEntry>[
+    (
+      kind: MasterKind.faculty,
+      id: 'fac-demo',
+      name: 'Fakultas Teknologi (Demo)',
+      parent: null,
+    ),
+    (
+      kind: MasterKind.program,
+      id: 'sp-if',
+      name: studyProgramName,
+      parent: 'fac-demo',
+    ),
+    (
+      kind: MasterKind.year,
+      id: 'year-demo',
+      name: '2026/2027 (Demo)',
+      parent: null,
+    ),
+    for (var n = 1; n <= 6; n++)
+      (
+        kind: MasterKind.semester,
+        id: 'sm-$n',
+        name: 'Semester $n',
+        parent: 'year-demo',
+      ),
+  ];
+  String? programNameOf(String id) => masterEntries
+      .where((m) => m.kind == MasterKind.program && m.id == id)
+      .firstOrNull
+      ?.name;
+  int adminSequence = 0;
   final learningRevision = ValueNotifier<int>(0);
   final learningItems = <LearningItem>[
     LearningItem(
