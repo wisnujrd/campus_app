@@ -37,7 +37,7 @@ class StudentDashboard extends ConsumerWidget {
       'draft' => l.draft,
       _ => l.dashPlanMissing,
     };
-    final letter = ref.watch(letterRepositoryProvider)?.list().firstOrNull;
+    final letter = ref.watch(letterListProvider).value?.firstOrNull;
     final attendance = ref.watch(attendanceReportsProvider).asData?.value;
     final attendanceNow = ref.watch(attendanceClockProvider)();
     final sessions =

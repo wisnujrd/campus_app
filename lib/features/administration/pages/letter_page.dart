@@ -22,6 +22,11 @@ String letterStatus(AppLocalizations l, LetterStatus status) =>
       LetterStatus.issued => l.letterIssued,
       LetterStatus.cancelled => l.letterCancelled,
     };
+
+/// A short reference for a request. Server ids are UUIDs, too long to read;
+/// the tail is random in generated ids and distinct in the seed ones.
+String letterReference(String id) =>
+    id.length > 12 ? id.substring(id.length - 8).toUpperCase() : id;
 (String, String) letterService(AppLocalizations l, LetterType type) =>
     switch (type) {
       LetterType.active => (l.letterActive, l.letterActiveHelp),
@@ -48,10 +53,18 @@ class _LetterPageState extends ConsumerState<LetterPage> {
     if (repo == null && !ref.watch(campusServicesDemo)) {
       return const NotConnectedView();
     }
+    final letters = ref.watch(letterListProvider);
+    if (letters.hasError && !letters.hasValue) {
+      return ErrorStateView(
+        error: letters.error!,
+        onRetry: () => ref.invalidate(letterListProvider),
+      );
+    }
+    final rows = letters.value;
+    if (rows == null) return const LoadingView();
     final role = ref.watch(sessionProvider);
     final admin = role == UserRole.admin;
     final profile = ref.watch(currentProfileProvider);
-    final rows = repo?.list() ?? [];
     final date = DateFormat.yMMMd(l.localeName).add_Hm();
     void toast(String message) => ScaffoldMessenger.of(
       context,
@@ -67,19 +80,27 @@ class _LetterPageState extends ConsumerState<LetterPage> {
       }
     }
     Future<void> mutate(Future<void> Function() action) async {
+      var done = false;
       try {
         await action();
-        if (mounted) {
-          setState(() {});
-          toast(l.learnDone);
-        }
-      } catch (_) {
-        if (mounted) toast(l.letterError);
-      }
+        done = true;
+      } catch (_) {}
+      if (!mounted) return;
+      // A refusal may mean the request changed elsewhere, so reload either way.
+      ref.invalidate(letterListProvider);
+      toast(done ? l.learnDone : l.letterError);
     }
 
     Future<void> edit(LetterType type, [LetterRequest? old]) async {
       if (repo == null) return;
+      final String nim;
+      try {
+        nim = await repo.studentNumber();
+      } catch (_) {
+        if (context.mounted) toast(l.letterError);
+        return;
+      }
+      if (!context.mounted) return;
       var purpose = old?.purpose ?? '';
       var extra = old?.extra ?? '';
       var attachment = old?.attachment;
@@ -109,7 +130,7 @@ class _LetterPageState extends ConsumerState<LetterPage> {
                 if (ok != true || !ctx.mounted) return;
               }
               await mutate(() async {
-                final result = repo.save(
+                final result = await repo.save(
                   type,
                   purpose,
                   extra,
@@ -118,7 +139,7 @@ class _LetterPageState extends ConsumerState<LetterPage> {
                   submit: submit,
                 );
                 selected = result.id;
-                Navigator.pop(ctx);
+                if (ctx.mounted) Navigator.pop(ctx);
               });
             }
 
@@ -130,7 +151,7 @@ class _LetterPageState extends ConsumerState<LetterPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('${profile?.fullName ?? ''} · ${repo.student.nim}'),
+                    Text('${profile?.fullName ?? ''} · $nim'),
                     Text(letterService(l, type).$2),
                     TextFormField(
                       initialValue: purpose,
@@ -144,19 +165,20 @@ class _LetterPageState extends ConsumerState<LetterPage> {
                       decoration: InputDecoration(labelText: l.letterExtra),
                       onChanged: (v) => extra = v,
                     ),
-                    TextButton(
-                      onPressed: () async {
-                        try {
-                          final file = await chooseLearningFile(storage);
-                          if (file != null && ctx.mounted) {
-                            refresh(() => attachment = file);
+                    if (repo.attachments)
+                      TextButton(
+                        onPressed: () async {
+                          try {
+                            final file = await chooseLearningFile(storage);
+                            if (file != null && ctx.mounted) {
+                              refresh(() => attachment = file);
+                            }
+                          } catch (_) {
+                            if (mounted) toast(l.letterError);
                           }
-                        } catch (_) {
-                          if (mounted) toast(l.letterError);
-                        }
-                      },
-                      child: Text(l.learnAttachment),
-                    ),
+                        },
+                        child: Text(l.learnAttachment),
+                      ),
                     if (attachment != null) Text(storage.describe(attachment!)),
                   ],
                 ),
@@ -206,7 +228,7 @@ class _LetterPageState extends ConsumerState<LetterPage> {
         ),
       );
       if (ok == true && mounted) {
-        await mutate(() async => repo!.transition(row.id, status, note: note));
+        await mutate(() => repo!.transition(row.id, status, note: note));
       }
     }
 
@@ -263,13 +285,15 @@ class _LetterPageState extends ConsumerState<LetterPage> {
               contentPadding: EdgeInsets.zero,
               title: Text(letterService(l, row.type).$1),
               subtitle: Text(
-                '${row.id} · ${date.format(row.steps.first.time)}',
+                '${letterReference(row.id)} · ${date.format(row.steps.first.time)}',
               ),
               trailing: StatusChip(letterStatus(l, row.status)),
             ),
           ),
         if (current != null) ...[
-          SectionTitle('${current.id} · ${letterService(l, current.type).$1}'),
+          SectionTitle(
+            '${letterReference(current.id)} · ${letterService(l, current.type).$1}',
+          ),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -326,10 +350,11 @@ class _LetterPageState extends ConsumerState<LetterPage> {
                       ),
                     if (current.status == LetterStatus.issued)
                       FilledButton(
-                        onPressed: () {
+                        onPressed: () async {
                           try {
-                            final number = repo!.document(current.id);
-                            showDialog<void>(
+                            final number = await repo!.document(current.id);
+                            if (!context.mounted) return;
+                            await showDialog<void>(
                               context: context,
                               builder: (ctx) => AlertDialog(
                                 scrollable: true,
@@ -351,7 +376,7 @@ class _LetterPageState extends ConsumerState<LetterPage> {
                               ),
                             );
                           } catch (_) {
-                            toast(l.letterError);
+                            if (context.mounted) toast(l.letterError);
                           }
                         },
                         child: Text(l.letterDocument),

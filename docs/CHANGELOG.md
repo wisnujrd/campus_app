@@ -210,3 +210,11 @@ Verifikasi: flutter analyze bersih. flutter test 110 lulus dan 5 dilewati. Uji b
 - Tes baru: test/notifications_backend_test.dart (12) dan test/integration/supabase_notifications_local_test.dart (2, dijalankan lewat supabase/tests/notifications_local.ps1).
 
 Verifikasi: flutter analyze bersih. flutter test 122 lulus dan 7 dilewati (termasuk 2 tes integrasi notifikasi yang hanya berjalan lewat skrip lokal). notifications_local.ps1 lulus 2/2 dengan sisa 0 notifikasi, 0 profil dan 0 user Auth. Uji browser build Web release dengan config lokal untuk mahasiswa (ID) dan admin (EN): daftar, jam lokal, tandai satu, buka notifikasi, status baca setelah reload dan rute per peran berfungsi. Konsol tanpa Uncaught Error. Akun sementara dihapus lagi.
+## 16 Desember 2026 · Stage 4 unit repository Supabase surat digital
+- Migrasi lokal 20261216190000_letter_drafts.sql: RPC save_letter untuk membuat draf, mengubah draf atau revisi milik sendiri dan opsional langsung mengajukan. Belum dipasang ke Supabase remote.
+- LetterRepository menjadi async dengan attachments dan studentNumber. Mock tetap membaca store demo.
+- SupabaseLetterRepository baru: daftar lewat RLS beserta riwayat status, save_letter, transition_letter, nomor dokumen dari issued_letters, dan kode galat server dipetakan ke LetterIssue.
+- letterListProvider baru tanpa retry otomatis. Halaman surat punya loading, galat umum dengan Coba lagi, memuat ulang daftar setelah setiap perubahan, mengambil NIM dari server, menyembunyikan lampiran di mode backend dan menampilkan referensi pendek untuk UUID. Beranda mahasiswa membaca surat terakhir dari provider yang sama.
+- Tes baru: test/letters_backend_test.dart (11) dan test/integration/supabase_letters_local_test.dart (3, dijalankan lewat supabase/tests/letters_local.ps1). Tes surat di campus_services_test disesuaikan ke antarmuka async.
+
+Verifikasi: flutter analyze bersih. flutter test 133 lulus dan 10 dilewati (termasuk 3 tes integrasi surat yang hanya berjalan lewat skrip lokal). letters_local.ps1 lulus 3/3 dengan sisa 0 baris. Uji browser mahasiswa (ID) dan admin terhadap stack lokal lulus, dari draf sampai dokumen terbit dan notifikasi.
