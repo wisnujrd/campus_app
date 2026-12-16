@@ -1625,8 +1625,32 @@ abstract class AppLocalizations {
   /// No description provided for @authUnavailable.
   ///
   /// In id, this message translates to:
-  /// **'Autentikasi Supabase belum diintegrasikan. Gunakan mode demo.'**
+  /// **'Backend belum dikonfigurasi. Jalankan dengan config.json atau mode demo.'**
   String get authUnavailable;
+
+  /// No description provided for @loginAccountUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Akun tidak aktif atau belum disiapkan admin.'**
+  String get loginAccountUnavailable;
+
+  /// No description provided for @loginRateLimited.
+  ///
+  /// In id, this message translates to:
+  /// **'Terlalu banyak percobaan masuk. Coba lagi beberapa saat lagi.'**
+  String get loginRateLimited;
+
+  /// No description provided for @loginNetworkError.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.'**
+  String get loginNetworkError;
+
+  /// No description provided for @loginUnexpectedError.
+  ///
+  /// In id, this message translates to:
+  /// **'Terjadi kesalahan saat masuk. Coba lagi.'**
+  String get loginUnexpectedError;
 
   /// No description provided for @ips.
   ///

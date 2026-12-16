@@ -795,7 +795,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authUnavailable =>
-      'Supabase authentication is not integrated yet. Use demo mode.';
+      'The backend is not configured. Run with config.json or demo mode.';
+
+  @override
+  String get loginAccountUnavailable =>
+      'This account is inactive or has not been set up by an admin.';
+
+  @override
+  String get loginRateLimited =>
+      'Too many sign-in attempts. Try again in a moment.';
+
+  @override
+  String get loginNetworkError =>
+      'Cannot reach the server. Check your connection and try again.';
+
+  @override
+  String get loginUnexpectedError =>
+      'Something went wrong while signing in. Try again.';
 
   @override
   String get ips => 'Term GPA';

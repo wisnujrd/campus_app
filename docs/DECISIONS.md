@@ -153,3 +153,20 @@ Unit fungsi dan Storage selesai. KRS memakai penguncian tabel konservatif, valid
 - psql dijalankan di dalam kontainer supabase_db_kampusone-local karena psql host belum terpasang. Skrip uji menolak berjalan bila API_URL bukan 127.0.0.1, sehingga tidak dapat mengenai Supabase remote.
 - User seed dibuat kompatibel dengan GoTrue (instance_id nol, timestamp, kolom token string kosong) tanpa menyimpan password. Uji HTTP memberi password acak lewat Admin Auth API lokal pada saat tes, tidak mencetaknya, lalu stack direset. Alasan: login HTTP lokal dibutuhkan Stage 4 dan pengujian, sedangkan seed tetap tanpa kredensial.
 - Port bawaan 54321–54324 dipertahankan. Stack Supabase lokal proyek lain (blackjack-live) dihentikan dengan backup volume agar tidak bentrok, atas persetujuan pengguna. config.toml tidak diubah.
+
+## Lingkungan backend pengembangan · 16 Desember 2026
+
+- Pengembangan memakai Supabase lokal (Docker) dan bukan satu project remote bersama. Setiap anggota mengisi config.json lokalnya sendiri. Alasan: anggota tidak saling menimpa data atau skema, project remote pengguna sedang paused, dan stack lokal sudah terverifikasi pada Stage 3.
+- Sumber kebenaran skema tetap supabase/migrations di repo. Perubahan tabel langsung lewat Dashboard tidak dipakai. Alasan: dengan project terpisah per anggota, skema hanya seragam bila semua menerapkan migrasi yang sama.
+- Project remote bersama tetap dibutuhkan untuk demo lintas perangkat. Penerapan migrasi ke remote menunggu persetujuan pengguna.
+
+## Stage 4 · Auth Supabase · 16 Desember 2026
+
+- Mode auth dipilih authModeProvider: demo bila DEMO_MODE aktif (bukan release), Supabase bila config berisi URL dan key, selain itu tidak tersedia. Alasan: halaman login dan repository dapat diuji dengan override tanpa mengubah konstanta kompilasi. Demo menang atas config agar perilaku demo tidak berubah.
+- AuthAccount membawa snapshot Profile dari backend. Demo mengisi null dan tetap membaca store mock yang hidup. Alasan: provider profil tidak bergantung pada mock di mode backend, dan tes lama yang mengubah profil mock tetap valid.
+- Akun nonaktif dan user Auth tanpa profil diperlakukan sama, yaitu akun tidak tersedia, lalu sesinya dihapus. Alasan: RLS profiles hanya menampilkan profil aktif milik sendiri, sehingga klien tidak dapat membedakan keduanya tanpa membuka data tambahan.
+- Role dari profiles dipetakan eksplisit. Role tak dikenal adalah galat kompatibilitas dan sesinya dihapus. Pesan galat backend tidak diteruskan ke UI.
+- Sesi tersimpan dipulihkan sebelum frame pertama di main.dart. Alasan: halaman login tidak berkedip saat reload. Bila offline saat pemulihan, sesi tersimpan dibiarkan untuk percobaan berikutnya. Bila profil nonaktif atau tidak cocok, sesi dihapus.
+- sessionEnded hanya meneruskan signedOut saat tidak ada sesi aktif. Alasan: onAuthStateChange GoTrue adalah ReplaySubject yang mengulang event lama ke listener baru.
+- http menjadi dependency langsung untuk menangkap ClientException sebagai galat jaringan. Versinya sama dengan yang sudah terkunci di pubspec.lock.
+- Uji integrasi memakai akun sementara, bukan user seed, dengan password acak lewat environment. Password user seed untuk uji manual diketik pengguna lewat skrip lokal. Alasan: tidak ada password di repo, dokumen atau log, dan uji otomatis tidak menimpa password milik pengguna.

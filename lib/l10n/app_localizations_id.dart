@@ -794,7 +794,22 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get authUnavailable =>
-      'Autentikasi Supabase belum diintegrasikan. Gunakan mode demo.';
+      'Backend belum dikonfigurasi. Jalankan dengan config.json atau mode demo.';
+
+  @override
+  String get loginAccountUnavailable =>
+      'Akun tidak aktif atau belum disiapkan admin.';
+
+  @override
+  String get loginRateLimited =>
+      'Terlalu banyak percobaan masuk. Coba lagi beberapa saat lagi.';
+
+  @override
+  String get loginNetworkError =>
+      'Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.';
+
+  @override
+  String get loginUnexpectedError => 'Terjadi kesalahan saat masuk. Coba lagi.';
 
   @override
   String get ips => 'IPS';

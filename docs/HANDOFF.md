@@ -208,3 +208,44 @@ Cacat yang ditemukan dan diperbaiki: user auth seed tidak terbaca GoTrue. instan
 Berkas berubah: supabase/seed.sql, supabase/tests/local_check.cjs, baru supabase/tests/{native_full.sql,native_contention.ps1,native_http.ps1}, docs/{HANDOFF,PROJECT_PROGRESS,CHANGELOG,DECISIONS}.md dan docs/database/DATABASE_FOUNDATION.md. Tidak ada perubahan Dart, migrasi, config.toml, config.json atau remote. Flutter analyze/test tidak dijalankan ulang karena tidak ada kode aplikasi yang berubah.
 
 Belum diuji: harness PGlite setelah perubahan seed (paket @electric-sql/pglite tidak ada di mesin ini, perlu diunduh), uji beban lock KRS, Realtime dan Edge Functions. Folder supabase/.temp dan supabase/.branches dibuat CLI dan belum diabaikan Git. Belum ada commit atau push. Berikutnya konfirmasi kebijakan kampus dan persetujuan Stage 4.
+
+## Unit Supabase lokal sebagai target pengembangan · 16 Desember 2026
+
+Tujuan: memakai stack Supabase lokal (Docker) sebagai backend pengembangan sebelum Stage 4, sesuai pilihan pengguna. Anggota tim tidak berbagi satu project remote. Setiap anggota mengisi config.json lokalnya sendiri. Batas: hanya memeriksa stack lokal yang sudah berjalan dan menyiapkan cara mengisi config.json. Tidak ada perubahan Dart, migrasi, seed, Supabase remote, commit atau push. config.json tidak dibuat atau diubah agen. Kriteria selesai: tujuh migrasi tercatat di database lokal, seed termuat, Auth/PostgREST/Storage lokal menjawab, perintah pembuat config.json teruji tanpa mencetak secret.
+
+### Selesai · semua kriteria terpenuhi
+
+Stack lokal kampusone-local sudah berjalan di Docker 29.9.2 dengan Supabase CLI 3.6.0. supabase migration list menunjukkan tujuh migrasi 20261216000001 sampai 20261216000007 tercatat lokal dan di database. Database berisi 42 tabel public/campus_private, 41 policy, 6 bucket dan 6 RPC publik, sesuai catatan Stage 3. Seed termuat: 6 user Auth, 6 profiles, 3 students, 2 lecturers, 4 course_classes dan 5 study_plans. 0 user seed memiliki password. Auth health 200 (GoTrue v2.199.0) dan Storage version 200. PostgREST menolak anon pada faculties dan profiles dengan 401/42501, sesuai revoke di migrasi. Kontainer supabase_vector (pengumpul log) terus restart. Kontainer ini tidak dipakai aplikasi.
+
+Pengecekan Supabase remote batal. Akun CLI pengguna hanya melihat satu project milik sendiri berstatus INACTIVE (paused), dan project kelompok berada di akun anggota lain. Pengguna memilih Supabase lokal. Perintah PowerShell untuk membuat config.json dari supabase status (API_URL dan PUBLISHABLE_KEY saja, UTF-8 tanpa BOM) diuji ke berkas scratchpad, lalu berkas uji dihapus. config.json proyek tidak dibuat agen. Isi perintah ada di DATABASE_FOUNDATION.md bagian config lokal.
+
+Batas: aplikasi belum memakai Supabase. Tanpa DEMO_MODE, authRepositoryProvider dan repository fitur masih melempar StateError karena integrasi belum ada. Login lokal juga butuh password user seed, yang perlu diberikan lewat Admin Auth API saat Stage 4. 127.0.0.1 hanya berlaku untuk Chrome/Windows. Emulator Android memakai 10.0.2.2 dan perangkat fisik memakai IP LAN. flutter analyze/test tidak dijalankan karena tidak ada kode aplikasi yang berubah. db diff skema terhadap migrasi tidak dijalankan. Kecocokan dinilai dari riwayat migrasi dan jumlah objek.
+
+Berkas berubah: docs/{HANDOFF,PROJECT_PROGRESS,DECISIONS}.md dan docs/database/DATABASE_FOUNDATION.md. Tidak ada perubahan Dart, migrasi, seed, config.json, Supabase remote, commit atau push. Berikutnya persetujuan Stage 4 dan pilihan fitur pertama, disarankan Auth.
+
+## Unit Stage 4 · Auth Supabase · 16 Desember 2026
+
+Disetujui pengguna. Tujuan: login email/password memakai Supabase Auth bila aplikasi berjalan tanpa DEMO_MODE dan config.json berisi URL serta publishable key. Akun dipetakan dari sesi terverifikasi dan baris profiles (id, full_name, role, active) dengan adapter role eksplisit. Akun nonaktif atau tanpa profil ditolak lalu sesinya dihapus. Logout membersihkan sesi lokal dan server. Sesi tersimpan dipulihkan saat aplikasi dibuka. Sesi yang diakhiri backend mengosongkan state. Pesan galat login ID/EN dipisah untuk kredensial salah, akun tidak tersedia, rate limit, jaringan dan galat tak terduga. Mode demo tetap memakai MockAuthRepository tanpa perubahan perilaku.
+
+Batas: hanya Auth dan profil sesi. Repository fitur lain tetap mock/StateError. Reset password, provisioning akun oleh admin dan Realtime di luar unit. Tidak ada perubahan migrasi, seed, config.json, Supabase remote, commit atau push. Password uji hanya dibuat acak di stack lokal atau diketik pengguna lewat skrip, tidak disimpan di repo, dokumen maupun log.
+
+Kriteria selesai: analyze bersih, seluruh tes lama tetap lulus, tes unit adapter (HTTP palsu) dan tes provider/halaman login lulus, uji integrasi ke Supabase lokal lulus dengan user sementara yang dibersihkan lagi, dan alur login, pemulihan sesi saat reload serta logout dicoba di browser terhadap stack lokal.
+
+### Selesai dengan satu hambatan lingkungan
+
+Implementasi: SupabaseAuthRepository (signInWithPassword, baca profiles di bawah RLS, adapter role eksplisit, pemetaan galat GoTrue/PostgREST/jaringan tanpa meneruskan pesan backend), restoreSession, signOut dan sessionEnded pada antarmuka AuthRepository, authModeProvider, snapshot Profile di SessionNotifier, pemulihan sesi di main.dart, dan halaman login yang mengikuti mode auth. Mode demo tidak berubah perilakunya.
+
+Hasil:
+- flutter analyze bersih. flutter test 84 lulus dan 5 dilewati. 58 tes lama tetap lulus. Baru 14 tes adapter dengan backend HTTP palsu, termasuk rate limit, offline, profil hilang/nonaktif, role asing, pemulihan dan event signedOut yang diputar ulang, serta 12 tes state sesi dan halaman login.
+- supabase/tests/auth_local.ps1 lulus 5/5 terhadap stack lokal. Isinya login mahasiswa aktif dengan email huruf besar, pemulihan, logout yang mencabut refresh token di server, peta role admin, password salah, profil nonaktif, dan user Auth tanpa profil. Pembersihan menyisakan 0 profil dan 0 user Auth.
+- Build Web release dengan config lokal di scratchpad berhasil (build/web kini berisi build itu). Di browser: password salah menampilkan pesan yang benar (GoTrue 400). Login admin dan mahasiswa membuka /dashboard dengan navigasi sesuai peran. Profil menampilkan nama dan email dari Supabase. Reload memulihkan sesi. Logout mengirim POST /auth/v1/logout (204), menghapus token di localStorage, dan reload tetap di login. Galat service worker di console berasal dari server statis uji dan tidak terkait.
+- set_local_password.ps1 diuji lewat parameter -Password. Jalur ketik interaktif (Read-Host) tidak bisa diuji agen. Password pendek ditolak. User seed lokal kini memakai password uji acak dari agen yang sudah dibuang, jadi pengguna perlu menjalankan skrip ini sekali untuk memasang password sendiri.
+
+Temuan:
+- Di mode backend, Beranda mahasiswa menampilkan teks exception mentah beserta stack trace (Bad state: Supabase dashboard repository is not implemented yet). Penyebabnya empat tempat merender galat dengan Text('$e'): student_dashboard, lecturer_dashboard, classes_page dan academic_providers. Beranda admin menampilkan "Anda tidak memiliki akses" karena admin provider menolak semua mode non-demo. Keduanya perilaku lama yang kini terjangkau karena login backend berfungsi. Mapping Stage 4 melarang meneruskan isi exception.
+- Build APK debug DEMO_MODE=true gagal di Gradle. Folder Android SDK ndk/27.0.12077973 hanya berisi .installer (instalasi terputus pukul 12:52, sebelum sesi ini). Perbaikannya menghapus folder itu agar AGP mengunduh ulang NDK, tetapi folder itu di luar repo, jadi menunggu persetujuan pengguna. gradle-wrapper.properties juga sudah diubah ke Gradle 9.7.1 sebelum sesi ini dan tidak disentuh.
+- Lima file lama tidak lolos dart format (classes_page, lecturer_providers, campus_services, krs_rules, widget_test). Tidak diubah karena di luar unit.
+
+Berkas berubah: lib/main.dart, lib/shared/providers/app_providers.dart, lib/features/auth/pages/login_page.dart, lib/features/auth/repositories/auth_repository.dart, baru lib/features/auth/repositories/supabase_auth_repository.dart, lib/l10n/{app_id,app_en}.arb dan tiga file hasil gen-l10n, pubspec.yaml, pubspec.lock, test/remediation_session_test.dart, baru test/{auth_supabase_test,auth_session_test,integration/supabase_auth_local_test}.dart, baru supabase/tests/auth_local.ps1 dan supabase/scripts/set_local_password.ps1, serta docs/{HANDOFF,PROJECT_PROGRESS,CHANGELOG,DECISIONS}.md dan docs/database/DATABASE_FOUNDATION.md. Tidak ada perubahan migrasi, seed, config.json, Supabase remote, commit atau push.
+
+Belum diuji: reset password, provisioning akun oleh admin, Realtime, perangkat Android, refresh token otomatis setelah satu jam, dan dua tab browser yang saling logout. Berikutnya: unit tampilan galat terlokalisasi untuk repository yang belum terintegrasi, lalu repository dashboard dan profil akademik.
