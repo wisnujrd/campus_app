@@ -48,3 +48,10 @@ app.*.map.json
 config.json
 .env
 .env.*
+
+# Node.js dependencies
+node_modules/
+
+# Supabase local development
+supabase/.temp/
+supabase/.branches/
