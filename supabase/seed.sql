@@ -13,6 +13,7 @@ insert into auth.users(id,aud,role,email) values
 update auth.users
 set instance_id='00000000-0000-0000-0000-000000000000',
     confirmation_token='', recovery_token='', email_change_token_new='', email_change='',
+    email_change_token_current='', phone_change='', phone_change_token='', reauthentication_token='',
     created_at=now(), updated_at=now(), raw_app_meta_data='{}', raw_user_meta_data='{}'
 where email like 'stage3-%@kampusone.invalid';
 insert into public.profiles(id,full_name,role) values

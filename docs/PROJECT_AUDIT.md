@@ -130,3 +130,8 @@ Stage 3 terverifikasi parsial. Tujuh migrasi dan seed berjalan pada database Pos
 - FK roster yang semula implisit ditambahkan untuk embedding PostgREST. Isi histori tetap dilindungi FK majemuk.
 - Password awal memakai Auth, sementara kegagalan profil tidak memberikan akses akademik. Marker server mendukung retry dan rekonsiliasi. Status nonaktif diperiksa ulang pada RLS.
 - Jadwal lintas peran memakai Asia/Jakarta. Override Android debug hanya untuk loopback dan alias emulator. Notifikasi akademik tersimpan pada SQL, sedangkan Realtime dan Notification Center UI menunggu tahap berikutnya.
+
+
+## Audit setelah resolusi merge
+
+Benturan kontrak Auth, fixture yang hanya memiliki profil, dan replay sesi ditangani di AuthRepository, provider, dan tes. RLS tetap membatasi akun nonaktif dan tanpa profil; keduanya mendapat pesan yang sama. Detail body autentikasi dan signed URL disembunyikan dari output assertion PowerShell.

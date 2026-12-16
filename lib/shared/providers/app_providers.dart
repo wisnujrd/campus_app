@@ -13,130 +13,152 @@ import 'mock_database_provider.dart';
 
 final supabaseClientProvider = Provider<SupabaseClient?>((ref) => null);
 
+enum AuthMode { demo, supabase, unavailable }
+
+final authModeProvider = Provider<AuthMode>((ref) {
+  if (AppConfig.demoMode) return AuthMode.demo;
+  return ref.watch(supabaseClientProvider) == null
+      ? AuthMode.unavailable
+      : AuthMode.supabase;
+});
+
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  final client = ref.watch(supabaseClientProvider);
-  if (client != null) return SupabaseAuthRepository(client);
-  if (AppConfig.demoMode) {
+  if (ref.watch(authModeProvider) == AuthMode.demo) {
     return MockAuthRepository(ref.watch(mockDatabaseProvider));
   }
-  throw StateError('Supabase authentication is not integrated yet.');
+  final client = ref.watch(supabaseClientProvider);
+  return client == null
+      ? const UnavailableAuthRepository()
+      : SupabaseAuthRepository(client);
 });
 
 class SessionNotifier extends Notifier<UserRole?> {
   String? profileId;
+  Profile? _profile;
   BackendIdentity? identity;
-  bool _signingIn = false;
   int _revision = 0;
-  Future<void>? _logout;
+  Future<void>? _login, _logout;
 
   @override
   UserRole? build() {
     final client = ref.watch(supabaseClientProvider);
+    final repository = ref.read(authRepositoryProvider);
+    final ended = repository.sessionEnded.listen((_) {
+      if (ref.mounted && _login == null && _logout == null) _clear();
+    }, onError: (Object _) {});
+    final events = client?.auth.onAuthStateChange.listen(
+      (event) {
+        if (!ref.mounted || _login != null || _logout != null) return;
+        if (event.event == AuthChangeEvent.tokenRefreshed ||
+            event.event == AuthChangeEvent.userUpdated ||
+            (event.event == AuthChangeEvent.signedIn &&
+                profileId != client.auth.currentUser?.id)) {
+          unawaited(restore());
+        }
+      },
+      onError: (Object _) {
+        if (ref.mounted && _login == null && _logout == null) _clear();
+      },
+    );
+    ref.onDispose(() {
+      _revision++;
+      unawaited(ended.cancel());
+      unawaited(events?.cancel());
+    });
     if (client != null) {
-      final subscription = client.auth.onAuthStateChange.listen((event) {
-        if (!_signingIn) unawaited(_restore(client));
-      }, onError: (Object _) => _clear());
-      ref.onDispose(() {
-        _revision++;
-        unawaited(subscription.cancel());
+      scheduleMicrotask(() {
+        if (ref.mounted) unawaited(restore());
       });
-      scheduleMicrotask(() => unawaited(_restore(client)));
     }
     return null;
   }
 
   void _clear() {
     _revision++;
+    _profile = null;
     identity = null;
     profileId = null;
     state = null;
   }
 
-  Future<void> _restore(SupabaseClient client) async {
-    if (!ref.mounted || _signingIn || _logout != null) return;
-    final session = client.auth.currentSession;
-    if (session == null || session.isExpired) {
+  void _apply(AuthAccount account) {
+    final profile = account.profile;
+    _profile = profile;
+    identity = profile == null
+        ? null
+        : (
+            profile: profile,
+            role: account.role,
+            identifier: profile is BackendProfile ? profile.identifier : null,
+            program: profile is BackendProfile ? profile.program : null,
+            cohort: profile is BackendProfile ? profile.cohort : null,
+          );
+    profileId = account.profileId;
+    state = account.role;
+  }
+
+  bool _current(int revision, AuthAccount account) {
+    if (!ref.mounted || revision != _revision) return false;
+    final client = ref.read(supabaseClientProvider);
+    return client == null || client.auth.currentUser?.id == account.profileId;
+  }
+
+  Future<void> restore() async {
+    if (_login != null || _logout != null) return;
+    final client = ref.read(supabaseClientProvider);
+    if (client != null &&
+        profileId != null &&
+        profileId != client.auth.currentUser?.id) {
       _clear();
-      return;
     }
-    if (profileId != null && profileId != session.user.id) _clear();
     final revision = ++_revision;
     try {
-      final resolved = await SupabaseAuthRepository(client).resolve(session);
-      if (!ref.mounted ||
-          revision != _revision ||
-          client.auth.currentUser?.id != resolved.profile.id) {
-        return;
+      final account = await ref.read(authRepositoryProvider).restoreSession();
+      if (account != null && _current(revision, account)) {
+        _apply(account);
+      } else if (account == null && ref.mounted && revision == _revision) {
+        _clear();
       }
-      identity = resolved;
-      profileId = resolved.profile.id;
-      state = resolved.role;
     } catch (_) {
       if (ref.mounted && revision == _revision) _clear();
     }
   }
 
-  // A different profile can have the same role.
   @override
   bool updateShouldNotify(UserRole? previous, UserRole? next) => true;
 
-  Future<void> signIn(String email, String password) async {
-    final client = ref.read(supabaseClientProvider);
-    if (client != null) {
-      _signingIn = true;
-      _clear();
-      final revision = _revision;
-      try {
-        await _logout;
-        final resolved = await SupabaseAuthRepository(
-          client,
-        ).signInIdentity(email, password);
-        if (!ref.mounted ||
-            revision != _revision ||
-            client.auth.currentUser?.id != resolved.profile.id) {
-          throw const BackendAuthFailure('session');
-        }
-        identity = resolved;
-        profileId = resolved.profile.id;
-        state = resolved.role;
-      } catch (_) {
-        try {
-          await client.auth
-              .signOut(scope: SignOutScope.local)
-              .timeout(SupabaseAuthRepository.timeout);
-        } catch (_) {
-          // The application session is already cleared.
-        }
-        rethrow;
-      } finally {
-        _signingIn = false;
-      }
-      return;
+  Future<void> signIn(String email, String password) {
+    if (_login != null) {
+      return Future.error(const AuthFailure(AuthFailureReason.unexpected));
     }
-    final account = await ref
-        .read(authRepositoryProvider)
-        .signIn(email, password);
-    profileId = account.profileId;
-    state = account.role;
-  }
-
-  void signOut() {
-    final client = ref.read(supabaseClientProvider);
+    final repo = ref.read(authRepositoryProvider);
     _clear();
-    if (client != null) {
-      _logout = _signOutBackend(client).whenComplete(() => _logout = null);
-      unawaited(_logout);
-    }
+    final revision = _revision;
+    final logout = _logout;
+    return _login =
+        Future<void>.microtask(() async {
+          await logout;
+          if (!ref.mounted || revision != _revision) return;
+          final account = await repo.signIn(email, password);
+          if (_current(revision, account)) _apply(account);
+        }).whenComplete(() {
+          _login = null;
+        });
   }
 
-  Future<void> _signOutBackend(SupabaseClient client) async {
-    try {
-      await client.auth
-          .signOut(scope: SignOutScope.local)
-          .timeout(SupabaseAuthRepository.timeout);
-    } catch (_) {
-      // Keep private routes closed when revocation is unavailable.
-    }
+  Future<void> signOut() {
+    final repo = ref.read(authRepositoryProvider);
+    final pending = _login;
+    _clear();
+    return _logout ??=
+        Future<void>.microtask(() async {
+          try {
+            await pending;
+          } catch (_) {}
+          await repo.signOut();
+        }).whenComplete(() {
+          _logout = null;
+        });
   }
 }
 
@@ -164,8 +186,10 @@ final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
 
 final currentProfileProvider = Provider<Profile?>((ref) {
   if (ref.watch(sessionProvider) == null) return null;
-  if (ref.watch(supabaseClientProvider) != null) {
-    return ref.read(sessionProvider.notifier).identity?.profile;
+  final notifier = ref.read(sessionProvider.notifier);
+  if (notifier._profile != null ||
+      ref.watch(authModeProvider) == AuthMode.supabase) {
+    return notifier._profile;
   }
   final id = ref.read(sessionProvider.notifier).profileId;
   return ref

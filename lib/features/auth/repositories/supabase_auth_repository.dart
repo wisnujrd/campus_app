@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../shared/models/entities.dart';
@@ -12,84 +15,204 @@ typedef BackendIdentity = ({
   int? cohort,
 });
 
-class SupabaseAuthRepository implements AuthRepository {
-  SupabaseAuthRepository(this.client);
+class BackendProfile extends Profile {
+  const BackendProfile(
+    super.id,
+    super.fullName,
+    super.email,
+    this.identifier,
+    this.program,
+    this.cohort,
+  );
+  final String? identifier, program;
+  final int? cohort;
+}
 
-  final SupabaseClient client;
-  static const timeout = Duration(seconds: 15);
+/// Supabase Auth, with the campus profile deciding role and status.
+///
+/// RLS shows a profile only to its own active user. An inactive account and
+/// an Auth user without a profile therefore both read as no row.
+class SupabaseAuthRepository implements AuthRepository {
+  SupabaseAuthRepository(this._client);
+  final SupabaseClient _client;
+
+  static const _timeout = Duration(seconds: 20);
 
   @override
   Future<AuthAccount> signIn(String email, String password) async {
-    final identity = await signInIdentity(email, password);
-    return (profileId: identity.profile.id, role: identity.role);
-  }
-
-  Future<BackendIdentity> signInIdentity(String email, String password) async {
+    final User? user;
     try {
-      final response = await client.auth
-          .signInWithPassword(email: email.trim(), password: password)
-          .timeout(timeout);
-      return await resolve(response.session);
-    } on AuthRetryableFetchException {
+      final response = await _client.auth
+          .signInWithPassword(
+            email: email.trim().toLowerCase(),
+            password: password,
+          )
+          .timeout(_timeout);
+      user = response.user;
+    } on AuthException catch (error) {
+      throw AuthFailure(authFailureReason(error));
+    } on TimeoutException {
+      throw const AuthFailure(AuthFailureReason.network);
+    }
+    if (user == null) throw const AuthFailure(AuthFailureReason.unexpected);
+    try {
+      return await _account(user);
+    } on AuthFailure {
+      // Do not keep a session that the app refuses to use.
+      await signOut();
       rethrow;
-    } on AuthException {
-      throw AuthFailure();
     }
   }
 
-  Future<BackendIdentity> resolve(Session? session) async {
-    if (session == null || session.isExpired) {
-      throw const BackendAuthFailure('session');
+  @override
+  Future<AuthAccount?> restoreSession() async {
+    final session = _client.auth.currentSession;
+    final user = session?.user;
+    if (user == null) return null;
+    try {
+      return await _account(user);
+    } on AuthFailure catch (failure) {
+      // Being offline at launch keeps the stored session for the next try.
+      if (failure.reason != AuthFailureReason.network &&
+          _client.auth.currentSession?.accessToken == session?.accessToken) {
+        await signOut();
+      }
+      return null;
     }
-    final user = session.user;
-    final row = await client
-        .from('profiles')
-        .select('full_name,role,active')
-        .eq('id', user.id)
-        .maybeSingle()
-        .timeout(timeout);
-    final role = UserRole.values
-        .where((role) => role.name == row?['role'])
-        .firstOrNull;
-    if (role == null || row?['active'] != true) {
-      throw const BackendAuthFailure('profile');
+  }
+
+  @override
+  Future<void> signOut() async {
+    try {
+      await _client.auth.signOut(scope: SignOutScope.local).timeout(_timeout);
+    } on Exception {
+      // GoTrue removes the local session before calling the server, so this
+      // device is signed out even when that call fails.
     }
-    final profile = Profile(
-      user.id,
-      row!['full_name'] as String,
-      user.email ?? '',
-    );
-    if (role == UserRole.admin) {
-      return (
-        profile: profile,
-        role: role,
-        identifier: null,
-        program: null,
-        cohort: null,
-      );
+  }
+
+  /// GoTrue replays every past auth event to a new listener. An old sign-out
+  /// therefore counts only while no session exists at delivery time.
+  @override
+  Stream<void> get sessionEnded => _client.auth.onAuthStateChange
+      .where(
+        (change) =>
+            change.event == AuthChangeEvent.signedOut &&
+            _client.auth.currentSession == null,
+      )
+      .map((_) {});
+
+  Future<AuthAccount> _account(User user) async {
+    final Map<String, dynamic>? row;
+    try {
+      row = await _client
+          .from('profiles')
+          .select('id, full_name, role, active')
+          .eq('id', user.id)
+          .maybeSingle()
+          .timeout(_timeout);
+    } on PostgrestException {
+      throw const AuthFailure(AuthFailureReason.unexpected);
+    } on AuthException catch (error) {
+      // The client refreshes an expired token before the query.
+      throw AuthFailure(authFailureReason(error));
+    } on http.ClientException {
+      throw const AuthFailure(AuthFailureReason.network);
+    } on TimeoutException {
+      throw const AuthFailure(AuthFailureReason.network);
     }
-    final student = role == UserRole.student;
+    final account = accountFromProfile(row, email: user.email ?? '');
+    if (account.profileId != user.id) {
+      throw const AuthFailure(AuthFailureReason.unexpected);
+    }
+    if (account.role == UserRole.admin) return account;
+    final student = account.role == UserRole.student;
     final identifier = student ? 'nim' : 'nidn';
-    final academic = await client
-        .from(student ? 'students' : 'lecturers')
-        .select(
-          '$identifier,${student ? 'entry_year,' : ''}study_programs(name)',
-        )
-        .eq('id', user.id)
-        .maybeSingle()
-        .timeout(timeout);
-    if (academic == null) throw const BackendAuthFailure('profile');
-    return (
-      profile: profile,
-      role: role,
-      identifier: academic[identifier] as String,
-      program: (academic['study_programs'] as Map?)?['name'] as String?,
-      cohort: academic['entry_year'] as int?,
-    );
+    try {
+      final academic = await _client
+          .from(student ? 'students' : 'lecturers')
+          .select(
+            '$identifier,${student ? 'entry_year,' : ''}study_programs(name)',
+          )
+          .eq('id', user.id)
+          .maybeSingle()
+          .timeout(_timeout);
+      if (academic == null ||
+          academic[identifier] is! String ||
+          (academic[identifier] as String).trim().isEmpty) {
+        throw const AuthFailure(AuthFailureReason.academicIdentityMissing);
+      }
+      final profile = account.profile!;
+      return (
+        profileId: account.profileId,
+        role: account.role,
+        profile: BackendProfile(
+          profile.id,
+          profile.fullName,
+          profile.email,
+          academic[identifier] as String,
+          (academic['study_programs'] as Map?)?['name'] as String?,
+          academic['entry_year'] as int?,
+        ),
+      );
+    } on http.ClientException {
+      throw const AuthFailure(AuthFailureReason.network);
+    } on TimeoutException {
+      throw const AuthFailure(AuthFailureReason.network);
+    } on PostgrestException {
+      throw const AuthFailure(AuthFailureReason.unexpected);
+    } on AuthException catch (error) {
+      throw AuthFailure(authFailureReason(error));
+    }
   }
 }
 
-class BackendAuthFailure implements Exception {
-  const BackendAuthFailure(this.reason);
-  final String reason;
+/// Maps a GoTrue error to a login failure without passing its message on.
+AuthFailureReason authFailureReason(AuthException error) {
+  if (error is AuthRetryableFetchException) {
+    // No status means the request never got an answer.
+    return error.statusCode == null
+        ? AuthFailureReason.network
+        : AuthFailureReason.unexpected;
+  }
+  final code = error.code;
+  final status = error.statusCode;
+  if (status == '429' || code == 'over_request_rate_limit') {
+    return AuthFailureReason.rateLimited;
+  }
+  if (code == 'invalid_credentials' ||
+      code == 'validation_failed' ||
+      (code == null && status == '400')) {
+    return AuthFailureReason.invalidCredentials;
+  }
+  if (code == 'email_not_confirmed' || code == 'user_banned') {
+    return AuthFailureReason.accountUnavailable;
+  }
+  return AuthFailureReason.unexpected;
+}
+
+/// Explicit adapter for `public.campus_role`. Null marks an unknown role.
+UserRole? roleFromBackend(Object? value) => switch (value) {
+  'student' => UserRole.student,
+  'lecturer' => UserRole.lecturer,
+  'admin' => UserRole.admin,
+  _ => null,
+};
+
+/// Builds the session account from a `profiles` row read under RLS.
+AuthAccount accountFromProfile(
+  Map<String, dynamic>? row, {
+  required String email,
+}) {
+  if (row == null || row['active'] != true) {
+    throw const AuthFailure(AuthFailureReason.accountUnavailable);
+  }
+  final id = row['id'];
+  final name = row['full_name'];
+  final role = roleFromBackend(row['role']);
+  if (role == null) throw const AuthFailure(AuthFailureReason.invalidRole);
+  if (id is! String || name is! String) {
+    throw const AuthFailure(AuthFailureReason.unexpected);
+  }
+  return (profileId: id, role: role, profile: Profile(id, name, email));
 }

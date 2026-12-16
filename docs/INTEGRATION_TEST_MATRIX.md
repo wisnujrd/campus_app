@@ -84,3 +84,14 @@ Uji Chrome terarah terhadap checkout dan bukti pembayaran kembali tertahan pada 
 | Mode lanjutan | QR/presensi, learning, pembayaran, surat, notifikasi UI, Storage aplikasi dan Realtime menunggu substage berikutnya. |
 
 Build Web demo, APK demo, Web Supabase lokal, APK Supabase lokal, analyze dan git diff check lulus. Flutter 59 lulus reguler dan 2 lulus dengan runner native. Smoke Chrome headless dengan CanvasKit dibundel lulus untuk login terpulihkan dari fixture, role guard dan jaringan. Browser klik manual dan Android masih menunggu verifikasi. Tidak ada perangkat aktif pada ADB.
+
+
+## Regresi merge
+
+PGlite, native SQL, RLS/Storage HTTP dan contention KRS setelah commit/rollback, presensi serta pembayaran lulus. Smoke native SQL PowerShell tim juga lulus dalam transaksi rollback.
+
+
+Flutter analyze bersih, 86 tes reguler lulus dengan 7 opt-in dikecualikan. Dua tes race tambahan lulus pada suite Auth terarah 14/14. Enam tes Auth opt-in dan runner Stage 4A/4B termasuk Chrome lulus. Uji browser memakai sesi fixture GoTrue untuk reload, guard dan putus/pulih koneksi.
+
+
+Build akhir lulus untuk Web dan Android debug pada kedua mode. APK backend memakai endpoint loopback untuk ADB Reverse. Runtime Android fisik masih pending.

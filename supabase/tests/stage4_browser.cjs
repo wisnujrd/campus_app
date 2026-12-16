@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { spawn } = require('node:child_process');
+const { execFileSync, spawn } = require('node:child_process');
 const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
@@ -166,8 +166,20 @@ async function runBrowser() {
     try {
       fs.rmSync(resolved,{recursive:true,force:true,maxRetries:8,retryDelay:250});
     } catch (error) {
-      if (verified) throw error;
-      console.error('Temporary Chrome profile could not be removed: ' + path.basename(profile));
+      if (process.platform === 'win32' && error.code === 'EPERM') {
+        execFileSync('powershell.exe', ['-NoProfile', '-Command', [
+          "$p=(Resolve-Path -LiteralPath $env:KAMPUSONE_BROWSER_PROFILE).Path",
+          "$temp=(Resolve-Path -LiteralPath $env:TEMP).Path.TrimEnd([IO.Path]::DirectorySeparatorChar)",
+          "if ((Split-Path -Parent $p) -ne $temp -or (Split-Path -Leaf $p) -notmatch '^kampusone-browser-[A-Za-z0-9]+$') { throw 'Unexpected browser fixture path' }",
+          "Remove-Item -LiteralPath $p -Recurse -ErrorAction Stop",
+        ].join('; ')], {
+          env: { ...process.env, KAMPUSONE_BROWSER_PROFILE: resolved },
+          stdio: ['ignore', 'ignore', 'pipe'],
+        });
+      } else {
+        if (verified) throw error;
+        console.error('Temporary Chrome profile could not be removed: ' + path.basename(profile));
+      }
     }
   }
 }

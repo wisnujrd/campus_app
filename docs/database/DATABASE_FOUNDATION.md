@@ -1,4 +1,4 @@
-﻿# Stage 3 · Database Foundation
+# Stage 3 · Database Foundation
 
 Skema kanonik ada di [migrations](../../supabase/migrations), [kamus data](DATA_DICTIONARY.md), dan [ERD fisik usulan](../erd/CAMPUSONE_ERD.md). Acuan institusi yang tersedia berupa ERD konseptual dan requirement rekonstruksi. Validasi kebijakan bisnis resmi diperlukan sebelum pengoperasian.
 
@@ -74,3 +74,7 @@ Uji reset dari kosong dan pemutakhiran terhadap salinan staging terisolasi. Jala
 ## RLS Stage 4A dan 4B
 
 Akun aktif membaca academic_policies. Admin aktif mengubah kebijakan dan master serta memutus KRS melalui RPC. Mahasiswa hanya mengubah draft miliknya, sedangkan dosen mengelola nilai kelas yang diampu. Penawaran semester aktif dapat dibaca mahasiswa sebelum draft. Roster tetap menggunakan scope enrollment/pengampu/admin. Rincian per adapter pada [panduan integrasi](../architecture/STAGE4_LOCAL_INTEGRATION.md).
+
+## Riwayat historis tim - 10355a5
+
+Lihat [riwayat tim](../CHANGELOG.md) untuk verifikasi 001-007 dan Auth sebelum penggabungan.

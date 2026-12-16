@@ -1625,8 +1625,32 @@ abstract class AppLocalizations {
   /// No description provided for @authUnavailable.
   ///
   /// In id, this message translates to:
-  /// **'Autentikasi Supabase belum diintegrasikan. Gunakan mode demo.'**
+  /// **'Backend belum dikonfigurasi. Jalankan dengan config.json atau mode demo.'**
   String get authUnavailable;
+
+  /// No description provided for @loginAccountUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Akun tidak aktif atau belum disiapkan admin.'**
+  String get loginAccountUnavailable;
+
+  /// No description provided for @loginRateLimited.
+  ///
+  /// In id, this message translates to:
+  /// **'Terlalu banyak percobaan masuk. Coba lagi beberapa saat lagi.'**
+  String get loginRateLimited;
+
+  /// No description provided for @loginNetworkError.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.'**
+  String get loginNetworkError;
+
+  /// No description provided for @loginUnexpectedError.
+  ///
+  /// In id, this message translates to:
+  /// **'Terjadi kesalahan saat masuk. Coba lagi.'**
+  String get loginUnexpectedError;
 
   /// No description provided for @ips.
   ///
@@ -2047,6 +2071,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{field, select, academic_year_id {Tahun akademik} academic_years {Tahun akademik} active {Aktif} capacity {Kapasitas} class_id {Kelas} class_lecturers {Penugasan dosen} class_schedules {Jadwal} code {Kode} course_classes {Kelas} course_id {Mata kuliah} course_prerequisites {Prasyarat} courses {Mata kuliah} credits {SKS} curricula {Kurikulum} curriculum_courses {Mata kuliah kurikulum} curriculum_id {Kurikulum} ends_at {Jam selesai} ends_on {Tanggal selesai} faculties {Fakultas} faculty_id {Fakultas} label {Label} lecturer_id {Dosen} name {Nama} prerequisite_id {Prasyarat} program_id {Program studi} required {Wajib} room_id {Ruangan} rooms {Ruangan} section {Paralel} semester_id {Semester} semesters {Semester} starts_at {Jam mulai} starts_on {Tanggal mulai} study_programs {Program studi} weekday {Hari (Senin 1 – Minggu 7)} other {{field}}}'**
   String academicField(String field);
+
+  /// No description provided for @loginAcademicIdentityMissing.
+  ///
+  /// In id, this message translates to:
+  /// **'Identitas akademik akun belum lengkap. Hubungi admin.'**
+  String get loginAcademicIdentityMissing;
+
+  /// No description provided for @loginInvalidRole.
+  ///
+  /// In id, this message translates to:
+  /// **'Peran akun tidak dikenali. Hubungi admin.'**
+  String get loginInvalidRole;
 }
 
 class _AppLocalizationsDelegate

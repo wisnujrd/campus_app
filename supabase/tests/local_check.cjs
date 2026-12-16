@@ -58,6 +58,7 @@ async function run() {
       create schema auth;
       create table auth.users(id uuid primary key,aud text,role text,email text unique,
         instance_id uuid, confirmation_token text, recovery_token text, email_change_token_new text, email_change text,
+        email_change_token_current text, phone_change text, phone_change_token text, reauthentication_token text,
         created_at timestamptz, updated_at timestamptz, raw_app_meta_data jsonb, raw_user_meta_data jsonb);
       create function auth.uid() returns uuid language sql stable
         as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;

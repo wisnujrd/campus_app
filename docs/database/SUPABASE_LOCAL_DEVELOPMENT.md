@@ -38,3 +38,7 @@ Untuk ruang lingkup RLS, transaksi, dan kontrak backend lihat [Database Foundati
 ## Integrasi Flutter dan Edge Function
 
 Panduan konfigurasi lokal, Edge Function, tes Stage 4 dan status per modul ada di [integrasi lokal](../architecture/STAGE4_LOCAL_INTEGRATION.md). Runner fondasi tetap tersedia untuk regresi Stage 3.
+
+## Regresi setelah merge
+
+Runner Node adalah jalur utama. Supabase native SQL dan HTTP PowerShell tersedia sebagai pembanding. Jalankan runner yang memodifikasi seed hanya pada stack fixture disposable. Runner Node menguji JWT invalid, penolakan schema privat, signed URL yang dimodifikasi dan contention commit/rollback dengan observasi lock. Skrip PowerShell Auth menguji akun sementara dan membersihkannya.

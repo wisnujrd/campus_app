@@ -58,3 +58,7 @@ node supabase/tests/stage4_accounts.cjs (Get-Command flutter.bat).Source --acade
 Jika Flutter belum ada di PATH, gunakan path absolut bin/flutter.bat dari SDK. Untuk smoke Chrome, build Web lokal dengan `--no-web-resources-cdn --output=build/web_supabase_local`, lalu tambahkan `--browser` ke perintah runner. Runner membuka port loopback 3000, memakai profil Chrome temporer, menjalankan reload, route guard dan gangguan jaringan, lalu membersihkan fixture.
 
 Uji manual menelusuri pembuatan akun, penawaran sebelum draft, submit KRS, keputusan admin, refresh jadwal dan roster, input nilai, publikasi, buka ulang browser, ganti akun, dan simulasi backend offline. Catat hasil browser dan perangkat fisik terpisah dari uji HTTP dan Flutter VM. Pengujian Stage 3 memakai runner native existing, sedangkan PGlite menyediakan regresi SQL terisolasi.
+
+## Android fisik melalui ADB Reverse
+
+Sambungkan HP melalui USB debugging dan pastikan adb devices menampilkan perangkat yang diotorisasi. Jalankan adb -s ID_PERANGKAT reverse tcp:54321 tcp:54321. Pada build Flutter Android debug gunakan SUPABASE_URL=http://127.0.0.1:54321, SUPABASE_MODE=local dan key publik seperti konfigurasi Web. Gunakan alias 10.0.2.2 untuk emulator. Kebijakan cleartext hanya di manifest debug, untuk loopback dan alias emulator.

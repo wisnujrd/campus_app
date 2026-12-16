@@ -1,4 +1,4 @@
-﻿# Progres KampusOne · 15 Desember 2026
+# Progres KampusOne · 15 Desember 2026
 
 Pengguna menyatakan Stage 1, redesign, 2A, 2B dan 2C selesai. Checklist mengukur bukti teknis pada a8f4a2b terhadap dua instruksi rekonstruksi di docs. Lihat PROJECT_AUDIT.md untuk pemetaan ERD konseptual dan batas pengujian.
 
@@ -238,3 +238,12 @@ Flutter pub get, gen-l10n, analyze, 59 tes reguler dan 2 tes terarah dengan back
 4A dan 4B terverifikasi pada cakupan lokal melalui HTTP, SQL dan adapter Flutter. Chrome headless dengan resource web dibundel lulus untuk pemuatan aplikasi, pemulihan sesi Supabase nyata setelah reload, guard rute admin dari sesi mahasiswa, serta kegagalan dan pemulihan API. Browser memakai sesi fixture yang diterbitkan GoTrue; pengetikan login dan alur klik manual tetap tercantum di checklist. Android debug terbangun pada kedua mode; ADB tidak menemukan perangkat aktif.
 
 Katalog PostgreSQL 17.12 menunjukkan 14 migrasi, 43 tabel ber-RLS, 42 policy, 34 fungsi, 6 trigger dan 6 bucket privat. Aplikasi terintegrasi melalui Edge campus-accounts, repository Auth/Academic/Lecturer/Admin dan dashboard. Fixture sudah dibersihkan. API lokal sehat dan Edge tersedia pada runner lokal. Cara mengulang tersedia pada docs/architecture/STAGE4_LOCAL_INTEGRATION.md. Stage 4C, semua operasi remote, dan penerapan aturan kampus resmi menunggu persetujuan.
+
+## Riwayat historis tim - 10355a5
+
+Lihat [riwayat tim](CHANGELOG.md) untuk verifikasi 001-007 dan Auth sebelum penggabungan.
+
+
+## Merge Stage 4A/4B - terverifikasi
+
+11 konflik selesai dan 18 auto-merge diperiksa. Regresi database, Auth, akademik, Chrome, kedua Web dan kedua APK debug lulus. Tes fisik ADB Reverse pending. Stage 4C/4D menunggu persetujuan.

@@ -261,7 +261,11 @@
   "passwordRequired": "Kata sandi wajib diisi.",
   "loginFailed": "Email atau kata sandi salah.",
   "demoAccounts": "Isi dengan akun demo",
-  "authUnavailable": "Autentikasi Supabase belum diintegrasikan. Gunakan mode demo.",
+  "authUnavailable": "Backend belum dikonfigurasi. Jalankan dengan config.json atau mode demo.",
+  "loginAccountUnavailable": "Akun tidak aktif atau belum disiapkan admin.",
+  "loginRateLimited": "Terlalu banyak percobaan masuk. Coba lagi beberapa saat lagi.",
+  "loginNetworkError": "Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.",
+  "loginUnexpectedError": "Terjadi kesalahan saat masuk. Coba lagi.",
   "ips": "IPS",
   "ipk": "IPK",
   "totalCredits": "SKS Lulus",
@@ -333,5 +337,7 @@
   "accountEnabled": "Aktif",
   "noAcademicRecords": "Belum ada data akademik.",
   "academicField": "{field, select, academic_year_id {Tahun akademik} academic_years {Tahun akademik} active {Aktif} capacity {Kapasitas} class_id {Kelas} class_lecturers {Penugasan dosen} class_schedules {Jadwal} code {Kode} course_classes {Kelas} course_id {Mata kuliah} course_prerequisites {Prasyarat} courses {Mata kuliah} credits {SKS} curricula {Kurikulum} curriculum_courses {Mata kuliah kurikulum} curriculum_id {Kurikulum} ends_at {Jam selesai} ends_on {Tanggal selesai} faculties {Fakultas} faculty_id {Fakultas} label {Label} lecturer_id {Dosen} name {Nama} prerequisite_id {Prasyarat} program_id {Program studi} required {Wajib} room_id {Ruangan} rooms {Ruangan} section {Paralel} semester_id {Semester} semesters {Semester} starts_at {Jam mulai} starts_on {Tanggal mulai} study_programs {Program studi} weekday {Hari (Senin 1 – Minggu 7)} other {{field}}}",
-  "@academicField": {"placeholders":{"field":{"type":"String"}}}
+  "@academicField": {"placeholders":{"field":{"type":"String"}}},
+  "loginAcademicIdentityMissing": "Identitas akademik akun belum lengkap. Hubungi admin.",
+  "loginInvalidRole": "Peran akun tidak dikenali. Hubungi admin."
 }

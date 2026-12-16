@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ui.dart';
@@ -9,7 +8,6 @@ import '../../../shared/mock/mock_database.dart';
 import '../../../shared/models/user_role.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../repositories/auth_repository.dart';
-import '../repositories/supabase_auth_repository.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -22,7 +20,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _hidden = true, _busy = false;
-  String? _failure;
+  AuthFailureReason? _failure;
 
   @override
   void dispose() {
@@ -41,12 +39,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       await ref
           .read(sessionProvider.notifier)
           .signIn(_email.text, _password.text);
-    } on AuthFailure {
-      if (mounted) setState(() => _failure = 'credentials');
-    } on BackendAuthFailure {
-      if (mounted) setState(() => _failure = 'profile');
-    } catch (_) {
-      if (mounted) setState(() => _failure = 'network');
+    } on AuthFailure catch (failure) {
+      if (mounted) setState(() => _failure = failure.reason);
+    } on Exception {
+      if (mounted) setState(() => _failure = AuthFailureReason.unexpected);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -55,9 +51,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final backend = ref.watch(supabaseClientProvider) != null;
-    final canLogin = AppConfig.demoMode || backend;
     final theme = Theme.of(context);
+    final mode = ref.watch(authModeProvider);
+    final demo = mode == AuthMode.demo;
+    final canSignIn = mode != AuthMode.unavailable;
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadius.control),
     );
@@ -150,7 +147,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             TextFormField(
                               controller: _password,
                               obscureText: _hidden,
-                              onFieldSubmitted: canLogin
+                              onFieldSubmitted: canSignIn
                                   ? (_) => _submit()
                                   : null,
                               decoration: InputDecoration(
@@ -170,16 +167,27 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               validator: (v) =>
                                   (v ?? '').isEmpty ? l.passwordRequired : null,
                             ),
-                            if (_failure != null)
+                            if (_failure case final failure?)
                               Padding(
                                 padding: const EdgeInsets.only(
                                   top: AppSpacing.sm,
                                 ),
                                 child: Text(
-                                  switch (_failure) {
-                                    'profile' => l.authProfileInvalid,
-                                    'network' => l.authNetworkError,
-                                    _ => l.loginFailed,
+                                  switch (failure) {
+                                    AuthFailureReason.invalidCredentials =>
+                                      l.loginFailed,
+                                    AuthFailureReason.accountUnavailable =>
+                                      l.loginAccountUnavailable,
+                                    AuthFailureReason.academicIdentityMissing =>
+                                      l.loginAcademicIdentityMissing,
+                                    AuthFailureReason.invalidRole =>
+                                      l.loginInvalidRole,
+                                    AuthFailureReason.rateLimited =>
+                                      l.loginRateLimited,
+                                    AuthFailureReason.network =>
+                                      l.loginNetworkError,
+                                    AuthFailureReason.unexpected =>
+                                      l.loginUnexpectedError,
                                   },
                                   style: TextStyle(
                                     color: theme.colorScheme.error,
@@ -188,18 +196,19 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               ),
                             const SizedBox(height: AppSpacing.md),
                             FilledButton(
-                              onPressed: canLogin && !_busy ? _submit : null,
+                              onPressed: canSignIn && !_busy ? _submit : null,
                               child: Text(l.login),
                             ),
-                            const SizedBox(height: AppSpacing.md),
-                            if (!backend)
+                            if (mode != AuthMode.supabase) ...[
+                              const SizedBox(height: AppSpacing.md),
                               Text(
-                                AppConfig.demoMode
+                                demo
                                     ? l.demoAccounts
                                     : l.authLocalConfigRequired,
                                 textAlign: TextAlign.center,
                               ),
-                            if (AppConfig.demoMode)
+                            ],
+                            if (demo)
                               Wrap(
                                 alignment: WrapAlignment.center,
                                 spacing: AppSpacing.sm,

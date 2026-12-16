@@ -126,6 +126,9 @@ async function storage(student, other) {
     })).json();
     const signed = new URL('/storage/v1' + signedURL, api);
     assert.equal((await fetch(signed)).status, 200, 'signed read');
+    const modified = new URL(signed);
+    modified.searchParams.set('token', 'invalid-fixture');
+    assert.ok(!(await fetch(modified)).ok, 'modified signed URL was accepted');
     await new Promise((resolve) => setTimeout(resolve, 4000));
     assert.ok(!(await fetch(signed)).ok, 'expired signed URL was accepted');
   } finally {
@@ -138,6 +141,11 @@ async function storage(student, other) {
 
 async function main() {
   assert.ok(service && anon, 'Set local CLI keys in process environment only');
+  await denied('/rest/v1/profiles', { token: 'invalid-fixture' });
+  const privateSchema = await fetch(api + '/rest/v1/profiles', {
+    headers: { apikey: service, Authorization: 'Bearer ' + service, 'Accept-Profile': 'campus_private' },
+  });
+  assert.equal(privateSchema.status, 406, 'campus_private is exposed');
   const users = [1, 2, 4, 5, 6];
   assert.equal(sql(`select count(*) from auth.users where email like 'stage3-%@kampusone.invalid'
     and coalesce(encrypted_password,'')='' and email_confirmed_at is null;`), '6',

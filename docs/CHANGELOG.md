@@ -189,3 +189,31 @@ Migrasi 008–009 diterapkan. Edge campus-accounts terbukti lewat HTTP dengan ro
 - Ditambahkan migrasi 008–014 untuk kebijakan semester, RPC KRS, nilai, master/relasi, FK roster, penawaran aktif dan cleanup komponen kelas kosong.
 - KRS, enrollment, jadwal, roster, nilai dan dashboard membaca Supabase lokal. Modul lanjutan menampilkan status tersedia pada tahap berikutnya.
 - Suite Stage 3 native lulus pada skema 008–013, kemudian reset seed lokal. Uji Stage 4 HTTP dan Flutter VM lulus ulang dengan 014, aturan admin dan penghapusan kelas kosong.
+
+## Riwayat historis tim - 10355a5
+
+## 16 Desember 2026 · Verifikasi native Stage 3
+- Tujuh migrasi dan seed diterapkan bersih pada stack Supabase lokal (CLI 3.6.0, PostgreSQL 17, Docker 29.9.2) melalui supabase start dan supabase db reset --local.
+- Tambah supabase/tests/native_full.sql, padanan native local_check.cjs dengan role, auth.uid() dan schema Storage asli. Seluruh tujuh kelompok assertion lulus dan transaksi di-rollback.
+- Tambah supabase/tests/native_contention.ps1. KRS dua koneksi pada kursi terakhir kelas 034 lulus: B menunggu lock ±4,5 detik lalu ditolak class_full setelah A commit, dan memakai kursi setelah A rollback. Roster bertambah tepat satu pada kedua skenario.
+- Tambah supabase/tests/native_http.ps1. 34 pemeriksaan HTTP lulus untuk login password GoTrue, JWT tidak valid, isolasi PostgREST per peran, RPC, schema campus_private tidak terekspos, upload/download Storage langsung diblokir, MIME bucket terbit, serta signed URL valid dan yang dirusak.
+- Perbaikan seed.sql: user auth seed kini memiliki instance_id, timestamp dan kolom token string kosong. Sebelumnya Admin Auth API menjawab 404 lalu 500 sehingga user seed tidak dapat diberi password uji. Stub auth.users di local_check.cjs diperluas dengan kolom yang sama. Password tetap tidak disimpan di seed.
+- native_smoke.sql lulus pada stack native.
+
+## 16 Desember 2026 · Stage 4 unit Auth Supabase
+- Login email/password memakai Supabase Auth bila aplikasi berjalan tanpa DEMO_MODE dengan URL dan publishable key. Baru: lib/features/auth/repositories/supabase_auth_repository.dart. Akun dipetakan dari sesi dan baris profiles (id, full_name, role, active) dengan adapter role eksplisit.
+- AuthRepository kini punya restoreSession, signOut dan sessionEnded. authModeProvider memilih demo, Supabase atau tidak tersedia. Sesi dipulihkan di main.dart sebelum frame pertama. Logout membersihkan state aplikasi lalu sesi Supabase.
+- Halaman login di mode backend menyembunyikan akun demo dan menampilkan pesan ID/EN terpisah untuk kredensial salah, akun tidak tersedia, rate limit, jaringan dan galat tak terduga. Teks authUnavailable diperbarui karena Auth sudah terintegrasi.
+- http ^1.7.0 menjadi dependency langsung (sebelumnya transitif, versi terkunci sama).
+- Tes baru: test/auth_supabase_test.dart (14, backend HTTP palsu), test/auth_session_test.dart (12, state sesi dan halaman login), dan test/integration/supabase_auth_local_test.dart (5, dilewati kecuali dijalankan lewat supabase/tests/auth_local.ps1). Fake di test/remediation_session_test.dart disesuaikan dengan antarmuka baru.
+- Skrip baru: supabase/tests/auth_local.ps1 (akun sementara, password acak, dibersihkan lagi) dan supabase/scripts/set_local_password.ps1 (password uji user seed diketik pengguna, hanya untuk 127.0.0.1).
+
+Verifikasi: flutter analyze bersih. flutter test 84 lulus dan 5 dilewati (integrasi). auth_local.ps1 lulus 5/5 dengan sisa 0 profil dan 0 user Auth. Build Web release dengan config lokal berhasil. Uji browser terhadap stack lokal berhasil untuk password salah, login admin dan mahasiswa, navigasi sesuai peran, profil dari backend, pemulihan sesi saat reload, serta logout (POST /auth/v1/logout 204, token lokal terhapus). Build APK debug demo gagal karena instalasi NDK 27.0.12077973 di mesin ini tidak lengkap. Penyebabnya lingkungan, bukan kode.
+
+
+## Resolusi merge Stage 4A/4B
+
+- Auth gabungan mempertahankan profil akademik, guard sesi dan client terinjeksi, dengan galat bertipe ID/EN dan penanganan akun yang tidak tersedia.
+- Fixture GoTrue, kebijakan semester dan runner direkonsiliasi. Tes tambahan mencakup identitas akademik hilang, race login/logout, restore tertunda, JWT invalid, schema privat, signed URL dimodifikasi dan contention rollback.
+
+- Verifikasi pascamerge lulus untuk basis data, Auth, Stage 4A/4B, Chrome headless dan empat build debug. Runner Chrome membersihkan profil temporer Windows melalui fallback yang memeriksa path lokal.

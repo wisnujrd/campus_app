@@ -52,3 +52,6 @@ Uji Chrome terarah terhadap checkout dan bukti pembayaran kembali tertahan pada 
 - [ ] Uji emulator/perangkat Android dengan konfigurasi debug lokal. Kamera/GPS berada pada tahap berikutnya.
 
 - [x] Smoke Chrome build Web dengan CanvasKit lokal, pemulihan sesi, guard rute admin dan putus/pulih koneksi API. Sesi diterbitkan GoTrue dari runner, sehingga login melalui formulir masih termasuk uji klik manual.
+
+
+- [ ] Uji ulang Android fisik dengan ADB Reverse tcp:54321 ke tcp:54321 dan SUPABASE_URL loopback. ADB tidak melihat perangkat aktif selama resolusi.

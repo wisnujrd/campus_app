@@ -261,7 +261,11 @@
   "passwordRequired": "Password is required.",
   "loginFailed": "Incorrect email or password.",
   "demoAccounts": "Fill in a demo account",
-  "authUnavailable": "Supabase authentication is not integrated yet. Use demo mode.",
+  "authUnavailable": "The backend is not configured. Run with config.json or demo mode.",
+  "loginAccountUnavailable": "This account is inactive or has not been set up by an admin.",
+  "loginRateLimited": "Too many sign-in attempts. Try again in a moment.",
+  "loginNetworkError": "Cannot reach the server. Check your connection and try again.",
+  "loginUnexpectedError": "Something went wrong while signing in. Try again.",
   "ips": "Term GPA",
   "ipk": "GPA",
   "totalCredits": "Credits passed",
@@ -333,5 +337,7 @@
   "accountEnabled": "Active",
   "noAcademicRecords": "No academic records yet.",
   "academicField": "{field, select, academic_year_id {Academic year} academic_years {Academic years} active {Active} capacity {Capacity} class_id {Class} class_lecturers {Lecturer assignments} class_schedules {Schedules} code {Code} course_classes {Classes} course_id {Course} course_prerequisites {Prerequisites} courses {Courses} credits {Credits} curricula {Curricula} curriculum_courses {Curriculum courses} curriculum_id {Curriculum} ends_at {End time} ends_on {End date} faculties {Faculties} faculty_id {Faculty} label {Label} lecturer_id {Lecturer} name {Name} prerequisite_id {Prerequisite} program_id {Study program} required {Required} room_id {Room} rooms {Rooms} section {Section} semester_id {Semester} semesters {Semesters} starts_at {Start time} starts_on {Start date} study_programs {Study programs} weekday {Day (Monday 1 – Sunday 7)} other {{field}}}",
-  "@academicField": {"placeholders":{"field":{"type":"String"}}}
+  "@academicField": {"placeholders":{"field":{"type":"String"}}},
+  "loginAcademicIdentityMissing": "The academic identity for this account is incomplete. Contact an administrator.",
+  "loginInvalidRole": "The account role is unsupported. Contact an administrator."
 }

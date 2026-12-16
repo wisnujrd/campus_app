@@ -64,3 +64,8 @@ Status berlaku untuk workspace dan konfigurasi demo. Acuan mencakup PROJECT_INST
 | Demo | Seluruh modul existing tetap dapat digunakan dalam mode demo. |
 | Integrasi modul lanjutan | Rute backend menampilkan status tertunda. Data mock hanya pada demo. |
 | Lingkungan remote dan perangkat fisik | Menunggu persetujuan atau verifikasi manual. |
+
+
+## Baseline setelah merge
+
+4A/4B memakai adapter backend yang sama untuk akademik dan satu kontrak Auth hasil penggabungan. Demo tetap tersedia. Modul 4C-4F belum diintegrasikan dalam unit merge.

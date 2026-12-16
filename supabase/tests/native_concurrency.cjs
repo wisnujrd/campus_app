@@ -34,7 +34,7 @@ async function waitFor(condition, label) {
   throw new Error('Timed out waiting for ' + label);
 }
 
-async function compete(name, actor, first, second, expectedError) {
+async function compete(name, actor, first, second, expectedError, { rollback = false, secondResult = /success/ } = {}) {
   const a = session();
   const b = session();
   try {
@@ -42,11 +42,11 @@ async function compete(name, actor, first, second, expectedError) {
     a.child.stdin.write(prefix + first + "\nselect 'first_ready';\n");
     await waitFor(() => a.output().includes('first_ready'), name + ' first transaction');
     b.child.stdin.end(prefix + "set local application_name='kampusone_contention';" +
-      second + '\ncommit;\n');
+      second + (rollback ? '\nrollback;\n' : '\ncommit;\n'));
     await waitFor(() => sql("select exists(select 1 from pg_stat_activity where " +
       "application_name='kampusone_contention' and wait_event_type='Lock');") === 't',
     name + ' second transaction lock');
-    a.child.stdin.end('commit;\n');
+    a.child.stdin.end(rollback ? 'rollback;\n' : 'commit;\n');
     const [resultA, resultB] = await Promise.all([a.done, b.done]);
     assert.equal(resultA.code, 0, name + ' first commit failed');
     if (expectedError) {
@@ -54,7 +54,7 @@ async function compete(name, actor, first, second, expectedError) {
       assert.ok(resultB.errors.includes(expectedError), resultB.errors.trim());
     } else {
       assert.equal(resultB.code, 0, name + ' idempotent replay should succeed');
-      assert.match(resultB.output, /success/);
+      assert.match(resultB.output, secondResult);
     }
   } finally {
     for (const connection of [a, b]) {
@@ -67,6 +67,13 @@ async function main() {
   assert.equal(sql(`select count(*) from public.study_plans where id in
     (${uuid(53)},${uuid(54)}) and status='submitted';`), '2', 'Requires fresh seed');
   const admin = "set local role authenticated; set local request.jwt.claim.sub='" + id(6) + "';";
+  await compete('KRS rollback', admin,
+    `select public.decide_study_plan(${uuid(53)},'approved');`,
+    `select public.decide_study_plan(${uuid(54)},'approved');
+      select count(*) from public.class_enrollments where class_id=${uuid(34)} and student_id=${uuid(2)};`,
+    null, { rollback: true, secondResult: /^1$/m });
+  assert.equal(sql(`select count(*) from public.class_enrollments where class_id=${uuid(34)};`), '0');
+  console.log('PASS KRS contention after first transaction rollback');
   await compete('KRS', admin,
     `select public.decide_study_plan(${uuid(53)},'approved');`,
     `select public.decide_study_plan(${uuid(54)},'approved');`, 'class_full');
