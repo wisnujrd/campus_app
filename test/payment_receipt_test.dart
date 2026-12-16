@@ -38,6 +38,7 @@ void main() {
           ),
         ),
       );
+      await tester.pumpAndSettle();
       final l = AppLocalizations.of(tester.element(find.byType(PaymentPage)));
       Future<void> tap(Finder target) async {
         await tester.ensureVisible(target);
@@ -55,7 +56,7 @@ void main() {
           ).okButtonLabel,
         ),
       );
-      final payment = repo.history().single;
+      final payment = (await repo.history()).single;
       expect(payment.status, PaymentStatus.pending);
       expect(find.text(payment.id), findsOneWidget);
       switch (outcome) {
@@ -95,9 +96,9 @@ void main() {
         find.text(l.payReceipt),
         outcome == PaymentStatus.success ? findsOneWidget : findsNothing,
       );
-      expect(repo.history().single.status, outcome);
+      expect((await repo.history()).single.status, outcome);
       expect(
-        repo.bills().single.status,
+        (await repo.bills()).single.status,
         outcome == PaymentStatus.success ? 'paid' : 'unpaid',
       );
     });

@@ -111,7 +111,7 @@ void main() {
         MockPaymentGateway(),
         now,
       );
-      final txn = payment.start('bl-5', Method.va);
+      final txn = await payment.start('bl-5', Method.va);
       payment.simulate(txn.id, PaymentStatus.success);
       payment.simulate(txn.id, PaymentStatus.success);
       final owner = MockNotificationRepository(db, 'pr-student');

@@ -201,7 +201,7 @@ void main() {
         MockPaymentGateway(),
         now,
       );
-      final txn = payment.start(b.id, Method.va);
+      final txn = await payment.start(b.id, Method.va);
       expect(txn.amount, 6000000);
       expect(
         () => admin.saveBill(

@@ -200,3 +200,13 @@ Unit fungsi dan Storage selesai. KRS memakai penguncian tabel konservatif, valid
 - Daftar dimuat lewat FutureProvider tanpa retry otomatis, sama dengan notifikasi. Alasan: halaman sudah menyediakan Coba lagi, dan retry bawaan Riverpod 3 mencatat Uncaught Error.
 - Riwayat dari server diurutkan menurut waktu lalu urutan status, dan kolom status menang bila riwayat tertinggal. Alasan: draf dan pengajuan langsung bisa tercatat pada waktu yang sama, dan status di letter_requests adalah sumber kebenaran.
 - UUID ditampilkan sebagai 8 karakter terakhir, sedangkan rute ?ref= tetap memakai UUID lengkap. Alasan: UUID panjang tidak terbaca. Awalan UUID seed sama semua, sedangkan akhiran UUID acak tetap acak.
+## Stage 4 · Repository Supabase UKT tahap baca · 17 Desember 2026
+
+- UKT dikerjakan dua tahap, baca dulu lalu transaksi. Alasan: klien hanya boleh SELECT pada bills dan payments, sedangkan membuat dan menyelesaikan transaksi hanya untuk service role. Tahap transaksi butuh fungsi server tersendiri.
+- Tidak menambah migrasi atau RPC untuk klien. Alasan: hasil pembayaran harus datang dari gateway, dan memberi klien jalan menulis transaksi akan melemahkan aturan itu.
+- Di mode backend, kontrol bayar disembunyikan lewat transactions false, bukan ditampilkan lalu gagal. Alasan: pengguna tidak diajak memulai pembayaran yang pasti tidak bisa diproses.
+- Transaksi menunggu yang lewat batas waktu ditampilkan kedaluwarsa tanpa menulis ke database. Alasan: gateway tidak bisa lagi menyelesaikannya, sedangkan pencatatan status final tetap milik server.
+- semesterId pada Bill dari server berisi kode semester, bukan UUID. Alasan: halaman memberi label dari kode, sama dengan store demo, dan UUID tidak bermakna bagi pengguna.
+- Riwayat menampilkan semester tagihan, bukan ID tagihan. Alasan: ID tagihan server berupa UUID dan tidak bermakna bagi mahasiswa.
+- Tagihan dan riwayat dimuat lewat FutureProvider tanpa retry otomatis, sama dengan surat dan notifikasi. Alasan: halaman sudah menyediakan Coba lagi.
+- Halaman admin UKT tidak diubah. Alasan: bagian admin dikerjakan di branch stage-4-integration.

@@ -5,11 +5,13 @@ import '../models/payment.dart';
 import '../services/payment_gateway.dart';
 
 abstract interface class PaymentRepository {
-  List<Bill> bills();
-  List<Payment> history();
-  Payment start(String billId, Method method);
-  Payment check(String id);
-  Payment cancel(String id);
+  /// Whether transactions can be started, checked and cancelled here.
+  bool get transactions;
+  Future<List<Bill>> bills();
+  Future<List<Payment>> history();
+  Future<Payment> start(String billId, Method method);
+  Future<Payment> check(String id);
+  Future<Payment> cancel(String id);
 }
 
 class MockPaymentRepository implements PaymentRepository {
@@ -20,7 +22,12 @@ class MockPaymentRepository implements PaymentRepository {
   final DateTime Function() clock;
 
   @override
-  List<Bill> bills() {
+  bool get transactions => true;
+
+  @override
+  Future<List<Bill>> bills() async => _bills();
+
+  List<Bill> _bills() {
     final student = db.students
         .where((s) => s.profileId == profile)
         .firstOrNull;
@@ -29,7 +36,7 @@ class MockPaymentRepository implements PaymentRepository {
   }
 
   Bill _bill(String id) =>
-      bills().where((b) => b.id == id).firstOrNull ??
+      _bills().where((b) => b.id == id).firstOrNull ??
       (throw PaymentIssue.forbidden);
   Payment _payment(String id) {
     final payment =
@@ -40,20 +47,20 @@ class MockPaymentRepository implements PaymentRepository {
   }
 
   @override
-  List<Payment> history() {
-    final ids = bills().map((b) => b.id).toSet();
+  Future<List<Payment>> history() async {
+    final ids = _bills().map((b) => b.id).toSet();
     return [
       for (final p in db.payments.reversed.toList())
-        if (ids.contains(p.billId)) check(p.id),
+        if (ids.contains(p.billId)) _check(p.id),
     ];
   }
 
   @override
-  Payment start(String billId, Method method) {
+  Future<Payment> start(String billId, Method method) async {
     final bill = _bill(billId);
     if (bill.status == 'paid') throw PaymentIssue.paid;
     for (final p in db.payments.where((p) => p.billId == billId).toList()) {
-      final current = check(p.id);
+      final current = _check(p.id);
       if (current.status == PaymentStatus.success) throw PaymentIssue.paid;
       if (current.status == PaymentStatus.pending) return current;
     }
@@ -63,7 +70,9 @@ class MockPaymentRepository implements PaymentRepository {
   }
 
   @override
-  Payment check(String id) {
+  Future<Payment> check(String id) async => _check(id);
+
+  Payment _check(String id) {
     final p = _payment(id);
     if (p.status != PaymentStatus.pending) return p;
     final now = clock();
@@ -74,10 +83,12 @@ class MockPaymentRepository implements PaymentRepository {
   }
 
   @override
-  Payment cancel(String id) => simulate(id, PaymentStatus.cancelled);
+  Future<Payment> cancel(String id) async =>
+      simulate(id, PaymentStatus.cancelled);
 
+  /// Settles a pending transaction as the demo gateway would.
   Payment simulate(String id, PaymentStatus status) {
-    final p = check(id);
+    final p = _check(id);
     if (p.status == status) return p;
     if (p.status != PaymentStatus.pending ||
         ![

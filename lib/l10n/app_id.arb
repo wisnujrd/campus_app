@@ -145,6 +145,7 @@
   "payQrHelp": "QRIS ini berupa simulasi alur. Jalankan kontrol demo untuk menyelesaikannya.",
   "payError": "Transaksi tidak tersedia atau statusnya sudah berubah.",
   "payNoHistory": "Belum ada transaksi.",
+  "payServer": "Tagihan dari data kampus. Pembayaran online belum terhubung ke server.",
   "attProject": "Mode proyektor",
   "attExitProject": "Keluar dari mode proyektor",
   "attDemo": "Simulasi lokal · Data hanya tersedia di aplikasi ini hingga dimulai ulang. Validasi dilakukan di perangkat.",
