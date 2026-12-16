@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/errors/error_cause.dart';
+import '../../core/errors/feature_unavailable.dart';
 import '../../core/router/nav_items.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../l10n/app_localizations.dart';
@@ -61,6 +63,40 @@ class ComingSoonView extends StatelessWidget {
       icon: item.icon,
       title: item.label(l),
       message: l.comingSoon,
+    );
+  }
+}
+
+/// Shown in backend mode for a feature that is not integrated yet.
+class NotConnectedView extends StatelessWidget {
+  const NotConnectedView({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return MessageView(
+      icon: Icons.cloud_off_outlined,
+      title: l.notConnectedTitle,
+      message: l.notConnected,
+    );
+  }
+}
+
+/// Localized view for a failed load. The error itself is never shown.
+class ErrorStateView extends StatelessWidget {
+  const ErrorStateView({super.key, required this.error, this.onRetry});
+  final Object error;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    if (causedBy<FeatureUnavailable>(error)) return const NotConnectedView();
+    final l = AppLocalizations.of(context);
+    return MessageView(
+      icon: Icons.error_outline,
+      message: l.loadFailed,
+      action: onRetry == null
+          ? null
+          : OutlinedButton(onPressed: onRetry, child: Text(l.attRetry)),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/app_config.dart';
+import '../../../core/errors/feature_unavailable.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../../../shared/providers/mock_database_provider.dart';
 import '../../academic/providers/academic_providers.dart';
@@ -10,7 +11,7 @@ import '../repositories/lecturer_repository.dart';
 
 final lecturerRepositoryProvider = Provider<LecturerRepository>((ref) {
   if (!AppConfig.demoMode) {
-    throw StateError('Supabase lecturer repository is not implemented yet.');
+    throw FeatureUnavailable('lecturer');
   }
   ref.watch(sessionProvider);
   return MockLecturerRepository(

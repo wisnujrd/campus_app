@@ -189,3 +189,15 @@ Regresi akhir Stage 3 lulus. Analyze bersih, 58/58 tes Flutter lulus, build Web 
 - Skrip baru: supabase/tests/auth_local.ps1 (akun sementara, password acak, dibersihkan lagi) dan supabase/scripts/set_local_password.ps1 (password uji user seed diketik pengguna, hanya untuk 127.0.0.1).
 
 Verifikasi: flutter analyze bersih. flutter test 84 lulus dan 5 dilewati (integrasi). auth_local.ps1 lulus 5/5 dengan sisa 0 profil dan 0 user Auth. Build Web release dengan config lokal berhasil. Uji browser terhadap stack lokal berhasil untuk password salah, login admin dan mahasiswa, navigasi sesuai peran, profil dari backend, pemulihan sesi saat reload, serta logout (POST /auth/v1/logout 204, token lokal terhapus). Build APK debug demo gagal karena instalasi NDK 27.0.12077973 di mesin ini tidak lengkap. Penyebabnya lingkungan, bukan kode.
+
+## 16 Desember 2026 · Stage 4 unit tampilan fitur yang belum terhubung
+
+- FeatureUnavailable (lib/core/errors/feature_unavailable.dart) dilempar provider repository dashboard, akademik, dosen, pembayaran dan presensi di mode backend, menggantikan StateError berbahasa Inggris dan galat domain yang menyesatkan.
+- causedBy<T> (lib/core/errors/error_cause.dart) mengenali galat yang dibungkus ProviderException Riverpod 3.
+- NotConnectedView dan ErrorStateView di lib/shared/widgets/app_states.dart, dengan kunci l10n baru notConnectedTitle, notConnected dan loadFailed (ID/EN).
+- Beranda mahasiswa dan dosen, daftar kelas, halaman akademik (akademik, KRS, nilai, jadwal) dan jadwal dosen tidak lagi menampilkan exception atau teks e-learning. Admin, e-learning, presensi, pembayaran, surat dan notifikasi menampilkan pesan belum terhubung di mode backend. Mode demo tidak berubah.
+- Perbaikan: /finance tidak lagi crash di mode backend, karena on PaymentIssue tidak menangkap ProviderException. Provider pembayaran tidak lagi dicoba ulang dan tidak lagi mencatat Uncaught Error di konsol.
+- learningDemoProvider ditambahkan mengikuti pola attendanceDemoProvider dan paymentDemoProvider.
+- Tes baru: test/not_connected_test.dart (26).
+
+Verifikasi: flutter analyze bersih. flutter test 110 lulus dan 5 dilewati. Uji browser build Web release dengan config lokal dan tiga akun sementara: semua rute mahasiswa, dosen dan admin yang belum terintegrasi menampilkan pesan belum terhubung, profil/pengaturan/login/logout tetap berfungsi, dan konsol tanpa Uncaught Error. Akun sementara dihapus lagi.

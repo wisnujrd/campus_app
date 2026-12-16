@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/app_states.dart';
 import '../../../shared/widgets/ui.dart';
 import '../../../shared/models/user_role.dart';
 import '../../../shared/providers/app_providers.dart';
@@ -223,7 +224,10 @@ class _SchedulePageState extends ConsumerState<SchedulePage> {
               data.activeClasses.map((c) => c.info).toList(),
             ),
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (_, _) => Center(child: Text(l.learnUnavailable)),
+            error: (e, _) => ErrorStateView(
+              error: e,
+              onRetry: () => ref.invalidate(lecturerProvider),
+            ),
           );
     }
     return AcademicView((data) => schedule(data.now, data.enrolled));

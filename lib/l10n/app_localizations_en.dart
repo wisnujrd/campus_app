@@ -711,6 +711,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Not available yet. This page is still in development.';
 
   @override
+  String get notConnectedTitle => 'Not connected yet';
+
+  @override
+  String get notConnected => 'This feature is not connected to the server yet.';
+
+  @override
+  String get loadFailed => 'The data could not be loaded.';
+
+  @override
   String get language => 'Language';
 
   @override

@@ -1460,6 +1460,24 @@ abstract class AppLocalizations {
   /// **'Belum tersedia. Halaman ini masih dalam pengembangan.'**
   String get comingSoon;
 
+  /// No description provided for @notConnectedTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum terhubung'**
+  String get notConnectedTitle;
+
+  /// No description provided for @notConnected.
+  ///
+  /// In id, this message translates to:
+  /// **'Fitur ini belum terhubung ke server.'**
+  String get notConnected;
+
+  /// No description provided for @loadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Data tidak dapat dimuat.'**
+  String get loadFailed;
+
   /// No description provided for @language.
   ///
   /// In id, this message translates to:
