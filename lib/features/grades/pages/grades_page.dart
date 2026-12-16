@@ -111,7 +111,10 @@ class _GradesPageState extends State<GradesPage> {
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Row(
                         children: [
-                          SizedBox(width: 96, child: Text('Semester $s')),
+                          SizedBox(
+                            width: 96,
+                            child: Text('${l.profileTerm} $s'),
+                          ),
                           Expanded(
                             child: LinearProgressIndicator(
                               value: gpaOf(of(s)) / 4,
@@ -136,7 +139,7 @@ class _GradesPageState extends State<GradesPage> {
                 for (final s in terms.reversed)
                   ChoiceChip(
                     label: Text(
-                      'Semester $s',
+                      '${l.profileTerm} $s',
                       style: TextStyle(
                         color: s == term
                             ? Theme.of(context).colorScheme.onPrimary

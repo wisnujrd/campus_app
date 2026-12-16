@@ -9,6 +9,42 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get profileCohort => 'Angkatan';
+
+  @override
+  String get profileProgram => 'Program studi';
+
+  @override
+  String get profileTerm => 'Semester';
+
+  @override
+  String get profileTeaching => 'Kelas yang diampu';
+
+  @override
+  String get profileAbout => 'Tentang KampusOne';
+
+  @override
+  String get profileReadOnly => 'Informasi akademik dikelola oleh kampus.';
+
+  @override
+  String get dashAcademic => 'Ringkasan akademik';
+
+  @override
+  String get dashLetter => 'Pengajuan surat terakhir';
+
+  @override
+  String get dashTasks => 'Tugas belum dinilai';
+
+  @override
+  String get dashSessions => 'Sesi presensi aktif';
+
+  @override
+  String get dashPlanMissing => 'Belum ada KRS';
+
+  @override
+  String get scheduleDetail => 'Detail jadwal';
+
+  @override
   String get letterActive => 'Surat Keterangan Aktif Kuliah';
 
   @override

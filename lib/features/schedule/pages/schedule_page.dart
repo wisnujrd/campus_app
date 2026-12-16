@@ -1,19 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ui.dart';
+import '../../../shared/models/user_role.dart';
+import '../../../shared/providers/app_providers.dart';
+import '../../academic/models/academic_models.dart';
+import '../../classes/pages/class_detail_page.dart';
+import '../../classes/providers/lecturer_providers.dart';
 import '../../academic/providers/academic_providers.dart';
 
-class SchedulePage extends StatefulWidget {
+class SchedulePage extends ConsumerStatefulWidget {
   const SchedulePage({super.key});
   @override
-  State<SchedulePage> createState() => _SchedulePageState();
+  ConsumerState<SchedulePage> createState() => _SchedulePageState();
 }
 
-class _SchedulePageState extends State<SchedulePage> {
+class _SchedulePageState extends ConsumerState<SchedulePage> {
   int? _day;
   bool _weekly = false;
 
@@ -21,14 +27,15 @@ class _SchedulePageState extends State<SchedulePage> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final locale = l.localeName;
-    return AcademicView((data) {
-      final selected = _day ?? data.now.weekday.clamp(1, 5);
-      final monday = data.now.subtract(Duration(days: data.now.weekday - 1));
+    final lecturer = ref.watch(sessionProvider) == UserRole.lecturer;
+    Widget schedule(DateTime now, List<ClassInfo> scheduled) {
+      final selected = _day ?? now.weekday.clamp(1, 5);
+      final monday = now.subtract(Duration(days: now.weekday - 1));
       DateTime date(int day) => monday.add(Duration(days: day - 1));
-      final clock = DateFormat('HH:mm').format(data.now);
+      final clock = DateFormat('HH:mm').format(now);
       return CampusPage(
         title: l.schedule,
-        subtitle: DateFormat.yMMMM(locale).format(data.now),
+        subtitle: DateFormat.yMMMM(locale).format(now),
         trailing: IconButton(
           tooltip: MaterialLocalizations.of(context).datePickerHelpText,
           icon: const Icon(Icons.calendar_month_outlined, color: Colors.white),
@@ -113,9 +120,9 @@ class _SchedulePageState extends State<SchedulePage> {
           for (var d = 1; d <= 5; d++)
             if (_weekly || d == selected) ...[
               SectionTitle(DateFormat.MMMMEEEEd(locale).format(date(d))),
-              if (!data.enrolled.any((c) => c.day == d)) Text(l.noClass),
+              if (!scheduled.any((c) => c.day == d)) Text(l.noClass),
               for (final c
-                  in data.enrolled.where((c) => c.day == d).toList()
+                  in scheduled.where((c) => c.day == d).toList()
                     ..sort((a, b) => a.start.compareTo(b.start)))
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -135,17 +142,17 @@ class _SchedulePageState extends State<SchedulePage> {
                               ),
                             ),
                             StatusChip(
-                              d != data.now.weekday
+                              d != now.weekday
                                   ? l.scheduled
-                                  : clock.compareTo(c.end) > 0
+                                  : clock.compareTo(c.end) >= 0
                                   ? l.done
                                   : clock.compareTo(c.start) >= 0
                                   ? l.ongoing
                                   : l.next,
                               color:
-                                  d == data.now.weekday &&
+                                  d == now.weekday &&
                                       clock.compareTo(c.start) >= 0 &&
-                                      clock.compareTo(c.end) <= 0
+                                      clock.compareTo(c.end) < 0
                                   ? AppColors.success
                                   : AppColors.blue,
                             ),
@@ -159,6 +166,35 @@ class _SchedulePageState extends State<SchedulePage> {
                         const SizedBox(height: AppSpacing.sm),
                         Wrap(
                           children: [
+                            TextButton(
+                              onPressed: () => lecturer
+                                  ? Navigator.of(context).push<void>(
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            ClassDetailPage(c.classId),
+                                      ),
+                                    )
+                                  : showDialog<void>(
+                                      context: context,
+                                      builder: (ctx) => AlertDialog(
+                                        title: Text(c.name),
+                                        content: Text(
+                                          '${c.code}\n${c.lecturer}\n${c.start}–${c.end} · ${l.room} ${c.room}',
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () => Navigator.pop(ctx),
+                                            child: Text(
+                                              MaterialLocalizations.of(
+                                                ctx,
+                                              ).closeButtonLabel,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                              child: Text(l.scheduleDetail),
+                            ),
                             TextButton(
                               onPressed: () => context.go('/attendance'),
                               child: Text(l.attendance),
@@ -176,6 +212,18 @@ class _SchedulePageState extends State<SchedulePage> {
             ],
         ],
       );
-    });
+    }
+
+    if (lecturer) {
+      return ref
+          .watch(lecturerProvider)
+          .when(
+            data: (data) =>
+                schedule(data.now, data.classes.map((c) => c.info).toList()),
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (_, _) => Center(child: Text(l.learnUnavailable)),
+          );
+    }
+    return AcademicView((data) => schedule(data.now, data.enrolled));
   }
 }

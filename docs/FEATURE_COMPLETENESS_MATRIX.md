@@ -1,0 +1,30 @@
+# Kelengkapan fitur KampusOne setelah 2R-2E
+
+Status berlaku untuk workspace dan konfigurasi demo. Acuan mencakup PROJECT_INSTRUCTIONS, STAGE_02_INSTRUCTIONS, audit dan rekonstruksi ERD konseptual. Skema fisik belum tersedia. Bukti lintas perangkat dan produksi dicatat terpisah.
+
+| Requirement | Status | Implementasi dan celah |
+|---|---|---|
+| Login, logout, guard per peran | Complete in Demo | Sesi dan route guard. Logout mengakhiri akses profil aktif. |
+| Akun, perubahan password, biometrik | Pending Backend | Auth nyata dan pemulihan akun menunggu integrasi. Biometrik tidak tersedia dalam scope. |
+| Profil mahasiswa dan dosen | Partial | Nama, avatar, email, NIM/NIDN, prodi, angkatan, semester dan kelas jika relevan. Fakultas, status resmi serta foto unggahan belum memiliki sumber data. |
+| Kartu mahasiswa digital | Not Applicable | Motif kartu di referensi visual belum ditetapkan sebagai requirement. Usulan membutuhkan persetujuan sebelum implementasi. |
+| Bahasa ID/EN, tema light/dark/system, informasi aplikasi | Complete in Demo | Preferensi tampilan per proses, pilihan tema dan locale, info aplikasi, tautan pusat notifikasi. |
+| Penyimpanan preferensi pada restart dan preferensi notifikasi akun | Not Implemented | Tidak ada penyimpanan preferensi aktif. Notifikasi in-app tetap tersedia. |
+| Dashboard mahasiswa | Complete in Demo | Identitas, IPS dari semester terbaru yang memiliki nilai, IPK, SKS, jadwal, sesi aktif, status KRS, UKT, materi, tugas, pengumuman, notifikasi dan surat. |
+| Dashboard dosen | Complete in Demo | Jadwal, kelas, peserta, sesi, kiriman, tugas belum dinilai, pengumuman dan badge notifikasi. |
+| Kalender kuliah mahasiswa dan dosen | Complete in Demo | Harian/mingguan pada pekan referensi mock, detail dan tautan peran. Data mengikuti enrollment atau kelas yang diampu. |
+| KRS daftar, aturan, status dan pengajuan | Complete in Demo | Validasi repository, kuota, SKS, bentrok, prasyarat, penguncian dan riwayat. |
+| Keputusan KRS, revisi admin, pembuatan enrollment | Pending Admin | Aksi admin menunggu 2D. |
+| Nilai, IPS/IPK, KHS dan publikasi dosen | Complete in Demo | Isolasi, filter semester, publikasi, penguncian dan kalkulasi tetap memakai aturan demo. |
+| Transkrip dan ekspor KHS | Not Applicable | Belum ditetapkan dalam acuan yang tersedia. |
+| Presensi dan QR proyektor | Complete in Demo | Token 30 detik, geofence, dua mode, catatan dan rekap dalam satu proses. |
+| Sinkronisasi presensi dan validasi server | Pending Backend | Supabase, waktu server dan penilaian risiko lokasi. |
+| UKT dan histori | Complete in Demo | VA dan QRIS simulasi, idempotensi, status, bukti dan rekonsiliasi ringkasan. |
+| UKT sandbox dan transaksi resmi | Pending Backend | Gateway server dan webhook. |
+| E-Learning dan feedback | Partial | Materi, progres, tugas, revisi, pengumuman dan skor. Catatan pribadi serta alur file permanen belum tersedia. |
+| Surat Digital | Complete in Demo | Pengajuan, review, revisi, approval, penolakan, penerbitan, pratinjau. PDF tidak ditetapkan sebagai keluaran tahap ini. |
+| Surat resmi dan Storage | Pending Backend | Nomor institusi, penyimpanan privat, verifikasi dan tanda tangan. |
+| Notification Center dan event in-app | Complete in Demo | Penerima, kategori, status baca, tautan dan pengingat ketika halaman dibuka. |
+| Notifikasi keputusan KRS dan pengelolaan administrasi | Pending Admin | Digabung dengan workflow yang sah di 2D. |
+| Realtime, push dan penjadwalan notifikasi | Pending Backend | Tidak berjalan lintas sesi perangkat atau di latar belakang. |
+| Assessment mandiri, diskusi/forum, skripsi, portofolio dan AI | Not Implemented | Placeholder disajikan sebagai menu yang sedang dikembangkan. Tidak menambah workflow di luar scope. |

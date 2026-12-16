@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/models/user_role.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../../../shared/widgets/ui.dart';
+import '../providers/academic_profile_provider.dart';
 
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
@@ -19,6 +20,7 @@ class ProfilePage extends ConsumerWidget {
     if (role == null) return const SizedBox.shrink();
     final main = primaryPaths(role);
     final profile = ref.watch(currentProfileProvider);
+    final academic = ref.watch(academicProfileProvider);
     return CampusPage(
       title: profile?.fullName ?? l.profile,
       leading: const CircleAvatar(
@@ -35,17 +37,39 @@ class ProfilePage extends ConsumerWidget {
         SectionTitle(l.profile),
         if (profile != null)
           AppCard(
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(l.email, style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    profile.email,
-                    textAlign: TextAlign.end,
-                    style: Theme.of(context).textTheme.labelLarge,
-                  ),
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l.email),
+                  subtitle: Text(profile.email),
                 ),
+                if (academic != null) ...[
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(role == UserRole.student ? 'NIM' : 'NIDN'),
+                    subtitle: Text(academic.identifier),
+                  ),
+                  if (academic.program != null)
+                    Text('${l.profileProgram} · ${academic.program}'),
+                  if (academic.cohort != null)
+                    Text('${l.profileCohort} · ${academic.cohort}'),
+                  if (academic.semester != null)
+                    Text('${l.profileTerm} · ${academic.semester}'),
+                  if (role == UserRole.lecturer) ...[
+                    SectionTitle(l.profileTeaching),
+                    if (academic.classes.isEmpty) Text(l.noClass),
+                    for (final title in academic.classes) Text(title),
+                  ],
+                  const SizedBox(height: 8),
+                  Text(
+                    l.profileReadOnly,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
               ],
             ),
           ),

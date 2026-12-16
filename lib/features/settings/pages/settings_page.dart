@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
@@ -40,6 +41,21 @@ class SettingsPage extends ConsumerWidget {
           selected: {ref.watch(themeModeProvider)},
           onSelectionChanged: (v) =>
               ref.read(themeModeProvider.notifier).set(v.first),
+        ),
+        const SizedBox(height: 24),
+        ListTile(
+          leading: const Icon(Icons.notifications_outlined),
+          title: Text(l.notifications),
+          onTap: () => context.go('/notifications'),
+        ),
+        ListTile(
+          leading: const Icon(Icons.info_outline),
+          title: Text(l.profileAbout),
+          onTap: () => showAboutDialog(
+            context: context,
+            applicationName: l.appName,
+            children: [Text(l.tagline)],
+          ),
         ),
       ],
     );

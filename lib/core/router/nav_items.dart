@@ -43,7 +43,7 @@ List<String> sidebarPaths(UserRole role) => [
     ],
     path,
   ],
-  if (role == UserRole.lecturer) '/elearning',
+  if (role == UserRole.lecturer) ...['/schedule', '/elearning'],
   if (role == UserRole.admin) '/administration',
   '/notifications',
   if (role != UserRole.admin) '/settings',

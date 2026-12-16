@@ -5,6 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ui.dart';
+import '../../academic/models/academic_models.dart';
+import '../../academic/providers/academic_providers.dart';
+import '../../administration/pages/letter_page.dart';
+import '../../attendance/providers/attendance_providers.dart';
+import '../../notifications/providers/campus_services.dart';
 import '../../elearning/models/learning.dart';
 import '../../elearning/providers/learning_providers.dart';
 import '../../finance/pages/payment_page.dart';
@@ -17,6 +22,30 @@ class StudentDashboard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final academic = ref.watch(academicProvider).asData?.value;
+    final terms = academic?.grades.map((g) => g.semester).toList() ?? [];
+    final latest = terms.fold(0, (a, b) => a > b ? a : b);
+    final termGrades =
+        academic?.grades.where((g) => g.semester == latest) ??
+        const <GradeRow>[];
+    final plan = switch (academic?.planStatus) {
+      'submitted' => l.submitted,
+      'approved' => l.approved,
+      'rejected' => l.rejected,
+      'revision_required' => l.revision,
+      'draft' => l.draft,
+      _ => l.dashPlanMissing,
+    };
+    final letter = ref.watch(letterRepositoryProvider)?.list().firstOrNull;
+    final attendance = ref.watch(attendanceReportsProvider).asData?.value;
+    final attendanceNow = ref.watch(attendanceClockProvider)();
+    final sessions =
+        attendance?.values
+            .expand((r) => r)
+            .where((r) => r.latest.active(attendanceNow))
+            .length ??
+        0;
+    if (sessions > 0) ref.watch(attendanceTickProvider);
     final learning = ref.watch(learningRepositoryProvider);
     final now = learning?.now();
     final upcoming = <LearningItem>[
@@ -70,7 +99,7 @@ class StudentDashboard extends ConsumerWidget {
                         style: text.titleMedium?.merge(white).merge(bold),
                       ),
                       Text(
-                        '${d.studyProgram}, Semester ${d.semester}',
+                        '${d.studyProgram}, ${l.profileTerm} ${d.semester}',
                         style: text.bodySmall?.merge(white),
                       ),
                     ],
@@ -87,14 +116,9 @@ class StudentDashboard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(child: Text(l.gpaTitle, style: text.bodySmall)),
-                      StatusChip(l.active),
-                    ],
-                  ),
+                  Text(l.gpaTitle, style: text.bodySmall),
                   Text(
-                    '${l.ipk} ${d.gpa.toStringAsFixed(2)}',
+                    '${l.ipk} ${academic?.grades.isEmpty == true ? '—' : d.gpa.toStringAsFixed(2)}',
                     style: text.headlineSmall?.merge(bold),
                   ),
                   const Divider(),
@@ -253,6 +277,65 @@ class StudentDashboard extends ConsumerWidget {
                 ],
                 if (bill == null) const TuitionLink(paidOnly: true),
                 quick,
+                SectionTitle(l.dashAcademic),
+                AppCard(
+                  child: Column(
+                    children: [
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l.ips),
+                        subtitle: Text(
+                          termGrades.isEmpty
+                              ? '—'
+                              : '${l.profileTerm} $latest · ${gpaOf(termGrades).toStringAsFixed(2)}',
+                        ),
+                        onTap: () => context.go('/grades'),
+                      ),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l.studyPlan),
+                        subtitle: Text(plan),
+                        onTap: () => context.go('/study-plan'),
+                      ),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l.dashSessions),
+                        subtitle: Text('$sessions'),
+                        onTap: () => context.go('/attendance'),
+                      ),
+                      if (letter != null)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(l.dashLetter),
+                          subtitle: Text(letterStatus(l, letter.status)),
+                          onTap: () => context.go(
+                            Uri(
+                              path: '/administration',
+                              queryParameters: {'ref': letter.id},
+                            ).toString(),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (learning != null) ...[
+                  for (final announcement in ([
+                    for (final c in learning.classes())
+                      ...learning
+                          .items(c.id)
+                          .where((i) => i.kind == LearningKind.announcement),
+                  ]..sort((a, b) => b.updated.compareTo(a.updated))).take(1))
+                    ListTile(
+                      title: Text(l.learnAnnouncement),
+                      subtitle: Text(announcement.title),
+                      onTap: () => context.go(
+                        Uri(
+                          path: '/elearning',
+                          queryParameters: {'ref': announcement.id},
+                        ).toString(),
+                      ),
+                    ),
+                ],
                 if (upcoming.isNotEmpty) ...[
                   SectionTitle(l.learnUpcoming),
                   AppCard(

@@ -67,7 +67,7 @@ class _StudyPlanPageState extends ConsumerState<StudyPlanPage> {
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
           BlueBanner(
-            '${l.studyPlan} Semester 6',
+            '${l.studyPlan} · ${l.profileTerm} ${data.planSemesterId.split('-').last}',
             subtitle:
                 '$total / ${data.maxCredits} ${l.credits}, ${status(data.planStatus)}',
           ),
@@ -150,7 +150,7 @@ class _StudyPlanPageState extends ConsumerState<StudyPlanPage> {
           SectionTitle(l.history),
           for (final h in data.history.reversed)
             ListTile(
-              title: Text('Semester ${h.semesterId.split('-').last}'),
+              title: Text('${l.profileTerm} ${h.semesterId.split('-').last}'),
               trailing: Text(status(h.status)),
             ),
         ],

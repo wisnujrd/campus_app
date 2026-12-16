@@ -6,6 +6,9 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ui.dart';
 import '../../notifications/pages/notification_page.dart';
+import '../../attendance/providers/attendance_providers.dart';
+import '../../elearning/models/learning.dart';
+import '../../elearning/providers/learning_providers.dart';
 import '../../classes/providers/lecturer_providers.dart';
 
 class LecturerDashboard extends ConsumerWidget {
@@ -15,6 +18,36 @@ class LecturerDashboard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
 
+    final attendance = ref.watch(attendanceReportsProvider).asData?.value;
+    final now = ref.watch(attendanceClockProvider)();
+    final active =
+        attendance?.values
+            .expand((reports) => reports)
+            .where((r) => r.latest.active(now))
+            .length ??
+        0;
+    if (active > 0) ref.watch(attendanceTickProvider);
+    final learning = ref.watch(learningRepositoryProvider);
+    final items = [
+      if (learning != null)
+        for (final c in learning.classes()) ...learning.items(c.id),
+    ];
+    final submissions = [
+      if (learning != null && learning.teacher)
+        for (final item in items.where(
+          (i) => i.kind == LearningKind.assignment,
+        ))
+          ...learning
+              .roster(item)
+              .map((r) => r.submission)
+              .whereType<Submission>(),
+    ];
+    final ungraded = submissions.where((s) => s.score == null).length;
+    final announcements =
+        items
+            .where((i) => i.kind == LearningKind.announcement && i.published)
+            .toList()
+          ..sort((a, b) => b.updated.compareTo(a.updated));
     const bold = TextStyle(fontWeight: FontWeight.w700);
     return ref
         .watch(lecturerProvider)
@@ -96,7 +129,45 @@ class LecturerDashboard extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    SectionTitle(l.teachingToday),
+                    AppCard(
+                      child: Column(
+                        children: [
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(l.dashSessions),
+                            subtitle: Text('$active'),
+                            onTap: () => context.go('/attendance'),
+                          ),
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(l.learnRoster),
+                            subtitle: Text(
+                              '${submissions.length} · ${l.dashTasks} $ungraded',
+                            ),
+                            onTap: () => context.go('/elearning'),
+                          ),
+                          if (announcements.isNotEmpty)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(l.learnAnnouncement),
+                              subtitle: Text(announcements.first.title),
+                              onTap: () => context.go(
+                                Uri(
+                                  path: '/elearning',
+                                  queryParameters: {
+                                    'ref': announcements.first.id,
+                                  },
+                                ).toString(),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    SectionTitle(
+                      l.teachingToday,
+                      action: l.seeAll,
+                      onAction: () => context.go('/schedule'),
+                    ),
                     if (today.isEmpty) Text(l.noClass),
                     for (final c in today)
                       AppCard(

@@ -12,12 +12,12 @@ import '../models/user_role.dart';
 class MockDatabase {
   final attendanceRevision = ValueNotifier<int>(0);
   final attendanceQr = DemoQr();
-  MockDatabase() {
+  MockDatabase({DateTime? now}) : now = now ?? DateTime(2026, 12, 14, 8, 30) {
     _seed();
   }
 
   /// Fixed demo clock so schedules and due dates stay predictable.
-  final now = DateTime(2026, 12, 14, 8, 30);
+  final DateTime now;
   static const activeSemesterId = 'sm-5';
   static const requiredCredits = 144;
   static const studyProgramName = 'Teknik Informatika';

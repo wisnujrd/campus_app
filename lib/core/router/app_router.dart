@@ -60,7 +60,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                     when role == UserRole.student ||
                         role == UserRole.lecturer =>
                   const AttendancePage(),
-                '/schedule' when role == UserRole.student =>
+                '/schedule'
+                    when role == UserRole.student ||
+                        role == UserRole.lecturer =>
                   const SchedulePage(),
                 '/finance' when role == UserRole.student => const PaymentPage(),
                 '/grades' when role == UserRole.student => const GradesPage(),

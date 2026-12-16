@@ -112,6 +112,7 @@ class MockAcademicRepository implements AcademicRepository {
           if (i.studyPlanId == _plan.id) i.classId,
       },
       planStatus: _plan.status,
+      planSemesterId: _plan.semesterId,
       history: [
         for (final p in db.studyPlans.where((p) => p.studentId == _studentId))
           (semesterId: p.semesterId, status: p.status),

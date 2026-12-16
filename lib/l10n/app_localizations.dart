@@ -98,6 +98,78 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @profileCohort.
+  ///
+  /// In id, this message translates to:
+  /// **'Angkatan'**
+  String get profileCohort;
+
+  /// No description provided for @profileProgram.
+  ///
+  /// In id, this message translates to:
+  /// **'Program studi'**
+  String get profileProgram;
+
+  /// No description provided for @profileTerm.
+  ///
+  /// In id, this message translates to:
+  /// **'Semester'**
+  String get profileTerm;
+
+  /// No description provided for @profileTeaching.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelas yang diampu'**
+  String get profileTeaching;
+
+  /// No description provided for @profileAbout.
+  ///
+  /// In id, this message translates to:
+  /// **'Tentang KampusOne'**
+  String get profileAbout;
+
+  /// No description provided for @profileReadOnly.
+  ///
+  /// In id, this message translates to:
+  /// **'Informasi akademik dikelola oleh kampus.'**
+  String get profileReadOnly;
+
+  /// No description provided for @dashAcademic.
+  ///
+  /// In id, this message translates to:
+  /// **'Ringkasan akademik'**
+  String get dashAcademic;
+
+  /// No description provided for @dashLetter.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengajuan surat terakhir'**
+  String get dashLetter;
+
+  /// No description provided for @dashTasks.
+  ///
+  /// In id, this message translates to:
+  /// **'Tugas belum dinilai'**
+  String get dashTasks;
+
+  /// No description provided for @dashSessions.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi presensi aktif'**
+  String get dashSessions;
+
+  /// No description provided for @dashPlanMissing.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada KRS'**
+  String get dashPlanMissing;
+
+  /// No description provided for @scheduleDetail.
+  ///
+  /// In id, this message translates to:
+  /// **'Detail jadwal'**
+  String get scheduleDetail;
+
   /// No description provided for @letterActive.
   ///
   /// In id, this message translates to:

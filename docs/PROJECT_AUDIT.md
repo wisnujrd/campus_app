@@ -103,3 +103,6 @@ Daftar E-Learning baca saja telah dilengkapi alur materi, progres, tugas, kirima
 
 ### Tindak lanjut 2R-2D
 Surat Digital dan Notification Center tersedia dalam simulasi satu proses. Surat menggunakan workflow dan timeline, penerbitan admin demo dan pratinjau teks. Notifikasi dikirim dari mutasi repository yang tersedia dengan filter penerima dan deduplikasi. Tidak ada dokumen resmi, penyimpanan permanen, atau pengiriman lintas perangkat. Pemeriksaan manual E-Learning di browser dan perangkat fisik masih belum dikonfirmasi.
+
+### Tindak lanjut 2R-2E
+Gap prioritas yang ditangani meliputi profil akademik berdasarkan akun, agenda dosen tanpa kalender, status kelas pada jam selesai, semester KRS yang ditulis tetap dan ringkasan lintas modul. Data profil yang belum dimodelkan tetap tercatat sebagai gap. Lihat FEATURE_COMPLETENESS_MATRIX.md untuk status implementasi dan batas per fitur. Kartu mahasiswa digital dan ekspor dokumen akademik tidak ditetapkan dalam acuan yang tersedia.

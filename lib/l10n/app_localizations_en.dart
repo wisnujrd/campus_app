@@ -9,6 +9,43 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get profileCohort => 'Entry year';
+
+  @override
+  String get profileProgram => 'Study program';
+
+  @override
+  String get profileTerm => 'Semester';
+
+  @override
+  String get profileTeaching => 'Assigned classes';
+
+  @override
+  String get profileAbout => 'About KampusOne';
+
+  @override
+  String get profileReadOnly =>
+      'Academic details are managed by the institution.';
+
+  @override
+  String get dashAcademic => 'Academic overview';
+
+  @override
+  String get dashLetter => 'Latest letter request';
+
+  @override
+  String get dashTasks => 'Submissions awaiting grading';
+
+  @override
+  String get dashSessions => 'Active attendance sessions';
+
+  @override
+  String get dashPlanMissing => 'No study plan';
+
+  @override
+  String get scheduleDetail => 'Schedule details';
+
+  @override
   String get letterActive => 'Certificate of active enrollment';
 
   @override
