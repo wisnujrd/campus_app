@@ -1478,6 +1478,18 @@ abstract class AppLocalizations {
   /// **'Data tidak dapat dimuat.'**
   String get loadFailed;
 
+  /// No description provided for @actionFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Tindakan gagal. Coba lagi.'**
+  String get actionFailed;
+
+  /// No description provided for @refresh.
+  ///
+  /// In id, this message translates to:
+  /// **'Muat ulang'**
+  String get refresh;
+
   /// No description provided for @language.
   ///
   /// In id, this message translates to:

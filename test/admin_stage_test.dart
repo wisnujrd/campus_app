@@ -186,7 +186,7 @@ void main() {
 
   test(
     'bill changes are protected after checkout and admin notices are targeted',
-    () {
+    () async {
       final b = db.bills.first;
       admin.saveBill(
         id: b.id,
@@ -216,10 +216,13 @@ void main() {
       expect(admin.transactions(b.id).single.status, PaymentStatus.pending);
       admin.announce('Class notice', 'For lecturers only', UserRole.lecturer);
       expect(
-        MockNotificationRepository(db, 'pr-lecturer').list().single.event,
+        (await MockNotificationRepository(
+          db,
+          'pr-lecturer',
+        ).list()).single.event,
         NoticeEvent.adminAnnouncement,
       );
-      expect(MockNotificationRepository(db, 'pr-student').unread, 0);
+      expect(await MockNotificationRepository(db, 'pr-student').unread(), 0);
     },
   );
 
@@ -251,7 +254,7 @@ void main() {
       await student.submitPlan();
       final plan = admin.plans().firstWhere((p) => p.status == 'submitted');
       expect(
-        MockNotificationRepository(db, 'pr-admin').list().single.event,
+        (await MockNotificationRepository(db, 'pr-admin').list()).single.event,
         NoticeEvent.planSubmitted,
       );
       await tester.pumpWidget(
@@ -287,10 +290,10 @@ void main() {
       admin.activateSemester('sm-6');
       expect((await student.load()).enrolled.single.classId, 'cl-if605');
       expect(
-        MockNotificationRepository(
+        (await MockNotificationRepository(
           db,
           'pr-student',
-        ).list().any((n) => n.event == NoticeEvent.planDecision),
+        ).list()).any((n) => n.event == NoticeEvent.planDecision),
         isTrue,
       );
     },

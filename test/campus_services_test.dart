@@ -31,7 +31,7 @@ void main() {
         MockLearningStorage(),
         DemoLetterDocument(),
       );
-  test('letter validation, review, revision and controlled issuance', () {
+  test('letter validation, review, revision and controlled issuance', () async {
     final db = MockDatabase();
     final student = letters(db, 'pr-student');
     final admin = letters(db, 'pr-admin');
@@ -90,12 +90,12 @@ void main() {
       () => student.document(rejected.id),
       throwsA(LetterIssue.transition),
     );
-    expect(MockNotificationRepository(db, 'pr-student').unread, 10);
-    expect(MockNotificationRepository(db, 'pr-admin').unread, 3);
+    expect(await MockNotificationRepository(db, 'pr-student').unread(), 10);
+    expect(await MockNotificationRepository(db, 'pr-admin').unread(), 3);
   });
   test(
     'payment notice targets owner, deduplicates and protects read state',
-    () {
+    () async {
       final db = MockDatabase();
       final payment = MockPaymentRepository(
         db,
@@ -108,14 +108,15 @@ void main() {
       payment.simulate(txn.id, PaymentStatus.success);
       final owner = MockNotificationRepository(db, 'pr-student');
       final other = MockNotificationRepository(db, 'pr-lecturer');
-      final notice = owner.list().single;
+      final notice = (await owner.list()).single;
       expect(notice.event, NoticeEvent.payment);
-      expect(other.unread, 0);
-      expect(other.mark(notice.id), isFalse);
-      expect(owner.unread, 1);
-      expect(owner.mark(notice.id), isTrue);
-      owner.markAll();
-      expect(MockNotificationRepository(db, 'pr-student').unread, 0);
+      expect(await other.unread(), 0);
+      expect(await other.mark(notice.id), isFalse);
+      expect(await owner.unread(), 1);
+      expect(await owner.mark(notice.id), isTrue);
+      expect(await owner.mark(notice.id), isFalse);
+      await owner.markAll();
+      expect(await MockNotificationRepository(db, 'pr-student').unread(), 0);
     },
   );
   testWidgets('student submits a letter using the active profile', (
@@ -244,6 +245,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('DEMO DOCUMENT · NOT AN OFFICIAL LETTER'), findsOneWidget);
     expect(find.textContaining('SIM/K1/'), findsOneWidget);
-    expect(notices.unread, 3);
+    expect(await notices.unread(), 3);
   });
 }

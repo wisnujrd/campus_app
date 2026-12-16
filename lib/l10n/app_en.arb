@@ -230,6 +230,8 @@
   "notConnectedTitle": "Not connected yet",
   "notConnected": "This feature is not connected to the server yet.",
   "loadFailed": "The data could not be loaded.",
+  "actionFailed": "The action failed. Try again.",
+  "refresh": "Refresh",
   "language": "Language",
   "theme": "Theme",
   "system": "System",
