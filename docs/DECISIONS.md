@@ -147,3 +147,9 @@ Unit fungsi dan Storage selesai. KRS memakai penguncian tabel konservatif, valid
 - Identitas dan role dari Auth/profile aktif. RLS untuk baca. RPC aktor atau service-role untuk mutasi atomik sesuai trust boundary. Bucket privat dilayani melalui backend dan URL bertanda tangan.
 - KRS menggunakan lock konservatif sampai perilaku konkurensi dan beban teruji. Keputusan kampus mengenai kurikulum, nilai mutu, status akademik, penomoran dan legalitas surat, geofence, dan settlement terlambat tetap perlu konfirmasi institusi.
 - PGlite digunakan untuk menguji eksekusi PostgreSQL saat stack native belum tersedia. Pengujian HTTP Supabase dan konkurensi dua koneksi dipertahankan sebagai syarat verifikasi native.
+
+## Stage 3 · Verifikasi native · 16 Desember 2026
+
+- psql dijalankan di dalam kontainer supabase_db_kampusone-local karena psql host belum terpasang. Skrip uji menolak berjalan bila API_URL bukan 127.0.0.1, sehingga tidak dapat mengenai Supabase remote.
+- User seed dibuat kompatibel dengan GoTrue (instance_id nol, timestamp, kolom token string kosong) tanpa menyimpan password. Uji HTTP memberi password acak lewat Admin Auth API lokal pada saat tes, tidak mencetaknya, lalu stack direset. Alasan: login HTTP lokal dibutuhkan Stage 4 dan pengujian, sedangkan seed tetap tanpa kredensial.
+- Port bawaan 54321–54324 dipertahankan. Stack Supabase lokal proyek lain (blackjack-live) dihentikan dengan backup volume agar tidak bentrok, atas persetujuan pengguna. config.toml tidak diubah.

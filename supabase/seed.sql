@@ -8,6 +8,14 @@ insert into auth.users(id,aud,role,email) values
   ('00000000-0000-4000-8000-000000000004','authenticated','authenticated','stage3-4@kampusone.invalid'),
   ('00000000-0000-4000-8000-000000000005','authenticated','authenticated','stage3-5@kampusone.invalid'),
   ('00000000-0000-4000-8000-000000000006','authenticated','authenticated','stage3-6@kampusone.invalid');
+-- GoTrue scans these columns as non-null values. Without them the Admin Auth API answers
+-- "user not found" (instance_id) or 500 (NULL tokens or timestamps), so tests cannot set a
+-- temporary password. Password stays unset here.
+update auth.users set
+  instance_id='00000000-0000-0000-0000-000000000000', created_at=now(), updated_at=now(),
+  confirmation_token='', recovery_token='', email_change_token_new='', email_change='',
+  email_change_token_current='', phone_change='', phone_change_token='', reauthentication_token=''
+where email like 'stage3-%@kampusone.invalid';
 insert into public.profiles(id,full_name,role) values
   ('00000000-0000-4000-8000-000000000001','Mahasiswa Demo Satu','student'),
   ('00000000-0000-4000-8000-000000000002','Mahasiswa Demo Dua','student'),

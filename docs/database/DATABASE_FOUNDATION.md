@@ -52,6 +52,21 @@ supabase db reset --local
 psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/native_smoke.sql
 ```
 
+Tanpa psql di host, salin berkas ke kontainer lalu jalankan di sana. Reset sebelum tiap skrip yang mengubah data (HTTP dan contention), dan reset sekali lagi di akhir untuk menghapus password uji.
+
+```powershell
+docker cp supabase/tests/native_full.sql supabase_db_kampusone-local:/tmp/native_full.sql
+docker exec supabase_db_kampusone-local psql -U postgres -d postgres -v ON_ERROR_STOP=1 -At -f /tmp/native_full.sql
+powershell -File supabase/tests/native_http.ps1
+supabase db reset --local
+powershell -File supabase/tests/native_contention.ps1 -Outcome commit
+supabase db reset --local
+powershell -File supabase/tests/native_contention.ps1 -Outcome rollback
+supabase db reset --local
+```
+
+Port bawaan 54321–54324 bentrok dengan stack Supabase lokal lain yang sedang berjalan. Hentikan stack itu dengan supabase stop --project-id nama-proyek (tanpa --no-backup) sebelum supabase start.
+
 Seed lokal otomatis melalui config.toml. Seed memakai ID tetap, identitas sintetis .invalid dan fixture relasional tanpa password. Untuk menguji login HTTP lokal, provision akun sementara melalui Admin Auth lokal dari backend tepercaya, buat profil dan role yang relevan, lalu hapus fixture atau reset stack lokal. Gunakan password yang dibuat saat tes dan jangan simpan ke repository. [Local development](https://supabase.com/docs/guides/local-development/local-and-hosted-projects) · [Seed](https://supabase.com/docs/guides/local-development/seeding-your-database)
 
 | Pemeriksaan | Hasil |
@@ -60,8 +75,10 @@ Seed lokal otomatis melalui config.toml. Seed memakai ID tetap, identitas sintet
 | RLS anon, mahasiswa, dosen, admin, akun nonaktif dan privilege escalation | Lulus di PGlite dengan role dan claim berbeda |
 | KRS, presensi, pembayaran, publikasi, surat, pengumpulan dan inbox | Lulus dalam harness PGlite |
 | Storage SQL, enam bucket dan blokir policy permisif | Lulus dengan stub Storage |
-| Auth JWT HTTP, PostgREST, Storage HTTP dan signed URL | Belum diuji pada stack Supabase native |
-| Persaingan dua transaksi | Uji berurutan pada kursi terakhir lulus. Uji simultan belum dijalankan |
+| Tujuh migrasi dan seed pada Supabase native (PostgreSQL 17) | Lulus melalui supabase start dan db reset --local |
+| native_smoke.sql dan native_full.sql (padanan native harness PGlite) | Lulus pada stack native |
+| Auth JWT HTTP, PostgREST, Storage HTTP dan signed URL | Lulus, 34 pemeriksaan native_http.ps1 |
+| Persaingan dua transaksi | Lulus native_contention.ps1. Commit: B menunggu lock lalu class_full. Rollback: B memakai kursi. Roster +1 |
 
 Harness Node memakai @electric-sql/pglite versi 0.3.15 sebagai dependency pengujian terisolasi dari Flutter. Instal pada direktori temporer di luar repo, arahkan KAMPUSONE_PGLITE ke direktori modul absolut, jalankan node supabase/tests/local_check.cjs. Harness menyertakan native_smoke.sql dengan stub auth.users, auth.uid(), Storage dan role. Untuk contention native, dua koneksi admin lokal bertransaksi pada rencana seed berakhiran 053 dan 054 untuk kursi terakhir kelas 034. Koneksi A melakukan keputusan approve dan menahan transaksi. Koneksi B mencoba approve lalu menunggu lock. Setelah A commit, B harus ditolak dan roster hanya bertambah satu. Ulangi dari seed segar dengan A rollback untuk memastikan B dapat menggunakan kursi.
 

@@ -1,4 +1,4 @@
-﻿# Stage 2E lulus dalam simulasi dan Stage 3 terverifikasi parsial
+﻿# Stage 2E lulus dalam simulasi dan Stage 3 terverifikasi native lokal
 
 ## Arsip audit awal
 
@@ -187,3 +187,24 @@ Terakhir, 58 tes Flutter lulus dan analyzer bersih. Harness SQL lulus menggunaka
 Lanjutkan verifikasi SQL native dengan runbook docs/database/DATABASE_FOUNDATION.md setelah CLI, Docker dan psql tersedia. Prioritaskan contention KRS dua koneksi, Auth/JWT HTTP, PostgREST dan Storage HTTP. Konfirmasi aturan resmi kampus dan persetujuan sebelum Stage 4. config.json, Git remote, dan Supabase remote di luar perubahan ini.
 
 Regresi akhir Stage 3 lulus. Analyze bersih, 58/58 tes Flutter lulus, build Web dan APK debug DEMO_MODE=true berhasil, git diff --check bersih. Harness PostgreSQL PGlite lulus ulang.
+
+## Unit verifikasi native Stage 3 · 16 Desember 2026
+
+Tujuan: menjalankan tujuh migrasi dan seed pada stack Supabase lokal (Docker + Supabase CLI 3.6.0), lalu menguji native_smoke.sql, KRS dua koneksi simultan pada kursi terakhir kelas 034 (rencana 053/054, commit dan rollback), serta Auth JWT, PostgREST dan Storage melalui HTTP lokal. Batas: hanya stack lokal, tidak ada Supabase remote, config.json, commit atau push. Perubahan migrasi hanya bila ditemukan cacat, dicatat terpisah. psql host belum terpasang, sehingga psql dijalankan di dalam kontainer database. Kriteria selesai: reset bersih, smoke lulus, B ditolak setelah A commit dan B berhasil setelah A rollback dengan roster bertambah tepat satu, akses HTTP sesuai matriks akses, akun uji sementara dihapus atau stack direset.
+
+### Selesai · semua kriteria terpenuhi
+
+Docker 29.9.2 dan Supabase CLI 3.6.0 dipasang pengguna. Stack Supabase lokal lain (blackjack-live) memakai port yang sama, lalu dihentikan dengan backup volume atas persetujuan pengguna. Jalankan lagi stack itu dari foldernya bila diperlukan.
+
+Hasil pada stack native dari seed segar:
+- supabase start dan db reset --local menerapkan tujuh migrasi dan seed tanpa error.
+- native_smoke.sql lulus. native_full.sql baru, padanan native local_check.cjs, lulus pada tujuh kelompok dan di-rollback. Helper reject dicek bisa gagal pada pernyataan yang tidak ditolak.
+- native_contention.ps1 lulus. Commit: B menunggu ±4,5 detik lalu class_full, plan 053 approved, 054 submitted. Rollback: B approved, 053 submitted. Roster kelas 034 = 1 pada keduanya.
+- native_http.ps1 lulus 34/34 pemeriksaan.
+- Reset akhir dilakukan, 0 dari 6 user seed memiliki password.
+
+Cacat yang ditemukan dan diperbaiki: user auth seed tidak terbaca GoTrue. instance_id NULL menyebabkan 404, kolom token dan created_at NULL menyebabkan 500. seed.sql kini mengisi kolom tersebut tanpa password. Stub auth.users di local_check.cjs diperluas agar insert dan update seed tetap valid.
+
+Berkas berubah: supabase/seed.sql, supabase/tests/local_check.cjs, baru supabase/tests/{native_full.sql,native_contention.ps1,native_http.ps1}, docs/{HANDOFF,PROJECT_PROGRESS,CHANGELOG,DECISIONS}.md dan docs/database/DATABASE_FOUNDATION.md. Tidak ada perubahan Dart, migrasi, config.toml, config.json atau remote. Flutter analyze/test tidak dijalankan ulang karena tidak ada kode aplikasi yang berubah.
+
+Belum diuji: harness PGlite setelah perubahan seed (paket @electric-sql/pglite tidak ada di mesin ini, perlu diunduh), uji beban lock KRS, Realtime dan Edge Functions. Folder supabase/.temp dan supabase/.branches dibuat CLI dan belum diabaikan Git. Belum ada commit atau push. Berikutnya konfirmasi kebijakan kampus dan persetujuan Stage 4.

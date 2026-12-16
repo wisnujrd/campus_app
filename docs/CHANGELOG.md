@@ -171,3 +171,11 @@ Unit fungsi dan Storage selesai. KRS memakai penguncian tabel konservatif, valid
 - Stage 3 menambah tujuh migrasi lokal, seed sintetis, config.toml lokal, suite SQL, ERD usulan, kamus data, runbook dan mapping repository. Uji PostgreSQL PGlite lulus untuk seluruh migrasi dan assertion suite dengan stub Auth/Storage. Uji native masih pending.
 
 Regresi akhir Stage 3 lulus. Analyze bersih, 58/58 tes Flutter lulus, build Web dan APK debug DEMO_MODE=true berhasil, git diff --check bersih. Harness PostgreSQL PGlite lulus ulang.
+
+## 16 Desember 2026 · Verifikasi native Stage 3
+- Tujuh migrasi dan seed diterapkan bersih pada stack Supabase lokal (CLI 3.6.0, PostgreSQL 17, Docker 29.9.2) melalui supabase start dan supabase db reset --local.
+- Tambah supabase/tests/native_full.sql, padanan native local_check.cjs dengan role, auth.uid() dan schema Storage asli. Seluruh tujuh kelompok assertion lulus dan transaksi di-rollback.
+- Tambah supabase/tests/native_contention.ps1. KRS dua koneksi pada kursi terakhir kelas 034 lulus: B menunggu lock ±4,5 detik lalu ditolak class_full setelah A commit, dan memakai kursi setelah A rollback. Roster bertambah tepat satu pada kedua skenario.
+- Tambah supabase/tests/native_http.ps1. 34 pemeriksaan HTTP lulus untuk login password GoTrue, JWT tidak valid, isolasi PostgREST per peran, RPC, schema campus_private tidak terekspos, upload/download Storage langsung diblokir, MIME bucket terbit, serta signed URL valid dan yang dirusak.
+- Perbaikan seed.sql: user auth seed kini memiliki instance_id, timestamp dan kolom token string kosong. Sebelumnya Admin Auth API menjawab 404 lalu 500 sehingga user seed tidak dapat diberi password uji. Stub auth.users di local_check.cjs diperluas dengan kolom yang sama. Password tetap tidak disimpan di seed.
+- native_smoke.sql lulus pada stack native.

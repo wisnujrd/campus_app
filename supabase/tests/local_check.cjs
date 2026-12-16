@@ -31,7 +31,10 @@ async function run() {
       create role authenticated nologin;
       create role service_role nologin bypassrls;
       create schema auth;
-      create table auth.users(id uuid primary key,aud text,role text,email text unique);
+      create table auth.users(id uuid primary key,aud text,role text,email text unique,
+        instance_id uuid,created_at timestamptz,updated_at timestamptz,confirmation_token text,recovery_token text,
+        email_change_token_new text,email_change text,email_change_token_current text,phone_change text,
+        phone_change_token text,reauthentication_token text);
       create function auth.uid() returns uuid language sql stable
         as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
       grant usage on schema auth to anon,authenticated,service_role;
