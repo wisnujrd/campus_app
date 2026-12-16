@@ -201,3 +201,12 @@ Verifikasi: flutter analyze bersih. flutter test 84 lulus dan 5 dilewati (integr
 - Tes baru: test/not_connected_test.dart (26).
 
 Verifikasi: flutter analyze bersih. flutter test 110 lulus dan 5 dilewati. Uji browser build Web release dengan config lokal dan tiga akun sementara: semua rute mahasiswa, dosen dan admin yang belum terintegrasi menampilkan pesan belum terhubung, profil/pengaturan/login/logout tetap berfungsi, dan konsol tanpa Uncaught Error. Akun sementara dihapus lagi.
+## 16 Desember 2026 · Stage 4 unit repository Supabase notifikasi
+
+- SupabaseNotificationRepository (lib/features/notifications/repositories/supabase_notification_repository.dart) membaca 100 notifikasi terbaru milik pengguna, menghitung yang belum dibaca dan menandai baca lewat RPC mark_notifications_read. noticeFromRow dan noticeRoute memetakan baris server ke model aplikasi.
+- NotificationRepository dan MockNotificationRepository menjadi async. noticeListProvider dan unreadCountProvider memuat data tanpa retry otomatis. unreadNoticesProvider tetap memberi angka lencana.
+- Halaman notifikasi menampilkan loading, galat umum dengan Coba lagi, tombol Muat ulang dan pesan "Tindakan gagal" bila penandaan gagal. Di mode backend UUID tidak ditampilkan. Surat tanpa status tidak lagi crash.
+- Kunci l10n baru actionFailed dan refresh (ID/EN).
+- Tes baru: test/notifications_backend_test.dart (12) dan test/integration/supabase_notifications_local_test.dart (2, dijalankan lewat supabase/tests/notifications_local.ps1).
+
+Verifikasi: flutter analyze bersih. flutter test 122 lulus dan 7 dilewati (termasuk 2 tes integrasi notifikasi yang hanya berjalan lewat skrip lokal). notifications_local.ps1 lulus 2/2 dengan sisa 0 notifikasi, 0 profil dan 0 user Auth. Uji browser build Web release dengan config lokal untuk mahasiswa (ID) dan admin (EN): daftar, jam lokal, tandai satu, buka notifikasi, status baca setelah reload dan rute per peran berfungsi. Konsol tanpa Uncaught Error. Akun sementara dihapus lagi.

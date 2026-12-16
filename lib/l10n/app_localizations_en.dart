@@ -720,6 +720,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadFailed => 'The data could not be loaded.';
 
   @override
+  String get actionFailed => 'The action failed. Try again.';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
   String get language => 'Language';
 
   @override

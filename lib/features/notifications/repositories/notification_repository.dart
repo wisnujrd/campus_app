@@ -1,11 +1,15 @@
 import '../../../shared/mock/mock_database.dart';
 import '../models/campus_notice.dart';
 
+/// The signed-in user's notices, newest first.
 abstract interface class NotificationRepository {
-  List<CampusNotice> list();
-  int get unread;
-  bool mark(String id);
-  void markAll();
+  Future<List<CampusNotice>> list();
+  Future<int> unread();
+
+  /// Marks one unread notice of the user as read. False when the notice is
+  /// someone else's, unknown or already read.
+  Future<bool> mark(String id);
+  Future<void> markAll();
 }
 
 class MockNotificationRepository implements NotificationRepository {
@@ -13,26 +17,26 @@ class MockNotificationRepository implements NotificationRepository {
   final MockDatabase db;
   final String profile;
 
-  @override
-  List<CampusNotice> list() =>
+  List<CampusNotice> _own() =>
       db.notices.where((n) => n.recipient == profile).toList()
         ..sort((a, b) => b.time.compareTo(a.time));
+
   @override
-  int get unread => list().where((n) => !n.read).length;
+  Future<List<CampusNotice>> list() async => _own();
   @override
-  bool mark(String id) {
-    final notice = list().where((n) => n.id == id).firstOrNull;
+  Future<int> unread() async => _own().where((n) => !n.read).length;
+  @override
+  Future<bool> mark(String id) async {
+    final notice = _own().where((n) => n.id == id && !n.read).firstOrNull;
     if (notice == null) return false;
-    if (!notice.read) {
-      notice.read = true;
-      db.noticeRevision.value++;
-    }
+    notice.read = true;
+    db.noticeRevision.value++;
     return true;
   }
 
   @override
-  void markAll() {
-    for (final notice in list()) {
+  Future<void> markAll() async {
+    for (final notice in _own()) {
       notice.read = true;
     }
     db.noticeRevision.value++;

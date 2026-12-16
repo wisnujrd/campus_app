@@ -719,6 +719,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get loadFailed => 'Data tidak dapat dimuat.';
 
   @override
+  String get actionFailed => 'Tindakan gagal. Coba lagi.';
+
+  @override
+  String get refresh => 'Muat ulang';
+
+  @override
   String get language => 'Bahasa';
 
   @override

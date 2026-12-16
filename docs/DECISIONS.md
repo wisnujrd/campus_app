@@ -179,3 +179,13 @@ Unit fungsi dan Storage selesai. KRS memakai penguncian tabel konservatif, valid
 - Halaman memutuskan "belum terhubung" dari galat provider repository, atau dari flag demo yang sama dengan yang dipakai provider (campusServicesDemo, learningDemoProvider), dan hanya bila repository memang tidak ada. Alasan: tes lama yang meng-override repository atau flag demo tetap berlaku, dan pesan akses tetap muncul di mode demo untuk peran yang salah.
 - Pengenalan galat memakai causedBy<T>, yang membuka ProviderException. Alasan: di Riverpod 3, ref.watch dan ref.read pada provider yang gagal melempar ProviderException, bukan galat aslinya.
 - PaymentIssue.forbidden dan AttendanceIssue.unavailable tetap dipakai untuk profil atau peran yang tidak cocok di mode demo. Hanya mode tanpa demo yang memakai FeatureUnavailable.
+## Stage 4 · Repository Supabase notifikasi · 16 Desember 2026
+
+- Notifikasi dipilih sebagai unit berikutnya. Alasan: repository dashboard, akademik, dosen dan admin sudah dikerjakan di branch stage-4-integration, jadi unit itu akan bekerja ganda dan menambah konflik.
+- NotificationRepository menjadi async, termasuk mock. Alasan: Supabase hanya bisa async, dan satu antarmuka untuk mock dan Supabase menjaga pola UI, Riverpod lalu repository.
+- Daftar dan jumlah belum dibaca dimuat lewat FutureProvider tanpa retry otomatis. Alasan: halaman sudah menyediakan Coba lagi dan Muat ulang, sedangkan retry bawaan Riverpod 3 mengulang permintaan gagal di latar dan mencatat Uncaught Error.
+- Penandaan baca hanya lewat RPC mark_notifications_read, karena klien tidak punya izin update pada tabel. mark mengembalikan true hanya bila notifikasi milik pengguna berubah dari belum dibaca, dan mock disamakan.
+- Query tetap memfilter recipient_id walau RLS sudah membatasi, memilih event yang dikenal aplikasi saja dan mengambil maksimal 100 terbaru. Alasan: indeks inbox terpakai dan angka lencana sama dengan isi daftar.
+- Di mode backend referensi UUID tidak ditampilkan dan tidak diperiksa di klien. Alasan: UUID tidak bermakna bagi pengguna, dan halaman tujuan sendiri yang menyatakan data tidak ada atau belum terhubung.
+- Halaman membedakan sumber notifikasi dari jenis repository (MockNotificationRepository), bukan dari flag demo global. Alasan: tes lama memakai repository mock tanpa flag demo, dan pemeriksaan store demo hanya bermakna bila notifikasi berasal dari store itu.
+- Realtime tidak dikerjakan pada unit ini. Alasan: tabel notifications belum masuk publikasi supabase_realtime dan menambahkannya butuh migrasi.
