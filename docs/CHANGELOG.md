@@ -171,3 +171,10 @@ Unit fungsi dan Storage selesai. KRS memakai penguncian tabel konservatif, valid
 - Stage 3 menambah tujuh migrasi lokal, seed sintetis, config.toml lokal, suite SQL, ERD usulan, kamus data, runbook dan mapping repository. Uji PostgreSQL PGlite lulus untuk seluruh migrasi dan assertion suite dengan stub Auth/Storage. Uji native masih pending.
 
 Regresi akhir Stage 3 lulus. Analyze bersih, 58/58 tes Flutter lulus, build Web dan APK debug DEMO_MODE=true berhasil, git diff --check bersih. Harness PostgreSQL PGlite lulus ulang.
+
+## Stage 3 Final Verification · 16 Desember 2026
+
+- Memperbaiki fixture Auth seed untuk GoTrue. Tujuh migrasi historis tetap sama.
+- Menambahkan runner native, catalog assertions, HTTP Auth/RLS/Storage dan contention KRS, presensi serta pembayaran. Suite business logic dipakai bersama PGlite dan PostgreSQL native.
+- Mengulangi reset, Auth, constraint dan CRUD Storage privat. Signed URL serta expiry lulus. Suite Flutter demo lulus.
+- Menambahkan runbook Supabase CLI 3.6 lokal dan matriks keputusan akademik pending.

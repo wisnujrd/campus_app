@@ -115,3 +115,10 @@ Sesi, otorisasi, dan event lintas role menggunakan satu store. UI admin sekarang
 Stage 2E terverifikasi untuk simulasi lintas role otomatis. 58 tes, analyze dan build debug Web/APK lulus. Runtime Chrome headless tertahan CanvasKit 404. Uji interaktif Chrome dan perangkat masih pending.
 
 Stage 3 terverifikasi parsial. Tujuh migrasi dan seed berjalan pada database PostgreSQL PGlite kosong dengan role/Auth/Storage stub. RLS, batas mutasi dan transaksi utama lulus. Prioritas sebelum integrasi adalah verifikasi Auth/PostgREST/Storage pada Supabase lokal serta contention KRS dua koneksi. Setelah itu, validasi skema fisik usulan dan kebijakan institusi sebelum penggunaan backend.
+
+## Stage 3 Final Verification · Audit native
+
+- Seed lokal awal gagal dari Admin Auth HTTP karena instance_id dan field timestamp tidak diisi. Fixture diperbaiki dengan instance lokal, timestamp, dan token kosong tanpa password. Tidak ada perubahan grant, RLS, migrasi atau tabel aplikasi.
+- Parser tes awal menganggap RPC void selalu memiliki body JSON. HTTP 204 sekarang ditangani secara eksplisit.
+- Verifikasi ulang berhasil untuk RLS, Auth, Storage dan contention. Pemeriksaan tidak menemukan eskalasi melalui payload role, RPC terbatas atau akses langsung Storage pada skenario yang diuji.
+- Path pengiriman produksi seperti signature QR, data lokasi yang dapat dipercaya, endpoint otorisasi signed URL, gateway asli dan Realtime domain tetap Stage 4. Hasil perangkat fisik masih pending.

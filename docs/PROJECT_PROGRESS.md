@@ -192,3 +192,31 @@ Unit fungsi dan Storage selesai. KRS memakai penguncian tabel konservatif, valid
 - [ ] Stage 4 · Menunggu persetujuan.
 
 Regresi akhir Stage 3 lulus. Analyze bersih, 58/58 tes Flutter lulus, build Web dan APK debug DEMO_MODE=true berhasil, git diff --check bersih. Harness PostgreSQL PGlite lulus ulang.
+
+### Stage 3 Final Verification · Unit 1
+
+Mulai dari branch wisnu bersih. Target stack lokal; uji native dari seed sintetis, HTTP, transaksi paralel, Storage dan regresi tanpa mengubah konfigurasi Flutter. Docker 29.10.2 Linux tersedia setelah menambahkan direktori bin Docker Desktop ke PATH proses. Node 26.8.1, npm 11.19.0 dan CLI 3.6.0 sesuai lock. DO_NOT_TRACK=1 menghindari percobaan tulis telemetry. CLI start sedang berjalan; periksa status layanan dan migrasi berikutnya.
+
+### Stage 3 Final Verification · Checkpoint startup
+
+Image PostgreSQL/Auth/PostgREST/Storage/Realtime telah ditarik. Startup menunggu image tambahan. Suite lokal diperluas pada supabase/tests untuk HTTP Auth/PostgREST/Storage, rollback SQL native, dan contention dengan dua koneksi. Regresi PGlite lulus ulang dengan tambahan skenario. Flutter pub get, gen-l10n, analyze, 58 tes, Web debug demo lulus; APK sedang diproses. Berikutnya pastikan target native segar dan jalankan migrasi, seed dan suite.
+
+### Stage 3 Final Verification · Unit 2
+
+PostgreSQL 17.12, Auth, PostgREST, Storage, Realtime dan Studio berjalan pada Docker. Startup dari volume baru menerapkan tujuh migrasi dan seed. native_catalog.sql menunjukkan 42 tabel ber-RLS, 41 kebijakan, 24 fungsi, 5 trigger dan 6 bucket privat. Publication Realtime tidak berisi tabel KampusOne. CLI 3.6 legacy menerima status tanpa --stack. Reset hanya pada volume fixture lokal yang baru dibuat. Berikutnya jalankan smoke, HTTP dan contention.
+
+### Stage 3 Final Verification · Unit 3 dan 4
+
+Reset CLI 3.6 menargetkan loopback 127.0.0.1:54322 dan lulus. Smoke dan suite transaksi berurutan lulus pada PostgreSQL native. HTTP menemukan seed Auth lama tidak dapat dikelola oleh GoTrue karena instance_id kosong dan timestamp nullable. Seed lokal kini mengisi instance dan field GoTrue yang dibutuhkan tanpa password. Lima akun seed berhasil login, dan akun tanpa profil dibatasi. Runner HTTP kemudian berhenti saat mem-parsing respons 204 RPC void. Parser diperbaiki, seed akan di-reset untuk verifikasi ulang. Source Flutter dan migrasi tetap utuh.
+
+### Stage 3 Final Verification · Unit 5
+
+Runner native lengkap lulus setelah perbaikan seed dan penanganan respons RPC void. Auth lima akun, logout, RLS HTTP, batas mutasi, Storage API (MIME, ukuran, CRUD, signed URL dan expiry), serta tiga contention independen lulus. Realtime service sehat; tidak ada publikasi domain dalam scope Stage 3. Menambahkan smoke baca/tulis HTTP untuk setiap bucket lalu mengulang suite dan membersihkan fixture lokal.
+
+### Stage 3 Final Verification · Unit 6 dan 7
+
+Seluruh suite native lulus ulang dengan smoke HTTP keenam bucket. Reset terakhir memulihkan seed, dengan nol password fixture aktif dan nol objek uji. Stack lokal dibiarkan berjalan. PostgreSQL, Auth, PostgREST, Storage, Realtime dan Studio tersedia. Vector opsional restart karena jalur jaringan Docker log collector tidak terjangkau. Pengujian inti berhasil tanpa mengubah pengaturan Docker.
+
+Perubahan di supabase/seed.sql dan supabase/tests meliputi kompatibilitas fixture GoTrue, katalog, business logic, Auth/Storage HTTP, dan dua koneksi. Runbook ada pada docs/database/SUPABASE_LOCAL_DEVELOPMENT.md. Matriks, audit, keputusan, changelog dan checklist sudah diperbarui. Tidak ada perubahan skema, grant atau policy. Stage 3 terverifikasi native untuk cakupan fondasi. Stage 4 menunggu persetujuan. Untuk mengecek ulang, gunakan runner Node dari panduan pada stack fixture lokal.
+
+Regresi setelah reset akhir lulus. flutter pub get, gen-l10n, analyze, 58/58 tes, build Web dan APK debug DEMO_MODE=true serta git diff --check berhasil. API dan Studio lokal tersedia pada loopback 54321 dan 54323.

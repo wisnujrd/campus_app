@@ -51,3 +51,21 @@
 | Nilai → publikasi, tugas → revisi, surat → histori | Lulus pada SQL lokal |
 | Storage SQL dan pembatasan direct access | Lulus dengan stub |
 | Contention dua koneksi, Auth/PostgREST/Storage HTTP | Pending native. Lihat runbook Database Foundation |
+
+## Stage 3 Final Verification · Hasil native · 16 Desember 2026
+
+| Area | Status | Bukti |
+| --- | --- | --- |
+| Startup, reset lokal, migrasi, seed | Passed | CLI 3.6.0, Docker Linux 29.10.2, PostgreSQL 17.12. Katalog berisi 7 migrasi, 42 tabel ber-RLS, 41 policy, 24 fungsi, 5 trigger dan 6 bucket privat. |
+| GoTrue Auth | Passed | Lima login seed, role dan profil, token, logout dan refresh revocation, akun tanpa profil dan nonaktif. |
+| PostgREST dan RLS | Passed | Anon ditolak, isolasi antarmahasiswa dan antardosen, akses admin, penolakan eskalasi metadata dan modifikasi langsung, RPC inbox dan surat. |
+| Constraint dan transaksi | Passed | Smoke SQL dan suite native rollback untuk KRS, presensi, UKT, nilai, E-Learning, surat dan inbox. Regresi PGlite juga lulus. |
+| Kontensi dua koneksi | Passed | Lock terlihat pada koneksi kedua. Satu seat dan riwayat KRS, satu presensi, satu event settlement yang idempotent. |
+| Storage | Passed | Enam bucket melalui HTTP, baca/tulis tepercaya, akses pengguna langsung ditolak, ukuran/MIME, kepemilikan metadata, upload/update/delete, signed URL dan expiry. |
+| Realtime | Passed untuk startup, Pending Stage 4 untuk domain | Service healthy. Tidak ada tabel KampusOne dalam publication. Isolasi event, reconnect dan deduplikasi domain menunggu integrasi. |
+| Adapter dan layanan backend | Pending Stage 4 | QR signature, otorisasi penandatangan Storage, endpoint mutasi interaktif dan integrasi Flutter. |
+| Kebijakan kampus | Pending Business Rule Confirmation | Lihat matriks di DECISIONS.md. |
+| Flutter | Passed untuk regresi demo | pub get, gen-l10n, analyze, 58 tes, Web dan APK debug DEMO_MODE=true, git diff --check. |
+| Perangkat fisik | Pending Manual Verification | GPS dan kamera sintetis pada tes. |
+
+Uji Chrome terarah terhadap checkout dan bukti pembayaran kembali tertahan pada loading. Pemeriksaan server runner mengembalikan HTTP 404 untuk canvaskit/chromium/canvaskit.js dan canvaskit.wasm. Runner dihentikan setelah diagnosis. Status uji browser terpisah dari suite Flutter VM dan build Web.

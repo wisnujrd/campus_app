@@ -29,3 +29,15 @@ Mulai Web atau Android mode demo. Gunakan satu proses dan berganti akun melalui 
 - [ ] Uji login lokal melalui Auth serta scope PostgreSQL lewat PostgREST untuk tiap role.
 - [ ] Uji akses langsung bucket privat, signed URL, kedaluwarsa dan isolasi pemilik.
 - [ ] Catat versi CLI/Docker/PostgreSQL, perintah, output dan hasil aktual.
+
+## Stage 3 · Verifikasi native selesai
+
+- [x] Reset eksplisit ke stack lokal loopback, tujuh migrasi dan seed, smoke dan suite constraint.
+- [x] Kompetisi KRS, presensi dan pembayaran dengan dua koneksi serta pemeriksaan lock.
+- [x] Auth lokal, token sesi, logout, PostgREST/RLS dan role.
+- [x] Storage HTTP enam bucket, akses privat dan signed URL expiry.
+- [x] Catat versi, hasil dan runbook pada matriks integrasi dan docs/database.
+- [ ] Uji kamera dan geofence pada perangkat fisik saat integrasi.
+- [ ] Verifikasi subscription dan otorisasi backend Stage 4 setelah disetujui.
+
+Uji Chrome terarah terhadap checkout dan bukti pembayaran kembali tertahan pada loading. Pemeriksaan server runner mengembalikan HTTP 404 untuk canvaskit/chromium/canvaskit.js dan canvaskit.wasm. Runner dihentikan setelah diagnosis. Status uji browser terpisah dari suite Flutter VM dan build Web.

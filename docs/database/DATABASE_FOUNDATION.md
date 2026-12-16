@@ -43,12 +43,14 @@ Bucket privat maksimum 10 MiB per objek. Gunakan ID opak dengan pola owner_uuid/
 
 ## Menjalankan pengujian
 
+Gunakan [panduan Supabase lokal CLI 3.6](SUPABASE_LOCAL_DEVELOPMENT.md) untuk setup, reset, pengujian native dan cleanup. Matriks di bawah mencatat baseline PGlite sebelum pengujian native. Hasil verifikasi aktual terbaru tercatat pada [matriks integrasi](../INTEGRATION_TEST_MATRIX.md).
+
 Pada workspace lokal dengan Docker, Supabase CLI dan psql, jalankan dari root. Verifikasi status menunjukkan stack lokal dan koneksi loopback sebelum memakai perintah reset. Reset menghapus database stack lokal yang bisa dibuang.
 
 ```powershell
 supabase start
 supabase status
-supabase db reset --local
+supabase db reset
 psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/native_smoke.sql
 ```
 

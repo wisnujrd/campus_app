@@ -45,3 +45,12 @@ Status berlaku untuk workspace dan konfigurasi demo. Acuan mencakup PROJECT_INST
 | Database foundation | Terverifikasi parsial, tujuh migrasi dan seed lulus pada PostgreSQL PGlite |
 | Backend Auth/Storage/Realtime dan integrasi repository | Kontrak tersedia. Integrasi Stage 4 menunggu persetujuan |
 | Runtime platform | Build demo Web/APK berhasil. Uji browser/perangkat pada sesi ini masih pending |
+
+## Stage 3 · Status terbaru
+
+| Area | Kondisi |
+| --- | --- |
+| Database foundation | Terverifikasi pada Supabase lokal native. Migrasi, seed, Auth, izin HTTP, transaksi, concurrency, Storage dan signed URL lulus. |
+| Layanan Realtime | Sehat, publikasi domain dan subscription masuk Stage 4. |
+| Mode demo | Regresi 58 tes, analyze Web dan APK debug lulus. |
+| Kebijakan resmi | Konfirmasi diperlukan sesuai DECISIONS.md. |
