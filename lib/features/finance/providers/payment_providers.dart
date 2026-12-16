@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/config/app_config.dart';
+import '../../../core/errors/feature_unavailable.dart';
 import '../../../shared/models/user_role.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../../../shared/providers/mock_database_provider.dart';
@@ -16,9 +17,8 @@ final paymentClockProvider = Provider<DateTime Function()>(
 );
 final paymentRepositoryProvider = Provider<PaymentRepository>((ref) {
   final profile = ref.watch(currentProfileProvider);
-  if (!ref.watch(paymentDemoProvider) ||
-      profile == null ||
-      ref.watch(sessionProvider) != UserRole.student) {
+  if (!ref.watch(paymentDemoProvider)) throw FeatureUnavailable('payment');
+  if (profile == null || ref.watch(sessionProvider) != UserRole.student) {
     throw PaymentIssue.forbidden;
   }
   return MockPaymentRepository(

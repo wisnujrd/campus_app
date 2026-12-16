@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/config/app_config.dart';
+import '../../../core/errors/feature_unavailable.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../../../shared/providers/mock_database_provider.dart';
 import '../models/attendance.dart';
@@ -22,11 +23,10 @@ final Provider<AttendanceRepository> attendanceRepositoryProvider =
     Provider<AttendanceRepository>((ref) {
       final profile = ref.watch(currentProfileProvider);
       final role = ref.watch(sessionProvider);
-      if (!ref.watch(attendanceDemoProvider) ||
-          profile == null ||
-          role == null) {
-        throw AttendanceIssue.unavailable;
+      if (!ref.watch(attendanceDemoProvider)) {
+        throw FeatureUnavailable('attendance');
       }
+      if (profile == null || role == null) throw AttendanceIssue.unavailable;
       final db = ref.watch(mockDatabaseProvider);
       return MockAttendanceRepository(
         db,

@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../core/errors/error_cause.dart';
+import '../../../core/errors/feature_unavailable.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/models/entities.dart';
+import '../../../shared/widgets/app_states.dart';
 import '../../../shared/widgets/ui.dart';
 import '../../dashboard/providers/dashboard_provider.dart';
 import '../models/payment.dart';
@@ -27,7 +30,10 @@ class TuitionLink extends ConsumerWidget {
     final List<Bill> bills;
     try {
       bills = ref.watch(paymentSummaryProvider);
-    } on PaymentIssue {
+    } catch (e) {
+      if (!causedBy<PaymentIssue>(e) && !causedBy<FeatureUnavailable>(e)) {
+        rethrow;
+      }
       return const SizedBox.shrink();
     }
     final bill =
@@ -116,7 +122,9 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
       repo = ref.watch(paymentRepositoryProvider);
       bills = repo.bills();
       history = repo.history();
-    } on PaymentIssue {
+    } catch (e) {
+      if (causedBy<FeatureUnavailable>(e)) return const NotConnectedView();
+      if (!causedBy<PaymentIssue>(e)) rethrow;
       return Center(child: Text(l.payError));
     }
     final simulator = switch (repo) {

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/models/entities.dart';
 import '../../../shared/models/user_role.dart';
+import '../../../shared/widgets/app_states.dart';
 import '../../../shared/widgets/ui.dart';
 import '../../administration/models/letter.dart';
 import '../../notifications/providers/campus_services.dart';
@@ -200,7 +201,10 @@ class _AdminPageState extends ConsumerState<AdminPage> {
   @override
   Widget build(BuildContext context) {
     final repo = ref.watch(adminRepositoryProvider);
-    if (repo == null) return Center(child: Text(l.unauthorized));
+    if (repo == null) {
+      if (!ref.watch(campusServicesDemo)) return const NotConnectedView();
+      return Center(child: Text(l.unauthorized));
+    }
     final title = switch (widget.section) {
       'users' => l.adminUsers,
       'master' => l.adminMaster,

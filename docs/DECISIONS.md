@@ -170,3 +170,12 @@ Unit fungsi dan Storage selesai. KRS memakai penguncian tabel konservatif, valid
 - sessionEnded hanya meneruskan signedOut saat tidak ada sesi aktif. Alasan: onAuthStateChange GoTrue adalah ReplaySubject yang mengulang event lama ke listener baru.
 - http menjadi dependency langsung untuk menangkap ClientException sebagai galat jaringan. Versinya sama dengan yang sudah terkunci di pubspec.lock.
 - Uji integrasi memakai akun sementara, bukan user seed, dengan password acak lewat environment. Password user seed untuk uji manual diketik pengguna lewat skrip lokal. Alasan: tidak ada password di repo, dokumen atau log, dan uji otomatis tidak menimpa password milik pengguna.
+
+## Stage 4 · Tampilan fitur yang belum terhubung · 16 Desember 2026
+
+- Fitur tanpa repository Supabase ditandai dengan FeatureUnavailable yang dilempar provider repository. Galat ini diturunkan dari Error. Alasan: Riverpod 3 tidak mencoba ulang Error, sama seperti StateError sebelumnya, sedangkan Exception dicoba ulang hingga 10 kali dan setiap kegagalan tercatat di konsol.
+- UI tidak menampilkan isi exception. FeatureUnavailable menjadi "Fitur ini belum terhubung ke server." tanpa tombol ulang, karena mencoba lagi tidak mengubah hasil. Galat lain menjadi "Data tidak dapat dimuat." dengan tombol Coba lagi. Alasan: mapping Stage 4 melarang pesan backend mentah di UI.
+- Pesan tidak menyebut mode demo. Alasan: mode demo tidak tersedia di build release, sehingga pengguna nyata tidak dapat mengikuti petunjuk itu.
+- Halaman memutuskan "belum terhubung" dari galat provider repository, atau dari flag demo yang sama dengan yang dipakai provider (campusServicesDemo, learningDemoProvider), dan hanya bila repository memang tidak ada. Alasan: tes lama yang meng-override repository atau flag demo tetap berlaku, dan pesan akses tetap muncul di mode demo untuk peran yang salah.
+- Pengenalan galat memakai causedBy<T>, yang membuka ProviderException. Alasan: di Riverpod 3, ref.watch dan ref.read pada provider yang gagal melempar ProviderException, bukan galat aslinya.
+- PaymentIssue.forbidden dan AttendanceIssue.unavailable tetap dipakai untuk profil atau peran yang tidak cocok di mode demo. Hanya mode tanpa demo yang memakai FeatureUnavailable.

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../../../shared/providers/mock_database_provider.dart';
+import '../../../shared/widgets/app_states.dart';
 import '../../../shared/widgets/ui.dart';
 import '../../administration/models/letter.dart';
 import '../../administration/pages/letter_page.dart';
@@ -82,6 +83,9 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final repo = ref.watch(notificationRepositoryProvider);
+    if (repo == null && !ref.watch(campusServicesDemo)) {
+      return const NotConnectedView();
+    }
     final unread = ref.watch(unreadNoticesProvider);
     final all = repo?.list() ?? [];
     final rows = all

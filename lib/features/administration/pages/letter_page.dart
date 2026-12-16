@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/models/user_role.dart';
 import '../../../shared/providers/app_providers.dart';
+import '../../../shared/widgets/app_states.dart';
 import '../../../shared/widgets/ui.dart';
 import '../../elearning/pages/learning_editor.dart';
 import '../../elearning/providers/learning_providers.dart';
@@ -44,6 +45,9 @@ class _LetterPageState extends ConsumerState<LetterPage> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final repo = ref.watch(letterRepositoryProvider);
+    if (repo == null && !ref.watch(campusServicesDemo)) {
+      return const NotConnectedView();
+    }
     final role = ref.watch(sessionProvider);
     final admin = role == UserRole.admin;
     final profile = ref.watch(currentProfileProvider);

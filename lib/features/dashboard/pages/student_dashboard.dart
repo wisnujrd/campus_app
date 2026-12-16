@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/app_states.dart';
 import '../../../shared/widgets/ui.dart';
 import '../../academic/models/academic_models.dart';
 import '../../academic/providers/academic_providers.dart';
@@ -70,7 +71,10 @@ class StudentDashboard extends ConsumerWidget {
         .watch(studentSummaryProvider)
         .when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('$e')),
+          error: (e, _) => ErrorStateView(
+            error: e,
+            onRetry: () => ref.invalidate(studentSummaryProvider),
+          ),
           data: (d) {
             Widget round(IconData icon, String tip, String path) =>
                 IconButton.filled(

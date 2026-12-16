@@ -12,10 +12,11 @@ final learningStorageProvider = Provider<LearningStorage>(
 final learningClockProvider = Provider<DateTime Function()>(
   (ref) => DateTime.now,
 );
+final learningDemoProvider = Provider<bool>((ref) => AppConfig.demoMode);
 final learningRepositoryProvider = Provider<LearningRepository?>((ref) {
   final profile = ref.watch(currentProfileProvider);
   final role = ref.watch(sessionProvider);
-  if (!AppConfig.demoMode ||
+  if (!ref.watch(learningDemoProvider) ||
       profile == null ||
       (role != UserRole.student && role != UserRole.lecturer)) {
     return null;

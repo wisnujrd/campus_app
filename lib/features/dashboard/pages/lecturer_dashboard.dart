@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/app_states.dart';
 import '../../../shared/widgets/ui.dart';
 import '../../notifications/pages/notification_page.dart';
 import '../../attendance/providers/attendance_providers.dart';
@@ -53,7 +54,10 @@ class LecturerDashboard extends ConsumerWidget {
         .watch(lecturerProvider)
         .when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('$e')),
+          error: (e, _) => ErrorStateView(
+            error: e,
+            onRetry: () => ref.invalidate(lecturerProvider),
+          ),
           data: (d) {
             final today = [
               for (final c in d.activeClasses)

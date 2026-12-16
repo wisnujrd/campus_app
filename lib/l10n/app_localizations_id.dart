@@ -710,6 +710,15 @@ class AppLocalizationsId extends AppLocalizations {
       'Belum tersedia. Halaman ini masih dalam pengembangan.';
 
   @override
+  String get notConnectedTitle => 'Belum terhubung';
+
+  @override
+  String get notConnected => 'Fitur ini belum terhubung ke server.';
+
+  @override
+  String get loadFailed => 'Data tidak dapat dimuat.';
+
+  @override
   String get language => 'Bahasa';
 
   @override
