@@ -36,35 +36,39 @@ void main() {
     final student = letters(db, 'pr-student');
     final admin = letters(db, 'pr-admin');
     final stranger = letters(db, 'pr-lecturer');
-    expect(student.list(), isEmpty);
-    expect(
-      () => student.save(LetterType.active, '', 'Office', null),
+    expect(await student.list(), isEmpty);
+    await expectLater(
+      student.save(LetterType.active, '', 'Office', null),
       throwsA(LetterIssue.invalid),
     );
-    final r = student.save(
+    final r = await student.save(
       LetterType.active,
       'Scholarship',
       'Office',
       null,
       submit: true,
     );
-    expect(stranger.list(), isEmpty);
-    expect(() => stranger.document(r.id), throwsA(LetterIssue.access));
-    expect(
-      () => student.transition(r.id, LetterStatus.approved),
+    expect(await stranger.list(), isEmpty);
+    await expectLater(stranger.document(r.id), throwsA(LetterIssue.access));
+    await expectLater(
+      student.transition(r.id, LetterStatus.approved),
       throwsA(LetterIssue.transition),
     );
-    expect(
-      () => admin.transition(r.id, LetterStatus.issued),
+    await expectLater(
+      admin.transition(r.id, LetterStatus.issued),
       throwsA(LetterIssue.transition),
     );
-    admin.transition(r.id, LetterStatus.review);
-    expect(
-      () => admin.transition(r.id, LetterStatus.revision),
+    await admin.transition(r.id, LetterStatus.review);
+    await expectLater(
+      admin.transition(r.id, LetterStatus.revision),
       throwsA(LetterIssue.invalid),
     );
-    admin.transition(r.id, LetterStatus.revision, note: 'Clarify recipient');
-    student.save(
+    await admin.transition(
+      r.id,
+      LetterStatus.revision,
+      note: 'Clarify recipient',
+    );
+    await student.save(
       LetterType.active,
       'Scholarship',
       'Office A',
@@ -72,22 +76,26 @@ void main() {
       id: r.id,
       submit: true,
     );
-    admin.transition(r.id, LetterStatus.review);
-    admin.transition(r.id, LetterStatus.approved);
-    admin.transition(r.id, LetterStatus.issued);
-    expect(student.document(r.id), contains('SIM/'));
-    expect(student.list().single.steps, hasLength(8));
-    final rejected = student.save(
+    await admin.transition(r.id, LetterStatus.review);
+    await admin.transition(r.id, LetterStatus.approved);
+    await admin.transition(r.id, LetterStatus.issued);
+    expect(await student.document(r.id), contains('SIM/'));
+    expect((await student.list()).single.steps, hasLength(8));
+    final rejected = await student.save(
       LetterType.internship,
       'Placement',
       'Office',
       null,
       submit: true,
     );
-    admin.transition(rejected.id, LetterStatus.review);
-    admin.transition(rejected.id, LetterStatus.rejected, note: 'Incomplete');
-    expect(
-      () => student.document(rejected.id),
+    await admin.transition(rejected.id, LetterStatus.review);
+    await admin.transition(
+      rejected.id,
+      LetterStatus.rejected,
+      note: 'Incomplete',
+    );
+    await expectLater(
+      student.document(rejected.id),
       throwsA(LetterIssue.transition),
     );
     expect(await MockNotificationRepository(db, 'pr-student').unread(), 10);
@@ -177,16 +185,16 @@ void main() {
     final db = MockDatabase();
     final student = letters(db, 'pr-student');
     final admin = letters(db, 'pr-admin');
-    final r = student.save(
+    final r = await student.save(
       LetterType.active,
       'Scholarship',
       'Office',
       null,
       submit: true,
     );
-    admin.transition(r.id, LetterStatus.review);
-    admin.transition(r.id, LetterStatus.approved);
-    admin.transition(r.id, LetterStatus.issued);
+    await admin.transition(r.id, LetterStatus.review);
+    await admin.transition(r.id, LetterStatus.approved);
+    await admin.transition(r.id, LetterStatus.issued);
     db.notify(
       'pr-student',
       NoticeKind.learning,

@@ -3,7 +3,9 @@ import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 import '../../../core/config/app_config.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../../../shared/providers/mock_database_provider.dart';
+import '../../administration/models/letter.dart';
 import '../../administration/repositories/letter_repository.dart';
+import '../../administration/repositories/supabase_letter_repository.dart';
 import '../../administration/services/letter_document.dart';
 import '../../elearning/providers/learning_providers.dart';
 import '../models/campus_notice.dart';
@@ -16,15 +18,30 @@ final campusServicesClock = Provider<DateTime Function()>(
 );
 final letterRepositoryProvider = Provider<LetterRepository?>((ref) {
   final profile = ref.watch(currentProfileProvider);
-  if (profile == null || !ref.watch(campusServicesDemo)) return null;
-  return MockLetterRepository(
-    ref.watch(mockDatabaseProvider),
-    profile.id,
-    ref.watch(campusServicesClock),
-    ref.watch(learningStorageProvider),
-    DemoLetterDocument(),
-  );
+  final role = ref.watch(sessionProvider);
+  if (profile == null || role == null) return null;
+  if (ref.watch(campusServicesDemo)) {
+    return MockLetterRepository(
+      ref.watch(mockDatabaseProvider),
+      profile.id,
+      ref.watch(campusServicesClock),
+      ref.watch(learningStorageProvider),
+      DemoLetterDocument(),
+    );
+  }
+  if (ref.watch(authModeProvider) != AuthMode.supabase) return null;
+  return SupabaseLetterRepository(Supabase.instance.client, profile.id, role);
 });
+
+/// The visible letter requests, newest first. Pages reload it after a change;
+/// not retried automatically, the page offers a retry.
+final letterListProvider = FutureProvider.autoDispose<List<LetterRequest>>((
+  ref,
+) {
+  final repo = ref.watch(letterRepositoryProvider);
+  if (repo == null) return const [];
+  return repo.list();
+}, retry: (_, _) => null);
 final notificationRepositoryProvider = Provider<NotificationRepository?>((ref) {
   final profile = ref.watch(currentProfileProvider);
   final role = ref.watch(sessionProvider);

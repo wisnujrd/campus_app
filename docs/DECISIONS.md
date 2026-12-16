@@ -189,3 +189,14 @@ Unit fungsi dan Storage selesai. KRS memakai penguncian tabel konservatif, valid
 - Di mode backend referensi UUID tidak ditampilkan dan tidak diperiksa di klien. Alasan: UUID tidak bermakna bagi pengguna, dan halaman tujuan sendiri yang menyatakan data tidak ada atau belum terhubung.
 - Halaman membedakan sumber notifikasi dari jenis repository (MockNotificationRepository), bukan dari flag demo global. Alasan: tes lama memakai repository mock tanpa flag demo, dan pemeriksaan store demo hanya bermakna bila notifikasi berasal dari store itu.
 - Realtime tidak dikerjakan pada unit ini. Alasan: tabel notifications belum masuk publikasi supabase_realtime dan menambahkannya butuh migrasi.
+## Stage 4 · Repository Supabase surat digital · 16 Desember 2026
+
+- Menambah RPC save_letter, bukan memberi izin insert atau update pada letter_requests. Alasan: skema membatasi klien ke SELECT dan semua perubahan status lewat fungsi yang mencatat riwayat, audit dan notifikasi. Pengguna memilih opsi migrasi ini.
+- save_letter memakai change_letter_status yang sudah ada untuk mengajukan. Alasan: aturan transisi, catatan wajib dan notifikasi tetap di satu tempat dan sama dengan transition_letter.
+- Jenis surat yang sudah tersimpan tidak bisa diganti lewat save_letter. Alasan: identity_snapshot dan riwayat dibuat untuk satu jenis, dan halaman memang tidak menyediakan penggantian jenis.
+- Nomor migrasi 20261216190000 dipilih sesudah 20261216000014 milik stage-4-integration. Alasan: urutan migrasi tetap benar setelah kedua branch digabung.
+- Lampiran ditunda dan tombolnya disembunyikan bila repository tidak mendukung (attachments false). Alasan: unggah ke bucket privat butuh alur Storage tersendiri, dan pengguna memilih menunda.
+- Halaman memuat ulang daftar setelah setiap perubahan, berhasil maupun ditolak. Alasan: penolakan server bisa berarti status sudah diubah pihak lain, jadi tampilan harus mengikuti server.
+- Daftar dimuat lewat FutureProvider tanpa retry otomatis, sama dengan notifikasi. Alasan: halaman sudah menyediakan Coba lagi, dan retry bawaan Riverpod 3 mencatat Uncaught Error.
+- Riwayat dari server diurutkan menurut waktu lalu urutan status, dan kolom status menang bila riwayat tertinggal. Alasan: draf dan pengajuan langsung bisa tercatat pada waktu yang sama, dan status di letter_requests adalah sumber kebenaran.
+- UUID ditampilkan sebagai 8 karakter terakhir, sedangkan rute ?ref= tetap memakai UUID lengkap. Alasan: UUID panjang tidak terbaca. Awalan UUID seed sama semua, sedangkan akhiran UUID acak tetap acak.
