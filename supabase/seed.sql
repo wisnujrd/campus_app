@@ -129,4 +129,6 @@ insert into public.notifications(recipient_id,category,event_key,entity_id,dedup
   ('00000000-0000-4000-8000-000000000001','letters','letter','00000000-0000-4000-8000-000000000111','seed-letter-1'),
   ('00000000-0000-4000-8000-000000000002','academic','gradesPublished','00000000-0000-4000-8000-000000000032','seed-grades-2'),
   ('00000000-0000-4000-8000-000000000006','academic','planSubmitted','00000000-0000-4000-8000-000000000053','seed-plan-admin');
+insert into public.academic_policies(semester_id) select id from public.semesters
+on conflict (semester_id) do nothing;
 commit;

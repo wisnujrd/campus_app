@@ -54,3 +54,13 @@ Status berlaku untuk workspace dan konfigurasi demo. Acuan mencakup PROJECT_INST
 | Layanan Realtime | Sehat, publikasi domain dan subscription masuk Stage 4. |
 | Mode demo | Regresi 58 tes, analyze Web dan APK debug lulus. |
 | Kebijakan resmi | Konfirmasi diperlukan sesuai DECISIONS.md. |
+
+## Stage 4A dan 4B
+
+| Area | Keadaan |
+| --- | --- |
+| Auth, profil, peran, akun | Supabase lokal dan Edge. Lulus HTTP serta Flutter VM. |
+| Akademik | Master, KRS, enrollment, roster, jadwal, nilai dan dashboard tersambung ke backend lokal. |
+| Demo | Seluruh modul existing tetap dapat digunakan dalam mode demo. |
+| Integrasi modul lanjutan | Rute backend menampilkan status tertunda. Data mock hanya pada demo. |
+| Lingkungan remote dan perangkat fisik | Menunggu persetujuan atau verifikasi manual. |

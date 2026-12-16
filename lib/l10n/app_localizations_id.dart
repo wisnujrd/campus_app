@@ -958,4 +958,96 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get teachingToday => 'Mengajar Hari Ini';
+
+  @override
+  String get authNetworkError =>
+      'Koneksi ke layanan autentikasi gagal. Coba lagi.';
+
+  @override
+  String get authProfileInvalid =>
+      'Profil akademik tidak tersedia atau akun nonaktif.';
+
+  @override
+  String get authLocalConfigRequired =>
+      'Konfigurasi Supabase lokal tidak valid. Periksa URL dan key publik.';
+
+  @override
+  String get accountCohort => 'Tahun masuk';
+
+  @override
+  String get accountCreate => 'Buat akun';
+
+  @override
+  String get accountDuplicate =>
+      'Email atau identitas akademik sudah terdaftar.';
+
+  @override
+  String get accountEdit => 'Edit akun';
+
+  @override
+  String get accountInitialPassword => 'Password awal (minimal 12 karakter)';
+
+  @override
+  String get accountName => 'Nama lengkap';
+
+  @override
+  String get accountProgram => 'Program studi';
+
+  @override
+  String get accountRefresh => 'Muat ulang';
+
+  @override
+  String get accountSave => 'Simpan';
+
+  @override
+  String get accountDisabled => 'Nonaktif';
+
+  @override
+  String get accountEnabled => 'Aktif';
+
+  @override
+  String get noAcademicRecords => 'Belum ada data akademik.';
+
+  @override
+  String academicField(String field) {
+    String _temp0 = intl.Intl.selectLogic(field, {
+      'academic_year_id': 'Tahun akademik',
+      'academic_years': 'Tahun akademik',
+      'active': 'Aktif',
+      'capacity': 'Kapasitas',
+      'class_id': 'Kelas',
+      'class_lecturers': 'Penugasan dosen',
+      'class_schedules': 'Jadwal',
+      'code': 'Kode',
+      'course_classes': 'Kelas',
+      'course_id': 'Mata kuliah',
+      'course_prerequisites': 'Prasyarat',
+      'courses': 'Mata kuliah',
+      'credits': 'SKS',
+      'curricula': 'Kurikulum',
+      'curriculum_courses': 'Mata kuliah kurikulum',
+      'curriculum_id': 'Kurikulum',
+      'ends_at': 'Jam selesai',
+      'ends_on': 'Tanggal selesai',
+      'faculties': 'Fakultas',
+      'faculty_id': 'Fakultas',
+      'label': 'Label',
+      'lecturer_id': 'Dosen',
+      'name': 'Nama',
+      'prerequisite_id': 'Prasyarat',
+      'program_id': 'Program studi',
+      'required': 'Wajib',
+      'room_id': 'Ruangan',
+      'rooms': 'Ruangan',
+      'section': 'Paralel',
+      'semester_id': 'Semester',
+      'semesters': 'Semester',
+      'starts_at': 'Jam mulai',
+      'starts_on': 'Tanggal mulai',
+      'study_programs': 'Program studi',
+      'weekday': 'Hari (Senin 1 – Minggu 7)',
+      'other': '$field',
+    });
+    return '$_temp0';
+  }
 }

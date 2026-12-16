@@ -70,3 +70,7 @@ Harness Node memakai @electric-sql/pglite versi 0.3.15 sebagai dependency penguj
 ## Migrasi dan pemulihan
 
 Uji reset dari kosong dan pemutakhiran terhadap salinan staging terisolasi. Jalankan migrasi berurutan melalui riwayat CLI. Sebelum rollout yang disetujui, ambil backup data/skema/Storage dan latihan restore. Jika transaksi migrasi gagal, rollback transaksi dan cek riwayat sebelum retry. Untuk migrasi yang sudah diterapkan, gunakan perubahan korektif maju atau pemulihan dari backup teruji sesuai dampak dan RPO yang disepakati. Seed sintetis hanya untuk lokal dan fixture pengujian. Rencana integrasi ada di [mapping Stage 4](../architecture/SUPABASE_STAGE4_MAPPING.md).
+
+## RLS Stage 4A dan 4B
+
+Akun aktif membaca academic_policies. Admin aktif mengubah kebijakan dan master serta memutus KRS melalui RPC. Mahasiswa hanya mengubah draft miliknya, sedangkan dosen mengelola nilai kelas yang diampu. Penawaran semester aktif dapat dibaca mahasiswa sebelum draft. Roster tetap menggunakan scope enrollment/pengampu/admin. Rincian per adapter pada [panduan integrasi](../architecture/STAGE4_LOCAL_INTEGRATION.md).

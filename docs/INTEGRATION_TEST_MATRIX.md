@@ -69,3 +69,18 @@
 | Perangkat fisik | Pending Manual Verification | GPS dan kamera sintetis pada tes. |
 
 Uji Chrome terarah terhadap checkout dan bukti pembayaran kembali tertahan pada loading. Pemeriksaan server runner mengembalikan HTTP 404 untuk canvaskit/chromium/canvaskit.js dan canvaskit.wasm. Runner dihentikan setelah diagnosis. Status uji browser terpisah dari suite Flutter VM dan build Web.
+
+## Stage 4A dan 4B · Matriks lokal
+
+| Skenario | Hasil |
+| --- | --- |
+| Auth, role dan sesi | HTTP GoTrue dan Flutter VM lulus untuk mahasiswa, dosen dan admin, pemulihan sesi SDK aktif, isolasi akun, login salah dan logout. |
+| Provisioning | Edge melalui HTTP lulus, termasuk anonim/dosen/mahasiswa ditolak, tanpa profil, duplikasi email/identitas, payload role/mass assignment ditolak, retry partial, edit, dan status nonaktif. |
+| Aturan akademik | Admin dapat mengubah kebijakan semester dan skala, mahasiswa ditolak, input invalid ditolak. |
+| Master kelas dan jadwal | Fixture dibuat dan diperbarui dari HTTP. Penghapusan kelas kosong lulus, kelas yang memiliki histori tetap tertahan. |
+| KRS hingga roster | Penawaran sebelum draft, add/remove/submit, keputusan admin, kuota, notifikasi, enrollment dan roster dosen lulus. |
+| Nilai dan persisten | Input dan publikasi via HTTP, akses dosen, mahasiswa/admin ditolak, skor invalid ditolak, rekap Flutter dibaca melalui sesi independen, nilai terkunci dan notifikasi tersimpan. |
+| Regresi database | PGlite dan runner Stage 3 native lulus. Klik perangkat fisik belum diuji. |
+| Mode lanjutan | QR/presensi, learning, pembayaran, surat, notifikasi UI, Storage aplikasi dan Realtime menunggu substage berikutnya. |
+
+Build Web demo, APK demo, Web Supabase lokal, APK Supabase lokal, analyze dan git diff check lulus. Flutter 59 lulus reguler dan 2 lulus dengan runner native. Smoke Chrome headless dengan CanvasKit dibundel lulus untuk login terpulihkan dari fixture, role guard dan jaringan. Browser klik manual dan Android masih menunggu verifikasi. Tidak ada perangkat aktif pada ADB.

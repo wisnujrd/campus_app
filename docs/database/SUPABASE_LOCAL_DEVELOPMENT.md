@@ -34,3 +34,7 @@ npx.cmd --no-install supabase start
 ```
 
 Untuk ruang lingkup RLS, transaksi, dan kontrak backend lihat [Database Foundation](DATABASE_FOUNDATION.md). Pengiriman event Realtime KampusOne, verifikasi signature QR, otorisasi endpoint penandatangan Storage, dan adapter Flutter dirancang pada [mapping Stage 4](../architecture/SUPABASE_STAGE4_MAPPING.md). [Supabase local development](https://supabase.com/docs/guides/local-development/local-and-hosted-projects) · [Realtime Postgres Changes](https://supabase.com/docs/guides/realtime/postgres-changes)
+
+## Integrasi Flutter dan Edge Function
+
+Panduan konfigurasi lokal, Edge Function, tes Stage 4 dan status per modul ada di [integrasi lokal](../architecture/STAGE4_LOCAL_INTEGRATION.md). Runner fondasi tetap tersedia untuk regresi Stage 3.

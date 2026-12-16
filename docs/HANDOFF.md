@@ -1,4 +1,4 @@
-﻿# Stage 3 terverifikasi pada Supabase lokal. Stage 4 menunggu persetujuan.
+# Stage 4A dan 4B terverifikasi lokal. Stage 4C menunggu persetujuan.
 
 ## Arsip audit awal
 
@@ -217,3 +217,25 @@ Perubahan di supabase/seed.sql dan supabase/tests meliputi kompatibilitas fixtur
 Uji Chrome terarah terhadap checkout dan bukti pembayaran kembali tertahan pada loading. Pemeriksaan server runner mengembalikan HTTP 404 untuk canvaskit/chromium/canvaskit.js dan canvaskit.wasm. Runner dihentikan setelah diagnosis. Status uji browser terpisah dari suite Flutter VM dan build Web.
 
 Regresi setelah reset akhir lulus. flutter pub get, gen-l10n, analyze, 58/58 tes, build Web dan APK debug DEMO_MODE=true serta git diff --check berhasil. API dan Studio lokal tersedia pada loopback 54321 dan 54323.
+
+## Stage 4A · Unit 1 dan 2
+
+Baseline stage-4-integration bersih. Tujuan unit: sambungkan konfigurasi lokal, Auth dan profil melalui repository, dengan route tertutup untuk modul yang masih mock. Kriteria unit: cabang mode eksplisit, key publik saja, sesi dan profil terverifikasi, regresi demo. Stage 4B mengikuti gate 4A.
+
+## Stage 4A · Gate lokal
+
+Migrasi 008–009 diterapkan. Edge campus-accounts terbukti lewat HTTP dengan role nyata, duplikasi email/identitas, status, dan retry partial yang tidak memiliki profil. Tes Flutter VM koneksi native 2/2 termasuk sesi aplikasi, role, logout, dan isolasi. Analyze bersih. Regresi 59 lulus (58 sebelumnya dan tes key publik), 1 tes native opt-in dijalankan terpisah. Modul belum terintegrasi dikunci pada mode backend. Unit 4B dimulai dengan RPC KRS, nilai dan master, lalu repository akademik/kelas dan UI admin. Browser/perangkat dan build kedua mode diperiksa pada regresi akhir.
+
+## Stage 4B · Unit master, KRS dan nilai
+
+Migrasi 010–013 menambah RPC KRS/grade, master/relasi, FK eksplisit roster dan penawaran semester aktif. Iterasi awal memperbaiki sintaks CASE SQL dan katalog penawaran sebelum draft; RLS roster tetap terpisah dan diuji. Adapter Flutter memakai query PostgREST dengan sesi aktif. HTTP end-to-end dan tes Flutter native lulus untuk account admin, master/kursi/KRS, keputusan admin, roster, jadwal, nilai terkunci dan publikasi, serta data dibaca dari client lain. View backend memblokir modul lanjutan. Berikutnya Stage 3 regression, build keempat target, audit dokumentasi dan smoke browser.
+
+## Stage 4 · Unit verifikasi akhir
+
+Flutter pub get, gen-l10n, analyze, 59 tes reguler dan 2 tes terarah dengan backend lokal lulus. Tes opt-in native dilewati pada suite reguler dan dijalankan lewat runner. Build Web/APK debug untuk demo dan Supabase lokal berhasil. Bundle Web terverifikasi memuat publishable key tanpa nilai secret/service role/JWT secret lokal. ADB tidak menemukan perangkat aktif. Regresi Postgres native Stage 3 dan PGlite lulus. Uji Chrome headless sedang ditelusuri terpisah; build lulus tidak dipakai sebagai bukti runtime interaktif.
+
+## Checkpoint akhir Stage 4A dan 4B
+
+4A dan 4B terverifikasi pada cakupan lokal melalui HTTP, SQL dan adapter Flutter. Chrome headless dengan resource web dibundel lulus untuk pemuatan aplikasi, pemulihan sesi Supabase nyata setelah reload, guard rute admin dari sesi mahasiswa, serta kegagalan dan pemulihan API. Browser memakai sesi fixture yang diterbitkan GoTrue; pengetikan login dan alur klik manual tetap tercantum di checklist. Android debug terbangun pada kedua mode; ADB tidak menemukan perangkat aktif.
+
+Katalog PostgreSQL 17.12 menunjukkan 14 migrasi, 43 tabel ber-RLS, 42 policy, 34 fungsi, 6 trigger dan 6 bucket privat. Aplikasi terintegrasi melalui Edge campus-accounts, repository Auth/Academic/Lecturer/Admin dan dashboard. Fixture sudah dibersihkan. API lokal sehat dan Edge tersedia pada runner lokal. Cara mengulang tersedia pada docs/architecture/STAGE4_LOCAL_INTEGRATION.md. Stage 4C, semua operasi remote, dan penerapan aturan kampus resmi menunggu persetujuan.

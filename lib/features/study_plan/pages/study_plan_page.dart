@@ -17,6 +17,26 @@ class StudyPlanPage extends ConsumerStatefulWidget {
 class _StudyPlanPageState extends ConsumerState<StudyPlanPage> {
   String _query = '';
   bool? _required;
+  bool _saving = false;
+
+  Future<void> _save(
+    Future<void> Function() operation,
+    AppLocalizations l,
+  ) async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      await operation();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.adminError)));
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
 
   Future<void> _submit(AppLocalizations l) async {
     final ok = await showDialog<bool>(
@@ -35,7 +55,9 @@ class _StudyPlanPageState extends ConsumerState<StudyPlanPage> {
         ],
       ),
     );
-    if (ok == true) await ref.read(academicProvider.notifier).submit();
+    if (ok == true && mounted) {
+      await _save(ref.read(academicProvider.notifier).submit, l);
+    }
   }
 
   @override
@@ -132,10 +154,14 @@ class _StudyPlanPageState extends ConsumerState<StudyPlanPage> {
                       Align(
                         alignment: Alignment.centerRight,
                         child: OutlinedButton(
-                          onPressed: editable && issue == null
-                              ? () => ref
-                                    .read(academicProvider.notifier)
-                                    .setPlanned(c.classId, !planned)
+                          onPressed:
+                              !_saving && editable && (planned || issue == null)
+                              ? () => _save(
+                                  () => ref
+                                      .read(academicProvider.notifier)
+                                      .setPlanned(c.classId, !planned),
+                                  l,
+                                )
                               : null,
                           child: Text(planned ? l.remove : l.add),
                         ),
@@ -146,7 +172,9 @@ class _StudyPlanPageState extends ConsumerState<StudyPlanPage> {
               );
             }(),
           FilledButton(
-            onPressed: editable && chosen.isNotEmpty ? () => _submit(l) : null,
+            onPressed: !_saving && editable && chosen.isNotEmpty
+                ? () => _submit(l)
+                : null,
             child: Text(l.submit),
           ),
           SectionTitle(l.history),

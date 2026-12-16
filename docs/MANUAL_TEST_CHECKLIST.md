@@ -41,3 +41,14 @@ Mulai Web atau Android mode demo. Gunakan satu proses dan berganti akun melalui 
 - [ ] Verifikasi subscription dan otorisasi backend Stage 4 setelah disetujui.
 
 Uji Chrome terarah terhadap checkout dan bukti pembayaran kembali tertahan pada loading. Pemeriksaan server runner mengembalikan HTTP 404 untuk canvaskit/chromium/canvaskit.js dan canvaskit.wasm. Runner dihentikan setelah diagnosis. Status uji browser terpisah dari suite Flutter VM dan build Web.
+
+## Stage 4A dan 4B · Pemeriksaan manual
+
+- [ ] Login melalui browser interaktif dengan akun lokal, lalu relaunch dan ganti akun. Bandingkan nama dan role dengan profil database.
+- [ ] Buat mahasiswa dan dosen lewat Admin, edit profil, toggle status, lalu coba login dengan akun baru.
+- [ ] Buat kelas dan jadwal, minta mahasiswa submit, putuskan KRS sebagai admin, refresh jadwal dan roster.
+- [ ] Isi dan publikasikan nilai sebagai dosen. Periksa IPS/IPK, penolakan ubah setelah publikasi dan data ulang setelah reload.
+- [ ] Hentikan backend hanya pada stack development yang dapat dibuang, periksa error dan retry, lalu hidupkan kembali.
+- [ ] Uji emulator/perangkat Android dengan konfigurasi debug lokal. Kamera/GPS berada pada tahap berikutnya.
+
+- [x] Smoke Chrome build Web dengan CanvasKit lokal, pemulihan sesi, guard rute admin dan putus/pulih koneksi API. Sesi diterbitkan GoTrue dari runner, sehingga login melalui formulir masih termasuk uji klik manual.

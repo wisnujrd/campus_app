@@ -28,8 +28,10 @@ class _SchedulePageState extends ConsumerState<SchedulePage> {
     final l = AppLocalizations.of(context);
     final locale = l.localeName;
     final lecturer = ref.watch(sessionProvider) == UserRole.lecturer;
+    final backend = ref.watch(supabaseClientProvider) != null;
     Widget schedule(DateTime now, List<ClassInfo> scheduled) {
-      final selected = _day ?? now.weekday.clamp(1, 5);
+      final lastDay = backend ? 7 : 5;
+      final selected = _day ?? now.weekday.clamp(1, lastDay);
       final monday = now.subtract(Duration(days: now.weekday - 1));
       DateTime date(int day) => monday.add(Duration(days: day - 1));
       final clock = DateFormat('HH:mm').format(now);
@@ -43,7 +45,7 @@ class _SchedulePageState extends ConsumerState<SchedulePage> {
             final picked = await showDatePicker(
               context: context,
               firstDate: date(1),
-              lastDate: date(5),
+              lastDate: date(lastDay),
               initialDate: date(selected),
             );
             if (!mounted || picked == null) return;
@@ -57,7 +59,7 @@ class _SchedulePageState extends ConsumerState<SchedulePage> {
             ? null
             : Row(
                 children: [
-                  for (var d = 1; d <= 5; d++)
+                  for (var d = 1; d <= lastDay; d++)
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -117,7 +119,7 @@ class _SchedulePageState extends ConsumerState<SchedulePage> {
             selected: {_weekly},
             onSelectionChanged: (v) => setState(() => _weekly = v.first),
           ),
-          for (var d = 1; d <= 5; d++)
+          for (var d = 1; d <= lastDay; d++)
             if (_weekly || d == selected) ...[
               SectionTitle(DateFormat.MMMMEEEEd(locale).format(date(d))),
               if (!scheduled.any((c) => c.day == d)) Text(l.noClass),
@@ -220,7 +222,13 @@ class _SchedulePageState extends ConsumerState<SchedulePage> {
           .when(
             data: (data) => schedule(
               data.now,
-              data.activeClasses.map((c) => c.info).toList(),
+              data.activeClasses
+                  .expand(
+                    (c) => c.schedules.isEmpty
+                        ? [if (c.info.day > 0) c.info]
+                        : c.schedules,
+                  )
+                  .toList(),
             ),
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (_, _) => Center(child: Text(l.learnUnavailable)),

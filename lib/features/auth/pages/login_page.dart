@@ -9,6 +9,7 @@ import '../../../shared/mock/mock_database.dart';
 import '../../../shared/models/user_role.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../repositories/auth_repository.dart';
+import '../repositories/supabase_auth_repository.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -20,7 +21,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _hidden = true, _busy = false, _failed = false;
+  bool _hidden = true, _busy = false;
+  String? _failure;
 
   @override
   void dispose() {
@@ -33,14 +35,18 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     if (_busy || !_form.currentState!.validate()) return;
     setState(() {
       _busy = true;
-      _failed = false;
+      _failure = null;
     });
     try {
       await ref
           .read(sessionProvider.notifier)
           .signIn(_email.text, _password.text);
     } on AuthFailure {
-      if (mounted) setState(() => _failed = true);
+      if (mounted) setState(() => _failure = 'credentials');
+    } on BackendAuthFailure {
+      if (mounted) setState(() => _failure = 'profile');
+    } catch (_) {
+      if (mounted) setState(() => _failure = 'network');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -49,6 +55,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final backend = ref.watch(supabaseClientProvider) != null;
+    final canLogin = AppConfig.demoMode || backend;
     final theme = Theme.of(context);
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadius.control),
@@ -142,7 +150,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             TextFormField(
                               controller: _password,
                               obscureText: _hidden,
-                              onFieldSubmitted: AppConfig.demoMode
+                              onFieldSubmitted: canLogin
                                   ? (_) => _submit()
                                   : null,
                               decoration: InputDecoration(
@@ -162,13 +170,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               validator: (v) =>
                                   (v ?? '').isEmpty ? l.passwordRequired : null,
                             ),
-                            if (_failed)
+                            if (_failure != null)
                               Padding(
                                 padding: const EdgeInsets.only(
                                   top: AppSpacing.sm,
                                 ),
                                 child: Text(
-                                  l.loginFailed,
+                                  switch (_failure) {
+                                    'profile' => l.authProfileInvalid,
+                                    'network' => l.authNetworkError,
+                                    _ => l.loginFailed,
+                                  },
                                   style: TextStyle(
                                     color: theme.colorScheme.error,
                                   ),
@@ -176,18 +188,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               ),
                             const SizedBox(height: AppSpacing.md),
                             FilledButton(
-                              onPressed: AppConfig.demoMode && !_busy
-                                  ? _submit
-                                  : null,
+                              onPressed: canLogin && !_busy ? _submit : null,
                               child: Text(l.login),
                             ),
                             const SizedBox(height: AppSpacing.md),
-                            Text(
-                              AppConfig.demoMode
-                                  ? l.demoAccounts
-                                  : l.authUnavailable,
-                              textAlign: TextAlign.center,
-                            ),
+                            if (!backend)
+                              Text(
+                                AppConfig.demoMode
+                                    ? l.demoAccounts
+                                    : l.authLocalConfigRequired,
+                                textAlign: TextAlign.center,
+                              ),
                             if (AppConfig.demoMode)
                               Wrap(
                                 alignment: WrapAlignment.center,

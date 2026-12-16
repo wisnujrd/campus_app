@@ -4,14 +4,22 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'core/config/app_config.dart';
+import 'shared/providers/app_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SupabaseClient? client;
   if (AppConfig.hasSupabase) {
-    await Supabase.initialize(
+    final instance = await Supabase.initialize(
       url: AppConfig.supabaseUrl,
       publishableKey: AppConfig.supabaseKey,
     );
+    client = instance.client;
   }
-  runApp(const ProviderScope(child: CampusApp()));
+  runApp(
+    ProviderScope(
+      overrides: [supabaseClientProvider.overrideWithValue(client)],
+      child: const CampusApp(),
+    ),
+  );
 }

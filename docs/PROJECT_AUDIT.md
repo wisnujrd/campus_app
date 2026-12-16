@@ -122,3 +122,11 @@ Stage 3 terverifikasi parsial. Tujuh migrasi dan seed berjalan pada database Pos
 - Parser tes awal menganggap RPC void selalu memiliki body JSON. HTTP 204 sekarang ditangani secara eksplisit.
 - Verifikasi ulang berhasil untuk RLS, Auth, Storage dan contention. Pemeriksaan tidak menemukan eskalasi melalui payload role, RPC terbatas atau akses langsung Storage pada skenario yang diuji.
 - Path pengiriman produksi seperti signature QR, data lokasi yang dapat dipercaya, endpoint otorisasi signed URL, gateway asli dan Realtime domain tetap Stage 4. Hasil perangkat fisik masih pending.
+
+## Stage 4 · Audit integrasi
+
+- SQL awal gagal mem-parsing CASE pada condition KRS. Dikoreksi sebelum migrasi diterapkan.
+- Mahasiswa tanpa draft awalnya tidak menerima penawaran. RLS penawaran diperluas hanya untuk katalog semester aktif, tanpa akses ke roster maupun nilai pengguna lain.
+- FK roster yang semula implisit ditambahkan untuk embedding PostgREST. Isi histori tetap dilindungi FK majemuk.
+- Password awal memakai Auth, sementara kegagalan profil tidak memberikan akses akademik. Marker server mendukung retry dan rekonsiliasi. Status nonaktif diperiksa ulang pada RLS.
+- Jadwal lintas peran memakai Asia/Jakarta. Override Android debug hanya untuk loopback dan alias emulator. Notifikasi akademik tersimpan pada SQL, sedangkan Realtime dan Notification Center UI menunggu tahap berikutnya.

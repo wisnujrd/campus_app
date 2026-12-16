@@ -4,6 +4,9 @@ Diagram menunjukkan relasi fisik usulan. Kolom, tipe, kunci, dan constraint leng
 
 ```mermaid
 erDiagram
+    SEMESTERS ||--o| ACADEMIC_POLICIES : "semester_id"
+    STUDENTS ||--o{ CLASS_ENROLLMENTS : "student_id"
+    COURSE_CLASSES ||--o{ CLASS_ENROLLMENTS : "class_id"
     PAYMENTS ||--o{ GATEWAY_EVENTS : "payment_id"
     PROFILES ||--o{ ANNOUNCEMENTS : "author_id"
     ASSIGNMENTS ||--o{ ASSIGNMENT_SUBMISSIONS : "assignment_id, class_id"

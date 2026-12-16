@@ -178,3 +178,14 @@ Regresi akhir Stage 3 lulus. Analyze bersih, 58/58 tes Flutter lulus, build Web 
 - Menambahkan runner native, catalog assertions, HTTP Auth/RLS/Storage dan contention KRS, presensi serta pembayaran. Suite business logic dipakai bersama PGlite dan PostgreSQL native.
 - Mengulangi reset, Auth, constraint dan CRUD Storage privat. Signed URL serta expiry lulus. Suite Flutter demo lulus.
 - Menambahkan runbook Supabase CLI 3.6 lokal dan matriks keputusan akademik pending.
+
+## Stage 4A · Gate lokal
+
+Migrasi 008–009 diterapkan. Edge campus-accounts terbukti lewat HTTP dengan role nyata, duplikasi email/identitas, status, dan retry partial yang tidak memiliki profil. Tes Flutter VM koneksi native 2/2 termasuk sesi aplikasi, role, logout, dan isolasi. Analyze bersih. Regresi 59 lulus (58 sebelumnya dan tes key publik), 1 tes native opt-in dijalankan terpisah. Modul belum terintegrasi dikunci pada mode backend. Unit 4B dimulai dengan RPC KRS, nilai dan master, lalu repository akademik/kelas dan UI admin. Browser/perangkat dan build kedua mode diperiksa pada regresi akhir.
+
+## Stage 4A dan 4B
+
+- Ditambahkan mode lokal eksplisit, repository Auth/session dan profil, dan Edge campus-accounts dengan admin aktif, audit, dan retry provisioning.
+- Ditambahkan migrasi 008–014 untuk kebijakan semester, RPC KRS, nilai, master/relasi, FK roster, penawaran aktif dan cleanup komponen kelas kosong.
+- KRS, enrollment, jadwal, roster, nilai dan dashboard membaca Supabase lokal. Modul lanjutan menampilkan status tersedia pada tahap berikutnya.
+- Suite Stage 3 native lulus pada skema 008–013, kemudian reset seed lokal. Uji Stage 4 HTTP dan Flutter VM lulus ulang dengan 014, aturan admin dan penghapusan kelas kosong.

@@ -158,3 +158,7 @@ Unit fungsi dan Storage selesai. KRS memakai penguncian tabel konservatif, valid
 | Presensi dan geofence | Slot 30 detik sudah disepakati. Window berdasarkan waktu server, radius per sesi, kehadiran unik per pertemuan. Seed radius 100 m. | Konfirmasi batas durasi/radius, toleransi akurasi dan prosedur pengecualian. Dapat dikonfigurasi kemudian. Validasi QR dan lokasi tepercaya diperlukan untuk penggunaan nyata. |
 | UKT | Nominal integer dikunci setelah checkout; sukses melalui event tepercaya. Event terlambat melewati expiry ditolak kecuali event expiry. | Tetapkan masa tagihan/checkout, rekonsiliasi, refund, dan settlement terlambat sebelum mengaktifkan gateway. |
 | Surat digital | Workflow verifikasi dan nomor SIM disimpan dalam migrasi verified_events. | Konfirmasi jenis surat, penomoran, pihak penandatangan, dan retensi sebelum menerbitkan surat resmi. |
+
+## Stage 4 · Keputusan pengguna
+
+Gunakan aturan akademik simulasi yang configurable di server, pertahankan histori akademik dan mode demo, dan kerjakan 4A lalu 4B setelah gate. Integrasi menggunakan Supabase lokal terlebih dahulu. Operasi remote dan Stage 4C menunggu persetujuan. Pemilihan gateway sandbox pada Stage 4E. Auth email/password, provisioning mahasiswa dan dosen oleh admin, keputusan KRS oleh admin, QR 30 detik dan geofence tetap menjadi requirement. Client debug hanya menerima anon/publishable key dan endpoint loopback atau alias emulator; remote belum diaktifkan.

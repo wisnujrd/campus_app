@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ui.dart';
+import '../../../shared/widgets/app_states.dart';
 import '../providers/lecturer_providers.dart';
 import 'class_detail_page.dart';
 
@@ -15,7 +16,14 @@ class ClassesPage extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     return ref.watch(lecturerProvider).when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('$e')),
+          error: (_, _) => MessageView(
+            icon: Icons.error_outline,
+            message: l.learnUnavailable,
+            action: TextButton(
+              onPressed: () => ref.invalidate(lecturerProvider),
+              child: Text(l.accountRefresh),
+            ),
+          ),
           data: (data) => ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
