@@ -26,3 +26,28 @@
 | D-06 | Surat | Notifikasi pengajuan ke admin, verifikasi dan terbit melalui workflow existing | campus_services | Widget dan repository | Passed | Pratinjau simulasi |
 | D-07 | Navigasi dan pengumuman | Guard URL admin, sidebar/canvas responsif, pengumuman hanya ke role target | admin_stage dan responsive_navigation | Widget dan repository | Passed | Tidak ada push |
 | D-08 | Persistensi dan otorisasi server | Akun, audit, notifikasi, KRS, UKT dan Storage lintas perangkat | Belum tersedia | Runtime | Pending Backend | Tahap Supabase |
+
+## Verifikasi Stage 2E
+
+| Cakupan | Bukti | Status |
+|---|---|---|
+| Login, role guard, pergantian akun, UI responsif | Suite sesi dan responsive_navigation | Passed |
+| KRS, approval, enrollment, roster, jadwal dan kuota | stage_02b, admin_stage dan cross_role_integration | Passed |
+| Presensi, QR proyektor, validasi dan monitoring | attendance, attendance_flow dan cross_role_integration | Passed |
+| E-Learning, nilai, feedback, notifikasi | learning, stage_02c, remediation_lecturer, contribution dan cross_role_integration | Passed |
+| UKT, bukti dan PageStorage | payment, payment_receipt dan cross_role_integration | Passed |
+| Surat dan notifikasi privat | campus_services | Passed |
+| Runtime Chrome headless | Runner baru kembali mengembalikan HTTP 404 pada CanvasKit JS dan WASM | Blocked |
+| Kamera, GPS, pemilih file, browser interaktif | Checklist manual | Pending Manual Verification |
+| Sinkronisasi antarperangkat, Storage, Auth nyata dan payment gateway | Belum terhubung pada Flutter demo | Pending Backend |
+
+## Stage 3 · SQL
+
+| Integrasi | Hasil |
+| --- | --- |
+| Empty DB → migrasi → seed → tes | Lulus di PGlite |
+| JWT claim stub → scope role → policy dan grant | Lulus untuk anon, mahasiswa, dosen, admin dan akun nonaktif |
+| KRS → enrollment, presensi → rekap, pembayaran → tagihan | Lulus pada SQL lokal |
+| Nilai → publikasi, tugas → revisi, surat → histori | Lulus pada SQL lokal |
+| Storage SQL dan pembatasan direct access | Lulus dengan stub |
+| Contention dua koneksi, Auth/PostgREST/Storage HTTP | Pending native. Lihat runbook Database Foundation |

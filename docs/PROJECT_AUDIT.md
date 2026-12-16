@@ -109,3 +109,9 @@ Gap prioritas yang ditangani meliputi profil akademik berdasarkan akun, agenda d
 
 ### Tindak lanjut 2R-3 dan 2D
 Sesi, otorisasi, dan event lintas role menggunakan satu store. UI admin sekarang menangani dashboard, data pengguna, master relasional, keputusan KRS, UKT, surat, monitoring dan pengumuman. Batas ERD konseptual tetap berlaku. Histori dan audit admin bersifat mock. KRS memakai semester penawaran demo, lalu jadwal mengikuti aktivasi semester. Uji fisik dan backend tetap terpisah. Lihat INTEGRATION_TEST_MATRIX.md dan FEATURE_COMPLETENESS_MATRIX.md.
+
+## Audit Stage 2E dan Stage 3 · 16 Desember 2026
+
+Stage 2E terverifikasi untuk simulasi lintas role otomatis. 58 tes, analyze dan build debug Web/APK lulus. Runtime Chrome headless tertahan CanvasKit 404. Uji interaktif Chrome dan perangkat masih pending.
+
+Stage 3 terverifikasi parsial. Tujuh migrasi dan seed berjalan pada database PostgreSQL PGlite kosong dengan role/Auth/Storage stub. RLS, batas mutasi dan transaksi utama lulus. Prioritas sebelum integrasi adalah verifikasi Auth/PostgREST/Storage pada Supabase lokal serta contention KRS dua koneksi. Setelah itu, validasi skema fisik usulan dan kebijakan institusi sebelum penggunaan backend.

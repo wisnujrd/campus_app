@@ -36,3 +36,12 @@ Status berlaku untuk workspace dan konfigurasi demo. Acuan mencakup PROJECT_INST
 | Fakultas, prodi, tahun, semester, ruang, kurikulum, mata kuliah dan kelas | Complete in Demo | CRUD dan validasi relasi, tautan kurikulum ke mata kuliah, kelas dan prasyarat, penugasan serta jadwal. |
 | Kebijakan kurikulum dan status akademik formal | Pending Backend | Master demo dan status akses cukup untuk simulasi. Kebijakan universitas dan ERD fisik perlu dikonfirmasi. |
 | Monitoring administrasi | Complete in Demo | Tagihan dan transaksi, surat, peserta, riwayat presensi, ringkasan publikasi nilai, aktivitas dan pengumuman bertarget. |
+
+## Stage 2E dan Stage 3
+
+| Area | Kondisi |
+| --- | --- |
+| Fitur mahasiswa, dosen dan admin | Mode simulasi, regresi 58 tes lulus |
+| Database foundation | Terverifikasi parsial, tujuh migrasi dan seed lulus pada PostgreSQL PGlite |
+| Backend Auth/Storage/Realtime dan integrasi repository | Kontrak tersedia. Integrasi Stage 4 menunggu persetujuan |
+| Runtime platform | Build demo Web/APK berhasil. Uji browser/perangkat pada sesi ini masih pending |

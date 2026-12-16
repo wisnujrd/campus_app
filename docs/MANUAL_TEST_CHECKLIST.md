@@ -15,3 +15,17 @@ Mulai Web atau Android mode demo. Gunakan satu proses dan berganti akun melalui 
 - [ ] Admin tinjau sesi presensi dan peserta melalui Monitoring. Terbitkan pengumuman untuk satu peran saja dan periksa inbox dua peran. Tarik pengumuman dan buka rujukan lama.
 - [ ] Telusuri sidebar desktop dan daftar kartu pada ponsel kecil, tema gelap dan ID/EN. Validasi keyboard, scroll, fokus dialog dan tombol kembali.
 - [ ] Catat browser, versi APK, viewport dan hasil aktual. Pengujian kamera/GPS fisik, pemilih file, CanvasKit dan perangkat terpisah berbeda dari hasil tes VM.
+
+## Sisa verifikasi setelah Stage 2E
+- [ ] Di Chrome dengan build demo baru, uji login ketiga role, URL admin langsung, pergantian akun, bahasa dan tema.
+- [ ] Pada Android fisik, buka QR dari proyektor, halangi izin kamera/lokasi, lalu ulangi dengan izin. Catat perbedaan dengan simulasi satu proses.
+- [ ] Uji pemilih file E-Learning, surat dan notifikasi langsung di dua ukuran layar. Catat versi dan hasil setiap interaksi.
+- [ ] Untuk UKT, pastikan bukti dapat dibuka ulang dan hanya transaksi sukses melunasi tagihan. Konfirmasi sebelumnya berlaku pada rilis yang diuji pengguna.
+
+## Stage 3 · Verifikasi native lokal
+
+- [ ] Reset stack lokal kosong, terapkan tujuh migrasi dan seed, jalankan native_smoke.sql.
+- [ ] Jalankan persaingan dua transaksi pada kursi KRS terakhir sesuai runbook.
+- [ ] Uji login lokal melalui Auth serta scope PostgreSQL lewat PostgREST untuk tiap role.
+- [ ] Uji akses langsung bucket privat, signed URL, kedaluwarsa dan isolasi pemilik.
+- [ ] Catat versi CLI/Docker/PostgreSQL, perintah, output dan hasil aktual.
