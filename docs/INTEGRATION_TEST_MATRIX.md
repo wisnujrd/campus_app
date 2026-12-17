@@ -104,3 +104,14 @@ Gabungan: Flutter analyze bersih, 148 tes reguler lulus, 16 opt-in. Supabase lok
 Native Foundation lengkap lulus pada migrasi ke-15, termasuk seed, RLS, Storage signed URL dan contention KRS commit/rollback, presensi serta pembayaran. Chrome headless lulus untuk API notifikasi, surat, UKT, reload sesi, guard dan putus/pulih koneksi. Auth lokal 6/6, notifikasi 2/2, surat 3/3, UKT 4/4 dan satu tes VM native 4A/4B.
 
 Empat build debug lulus. Pemindaian kredensial Web dan APK lulus. ADB tidak melihat perangkat aktif, sehingga runtime Android fisik belum diuji.
+
+## Stage 4C
+| Skenario | Hasil |
+| --- | --- |
+| Fresh fixture dan upgrade lokal | Migrasi 16/16 lulus pada PostgreSQL 17 lokal. |
+| Auth, RLS, Storage dan transaksi existing | Runner native lulus. |
+| Sesi, QR, GPS dan request paralel | Native HTTP lulus untuk otorisasi, rotasi, token invalid/kedaluwarsa, batas radius, posisi tua, akurasi, status nonaktif/ditutup, dan duplikasi. |
+| Realtime dan history | Klien terpisah menerima event sesuai enrollment/pengampu, history scoped dan reconnect lulus. |
+| Proyeksi, kamera serta GPS Xiaomi | Penerimaan fisik menunggu. |
+
+Regresi akhir: Flutter 151/151 reguler, 16/16 opt-in via runner lokal, analyzer bersih. Chrome headless membuktikan pemuatan presensi dan rute tim dari Supabase lokal, reload sesi, otorisasi dan pemulihan jaringan. Empat build debug dan pemeriksaan nilai privileged pada paket lulus. Kamera dan GPS fisik belum diuji.

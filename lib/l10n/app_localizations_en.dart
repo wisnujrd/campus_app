@@ -466,6 +466,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attExitProject => 'Exit projector mode';
 
   @override
+  String get attBackend => 'Attendance is synced through Supabase.';
+
+  @override
+  String get attPolling =>
+      'Realtime is disconnected. Data refreshes every 15 seconds.';
+
+  @override
   String get attDemo =>
       'Local demo · Data stays in this app until restart. Validation runs on the client.';
 
@@ -587,6 +594,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attLocationOff => 'Turn on device location services.';
+
+  @override
+  String get attInaccurateLocation =>
+      'Location accuracy is too low. Try again near a window or outdoors.';
+
+  @override
+  String get attStaleLocation =>
+      'The location sample is too old. Scan the QR again.';
 
   @override
   String get attLocationFailed =>

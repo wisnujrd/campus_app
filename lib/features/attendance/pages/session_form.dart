@@ -17,8 +17,12 @@ class SessionForm extends ConsumerStatefulWidget {
 class _SessionFormState extends ConsumerState<SessionForm> {
   final _minutes = TextEditingController(text: '15');
   final _radius = TextEditingController(text: '100');
-  final _lat = TextEditingController(text: '-6.2');
-  final _lon = TextEditingController(text: '106.8');
+  late final _lat = TextEditingController(
+    text: ref.read(attendanceDemoProvider) ? '-6.2' : '',
+  );
+  late final _lon = TextEditingController(
+    text: ref.read(attendanceDemoProvider) ? '106.8' : '',
+  );
   late int _meeting = widget.initialMeeting;
   bool _busy = false;
   AttendanceIssue? _error;
@@ -48,11 +52,15 @@ class _SessionFormState extends ConsumerState<SessionForm> {
     }
   }
 
-  void _open() {
+  Future<void> _open() async {
     double parse(TextEditingController c) =>
         double.tryParse(c.text.trim().replaceAll(',', '.')) ?? double.nan;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     try {
-      ref
+      await ref
           .read(attendanceRepositoryProvider)
           .open(
             widget.course.id,
@@ -61,9 +69,13 @@ class _SessionFormState extends ConsumerState<SessionForm> {
             Coordinates(parse(_lat), parse(_lon)),
             parse(_radius),
           );
+      if (!mounted) return;
+      ref.invalidate(attendanceReportsProvider);
       Navigator.pop(context);
     } on AttendanceIssue catch (e) {
-      setState(() => _error = e);
+      if (mounted) setState(() => _error = e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 

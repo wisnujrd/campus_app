@@ -30,7 +30,12 @@ class DeviceLocation implements LocationService {
           timeLimit: Duration(seconds: 20),
         ),
       );
-      return Coordinates(pos.latitude, pos.longitude);
+      return Coordinates(
+        pos.latitude,
+        pos.longitude,
+        accuracy: pos.accuracy,
+        sampledAt: pos.timestamp,
+      );
     } on AttendanceIssue {
       rethrow;
     } on PermissionDeniedException {

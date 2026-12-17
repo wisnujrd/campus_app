@@ -80,6 +80,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                           '/finance',
                           '/administration',
                           '/notifications',
+                          '/attendance',
                         }.contains(path) =>
                   const NotConnectedView(),
                 '/dashboard' when role == UserRole.admin => const AdminPage(),

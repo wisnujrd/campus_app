@@ -424,3 +424,20 @@ Checkpoint pengujian: 148 tes reguler lulus, 16 opt-in. Native incremental mener
 Checkpoint verifikasi: 15 migrasi lulus incremental dan dari database fixture kosong. Katalog 43 tabel RLS, 42 policy, 36 fungsi, 6 trigger dan 6 bucket privat. Runner HTTP/SQL, Storage dan contention lulus. Chrome headless membuktikan tiga rute baru memakai API lokal, reload, guard dan pemulihan koneksi. Bundle Web public-only. Kedua Web lulus; APK debug sedang berjalan. Nol unmerged path dan 60 path staged sementara.
 
 Checkpoint akhir: empat build debug lulus, Web dan Android untuk demo dan Supabase lokal. APK lokal memakai 127.0.0.1:54321. Pemindaian bundle Web dan kedua APK tidak menemukan nilai secret lokal. Android fisik dan klik manual penuh masih pending. Merge tetap berlangsung dan siap commit setelah persetujuan. Stage 4C/4D menunggu persetujuan.
+
+## Stage 4C - unit backend presensi
+PR #7 memasukkan adfd91a ke main (17fabc3). Branch fitur sudah fast-forward. Stash penghapusan tiga README tetap disimpan. Tujuan unit: RPC sesi, QR dan GPS, publikasi Realtime dengan RLS, serta verifikasi lokal. Batas: migrasi maju tanpa perubahan remote atau config.json. Kriteria: otorisasi, token, geofence dan duplikasi diverifikasi melalui tes.
+
+Checkpoint: migrasi 20261217000001 menyiapkan sesi, HMAC, GPS, ringkasan dan Realtime. Uji lokal diminta. Unit berikut: repository Supabase, Riverpod, QR proyektor, camera/GPS, dan state ID/EN. Kriteria: demo tetap utuh, backend hanya membaca data Supabase.
+
+Checkpoint Flutter: repository Supabase, update Realtime dan polling 15 detik, QR proyektor, metadata GPS, pesan ID/EN serta mode demo terpisah sudah ditulis. Unit verifikasi: perbaiki diagnosis Realtime native, jalankan regresi dan empat build. Fixture HTTP pertama menemukan race startup Realtime; runner kini menunggu status subscription.
+
+Checkpoint native: upgrade dan fresh fixture lulus; 16 migrasi, 44 tabel ber-RLS, 42 policies, 42 fungsi, 6 trigger, 6 bucket privat, 2 publikasi tabel domain. Runner SQL, Storage, Auth/RLS, HTTP presensi dan Realtime 4 sesi termasuk reconnect, expiry dan request paralel lulus. Empat build, suite Flutter, opt-in dan Chrome masih berjalan. Panduan fisik ada di docs/architecture/STAGE4C_ATTENDANCE_LOCAL.md.
+
+Checkpoint Web: smoke Chrome membuka notifikasi, surat dan UKT, tetapi menemukan allowlist router hasil merge masih menahan presensi. /attendance telah ditambahkan ke allowlist backend tanpa membuka modul lain. Build lokal dan smoke Chrome perlu diulang setelah perubahan routing.
+
+Checkpoint otomatis akhir Stage 4C. Perbaikan allowlist ada di lib/core/router/app_router.dart. UI dan adapter di lib/features/attendance, ARB dan hasil gen-l10n. SQL di supabase/migrations/20261217000001_attendance_workflows.sql. Verifikasi di test/attendance_backend_test.dart, tes demo, native_catalog.sql, native_http.cjs, attendance_local.cjs dan stage4_browser.cjs. Flutter pub get offline, gen-l10n, analyze, 151 reguler dan 16 opt-in lulus. Chrome lulus rute presensi, tiga rute tim, reload, role guard dan recovery. Empat build debug lulus; APK lokal dibangun ulang setelah perubahan router. Scan artefak tidak menemukan nilai privileged lokal. git diff dan cached check bersih. ADB belum menemukan HP terotorisasi. Ikuti panduan fisik Stage 4C sebelum commit/push atau Stage 4D. HEAD dan origin/main 17fabc3; Stage 4C masih unstaged, stash tiga README terjaga.
+
+Fixture lokal dibersihkan setelah suite. Database aktif kembali dengan 16 migrasi, 6 akun seed tanpa password, 1 sesi dan 1 record seed. Jalankan skrip set_local_password di panduan sebelum login untuk uji HP.
+
+Checkpoint publikasi: pengguna mengizinkan commit dan push Stage 4C ke feature/stage4-attendance setelah verifikasi otomatis. Penerimaan kamera, GPS, dan proyektor lintas perangkat masih tertunda. Ruang lingkup checkpoint ini adalah review, staging selektif, commit dan push branch fitur.

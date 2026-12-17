@@ -992,6 +992,18 @@ abstract class AppLocalizations {
   /// **'Keluar dari mode proyektor'**
   String get attExitProject;
 
+  /// No description provided for @attBackend.
+  ///
+  /// In id, this message translates to:
+  /// **'Presensi tersinkronisasi melalui Supabase.'**
+  String get attBackend;
+
+  /// No description provided for @attPolling.
+  ///
+  /// In id, this message translates to:
+  /// **'Realtime belum tersambung. Data dimuat ulang setiap 15 detik.'**
+  String get attPolling;
+
   /// No description provided for @attDemo.
   ///
   /// In id, this message translates to:
@@ -1225,6 +1237,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Aktifkan layanan lokasi perangkat.'**
   String get attLocationOff;
+
+  /// No description provided for @attInaccurateLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Akurasi lokasi terlalu rendah. Coba lagi di dekat jendela atau di luar ruangan.'**
+  String get attInaccurateLocation;
+
+  /// No description provided for @attStaleLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Data lokasi sudah terlalu lama. Pindai QR kembali.'**
+  String get attStaleLocation;
 
   /// No description provided for @attLocationFailed.
   ///

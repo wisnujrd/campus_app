@@ -47,3 +47,6 @@ Runner Node adalah jalur utama. Supabase native SQL dan HTTP PowerShell tersedia
 ## Integrasi PR #3-#6
 
 Jalankan notifikasi, surat dan UKT melalui supabase/tests/{notifications,letters,payments}_local.ps1. Jalankan Edge campus-accounts untuk runner akademik. Skrip memakai akun sementara dan pembersihan terarah.
+
+## Regresi Stage 4C
+Runner native existing juga menjalankan attendance_local.cjs melalui native_http.cjs. Gunakan fixture disposable dan Node yang menyediakan WebSocket global. Runner menguji dua koneksi tulis paralel serta sesi GoTrue terpisah dengan publikasi presensi. Akun seed memakai password sementara selama suite. Untuk uji fisik, ikuti [panduan lokal Stage 4C](../architecture/STAGE4C_ATTENDANCE_LOCAL.md).

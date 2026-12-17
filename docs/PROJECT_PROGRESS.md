@@ -282,3 +282,14 @@ Lihat [riwayat tim](CHANGELOG.md) untuk verifikasi 001-007 dan Auth sebelum peng
 
 
 Gate integrasi lokal lulus. Enam konflik selesai dan 45 path auto-merge diperiksa. Baseline siap untuk merge commit dan PR setelah persetujuan. Android fisik masih pending.
+
+## Stage 4C
+- Baseline PR #7 sudah masuk main. Migrasi maju presensi tersedia; validasi lokal dan penyambungan Flutter berlangsung.
+
+- Flutter presensi backend sudah terhubung ke RPC dan Realtime. Regresi Flutter, tes native lintas akun, dan build masih dalam verifikasi.
+
+- [x] Stage 4C: upgrade dan fresh fixture 16 migrasi, validasi native, scoped history, dua sesi mahasiswa dan dua dosen pada WebSocket, serta reconnect lulus.
+- [x] Regresi Flutter dan opt-in, empat build debug, audit artefak, serta smoke Chrome termasuk rute presensi.
+- [ ] Penerimaan fisik HP/laptop bersama pengguna. Commit dan push branch fitur diizinkan setelah pengujian otomatis.
+
+- Smoke Chrome menemukan gate rute presensi dari baseline tim. Allowlist backend diperbarui khusus /attendance; build lokal dan smoke diulang.

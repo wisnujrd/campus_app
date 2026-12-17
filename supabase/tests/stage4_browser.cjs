@@ -145,6 +145,13 @@ async function runBrowser() {
       }
       console.log('PASS Chrome notifications, letters and tuition routes use local Supabase');
     }
+    if (process.env.KAMPUSONE_TEST_ATTENDANCE === '1') {
+      traffic.length = 0;
+      await evaluate("location.hash='/attendance'; true", 'attendance route');
+      await until(() => traffic.some(({path,status}) =>
+        path === '/rest/v1/rpc/attendance_overview' && status === 200), 'native attendance overview');
+      console.log('PASS Chrome student attendance route uses local Supabase');
+    }
     await evaluate("location.hash='/admin/users'; true",'role guard navigation');
     await until(async()=>await evaluate('location.hash')==='#/unauthorized','Chrome role guard');
     assert.ok(!traffic.some(({path,status})=>path.includes('/canvaskit/') && status===404),

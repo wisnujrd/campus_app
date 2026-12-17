@@ -15,12 +15,21 @@ enum AttendanceIssue implements Exception {
   unsupported,
   locationOff,
   locationFailed,
+  inaccurateLocation,
+  staleLocation,
   cameraFailed,
   unavailable,
 }
 
 class Coordinates {
-  const Coordinates(this.latitude, this.longitude);
+  const Coordinates(
+    this.latitude,
+    this.longitude, {
+    this.accuracy,
+    this.sampledAt,
+  });
+  final double? accuracy;
+  final DateTime? sampledAt;
   final double latitude, longitude;
   bool get valid => latitude.abs() <= 90 && longitude.abs() <= 180;
 
@@ -98,4 +107,10 @@ class MeetingReport {
   final AttendanceSession latest;
   // Only the signed-in student's own record is returned on student views.
   final List<Presence> present;
+}
+
+class AttendanceQr {
+  const AttendanceQr(this.value, this.expiresAt);
+  final String value;
+  final DateTime expiresAt;
 }

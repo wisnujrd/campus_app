@@ -238,3 +238,7 @@ Konfigurasi memakai satu client terinjeksi. AuthMode menentukan demo, backend da
 ## Integrasi PR #3-#6
 
 Main menjadi baseline bersama setelah integrasi disetujui. Sinkronkan main, buat feature branch, implementasikan dan uji, commit dan push branch tersebut, ajukan PR ke main, review dan merge, lalu sinkronkan main sebelum fitur baru. Branch rencana: feature/stage4-attendance, feature/stage4-elearning, feature/stage4-payment-gateway, feature/stage4-letters-completion, feature/stage4-notifications-completion, test/stage4-integration, feature/ui-ux-polishing.
+
+## Stage 4C - validasi presensi
+RPC authenticated memeriksa profil aktif, pengampu atau enrollment. Kunci HMAC-SHA256 dibuat PostgreSQL dan hanya dapat dibaca fungsi trusted. Token hanya memuat versi, sesi, slot 30 detik dan MAC. Postgres memakai clock_timestamp, mengunci kelas saat membuka dan sesi saat menerima presensi atau menutup, lalu memakai kembali record_verified_attendance dan UNIQUE per pertemuan/enrollment. Geofence menghitung jarak server; konfigurasi awal serta keterbatasan GPS ada di panduan Stage 4C.
+Realtime memakai Postgres Changes pada dua tabel existing dengan SELECT RLS, hanya event INSERT sesi/record dan UPDATE sesi. Riverpod memuat ulang snapshot saat event/reconnect dan polling 15 detik. Rekap memakai sesi terbaru dan menggabungkan record per pertemuan. Tidak ada perubahan relasi ERD konseptual; skema fisik memperoleh max_accuracy_m, tabel kunci privat ber-RLS, dan publikasi dua tabel.

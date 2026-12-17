@@ -464,6 +464,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get attExitProject => 'Keluar dari mode proyektor';
 
   @override
+  String get attBackend => 'Presensi tersinkronisasi melalui Supabase.';
+
+  @override
+  String get attPolling =>
+      'Realtime belum tersambung. Data dimuat ulang setiap 15 detik.';
+
+  @override
   String get attDemo =>
       'Simulasi lokal · Data hanya tersedia di aplikasi ini hingga dimulai ulang. Validasi dilakukan di perangkat.';
 
@@ -585,6 +592,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get attLocationOff => 'Aktifkan layanan lokasi perangkat.';
+
+  @override
+  String get attInaccurateLocation =>
+      'Akurasi lokasi terlalu rendah. Coba lagi di dekat jendela atau di luar ruangan.';
+
+  @override
+  String get attStaleLocation =>
+      'Data lokasi sudah terlalu lama. Pindai QR kembali.';
 
   @override
   String get attLocationFailed =>

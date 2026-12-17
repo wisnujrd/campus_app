@@ -74,3 +74,11 @@ Status berlaku untuk workspace dan konfigurasi demo. Acuan mencakup PROJECT_INST
 ## Integrasi PR #3-#6
 
 Notifikasi: backend list, unread, mark one/all, filter dan navigasi. Realtime dan badge backend lintas layar belum tersedia. Surat: backend draft, revisi, review, reject, approve, issue dan preview simulasi. Lampiran aktual serta PDF/download resmi belum tersedia. UKT: tagihan, status dan riwayat mahasiswa baca saja. Server checkout, monitoring UKT admin, gateway sandbox, bukti resmi dan webhook aplikasi masih tertunda.
+
+## Stage 4C
+| Area | Status |
+| --- | --- |
+| Sesi, QR server, geofence, daftar hadir dan riwayat | Terverifikasi lewat native HTTP dan test Flutter terarah. |
+| Realtime kelas | Terverifikasi via klien WebSocket terpisah, termasuk isolasi peran dan reconnect. |
+| Kamera, GPS dan proyektor lintas laptop/HP | Implementasi tersedia; penerimaan fisik menunggu. |
+| Modul tim | Notifikasi, surat digital, UKT, Auth dan akademik tetap tersedia sesuai baseline. |
