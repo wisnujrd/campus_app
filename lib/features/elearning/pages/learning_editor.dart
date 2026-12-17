@@ -1,5 +1,6 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/learning.dart';
@@ -17,25 +18,57 @@ String formatLabel(AppLocalizations l, MaterialKind kind) => switch (kind) {
   MaterialKind.link => l.learnLink,
   MaterialKind.video => l.learnVideo,
 };
+
+/// A picked file's name and size, for letters.
 Future<LearningFile?> chooseLearningFile(LearningStorage storage) async {
   final file = await openFile();
   return file == null ? null : storage.stage(file.name, await file.length());
 }
 
+/// A picked file for an item or a submission. Its bytes are read only when
+/// it is uploaded.
+Future<LearningAttachment?> pickLearningFile(LearningStorage storage) async {
+  final file = await openFile();
+  if (file == null) return null;
+  final checked = storage.stage(file.name, await file.length());
+  return LearningAttachment(checked.name, checked.size, read: file.readAsBytes);
+}
+
+/// The message for a failed e-learning action. Exception text is never
+/// shown.
+String learningMessage(
+  AppLocalizations l,
+  Object error,
+  LearningRepository repo,
+) => switch (error) {
+  LearningIssue.deadline => l.learnLate,
+  LearningIssue.graded => l.learnLocked,
+  LearningIssue.inUse => l.learnInUse,
+  LearningIssue.file => l.learnFileRule,
+  LearningIssue() => repo.simulated ? l.learnError : l.learnCheck,
+  _ => l.actionFailed,
+};
+
+/// Spinner shown in a button while its action runs.
+const learningBusy = SizedBox.square(
+  dimension: 16,
+  child: CircularProgressIndicator(strokeWidth: 2),
+);
+
 class LearningEditor extends StatefulWidget {
   const LearningEditor(
     this.course,
     this.kind,
-    this.repo,
-    this.storage, {
+    this.repo, {
     super.key,
     this.original,
+    this.pick = pickLearningFile,
   });
   final LearningClass course;
   final LearningKind kind;
   final LearningRepository repo;
-  final LearningStorage storage;
   final LearningItem? original;
+  final Future<LearningAttachment?> Function(LearningStorage) pick;
   @override
   State<LearningEditor> createState() => _LearningEditorState();
 }
@@ -55,8 +88,9 @@ class _LearningEditorState extends State<LearningEditor> {
       widget.repo.now().add(const Duration(days: 7));
   late bool published = widget.original?.published ?? true;
   late MaterialKind format = widget.original?.format ?? MaterialKind.text;
-  late LearningFile? attachment = widget.original?.attachment;
-  bool error = false;
+  late LearningAttachment? attachment = widget.original?.attachment;
+  String? error;
+  bool busy = false;
   @override
   void dispose() {
     for (final c in [title, body, url, maximum]) {
@@ -65,9 +99,48 @@ class _LearningEditorState extends State<LearningEditor> {
     super.dispose();
   }
 
+  Future<void> _save(AppLocalizations l) async {
+    final external =
+        format == MaterialKind.link || format == MaterialKind.video;
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      await widget.repo.save(
+        LearningItem(
+          id: widget.original?.id ?? '',
+          classId: widget.course.id,
+          kind: widget.kind,
+          meeting: meeting,
+          title: title.text,
+          body: body.text,
+          updated: widget.repo.now(),
+          format: format,
+          attachment: widget.kind == LearningKind.announcement
+              ? null
+              : attachment,
+          published: published,
+          url: external ? Uri.tryParse(url.text.trim()) : null,
+          deadline: widget.kind == LearningKind.assignment ? deadline : null,
+          maximum: double.tryParse(maximum.text) ?? double.nan,
+        ),
+      );
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          busy = false;
+          error = learningMessage(l, e, widget.repo);
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final storage = widget.repo.storage;
     return AlertDialog(
       scrollable: true,
       title: Text(kindLabel(l, widget.kind)),
@@ -78,12 +151,14 @@ class _LearningEditorState extends State<LearningEditor> {
           children: [
             TextField(
               controller: title,
+              inputFormatters: [LengthLimitingTextInputFormatter(200)],
               decoration: InputDecoration(labelText: l.learnTitle),
             ),
             TextField(
               controller: body,
               minLines: 2,
               maxLines: 5,
+              inputFormatters: [LengthLimitingTextInputFormatter(10000)],
               decoration: InputDecoration(labelText: l.learnBody),
             ),
             DropdownButtonFormField<int>(
@@ -109,6 +184,7 @@ class _LearningEditorState extends State<LearningEditor> {
               if (format == MaterialKind.link || format == MaterialKind.video)
                 TextField(
                   controller: url,
+                  inputFormatters: [LengthLimitingTextInputFormatter(2000)],
                   decoration: InputDecoration(labelText: l.learnLink),
                 ),
             ],
@@ -152,19 +228,27 @@ class _LearningEditorState extends State<LearningEditor> {
               TextButton.icon(
                 icon: const Icon(Icons.attach_file),
                 label: Text(l.learnAttachment),
-                onPressed: () async {
-                  try {
-                    final file = await chooseLearningFile(widget.storage);
-                    if (file != null && mounted) {
-                      setState(() => attachment = file);
-                    }
-                  } catch (_) {
-                    if (mounted) setState(() => error = true);
-                  }
-                },
+                onPressed: busy
+                    ? null
+                    : () async {
+                        try {
+                          final file = await widget.pick(storage);
+                          if (file != null && mounted) {
+                            setState(() {
+                              attachment = file;
+                              error = null;
+                            });
+                          }
+                        } catch (e) {
+                          if (mounted) {
+                            setState(
+                              () => error = learningMessage(l, e, widget.repo),
+                            );
+                          }
+                        }
+                      },
               ),
-              if (attachment != null)
-                Text(widget.storage.describe(attachment!)),
+              if (attachment != null) Text(storage.describe(attachment!.file)),
             ],
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -172,9 +256,9 @@ class _LearningEditorState extends State<LearningEditor> {
               value: published,
               onChanged: (v) => setState(() => published = v),
             ),
-            if (error)
+            if (error != null)
               Text(
-                l.learnError,
+                error!,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
           ],
@@ -182,39 +266,12 @@ class _LearningEditorState extends State<LearningEditor> {
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(context),
+          onPressed: busy ? null : () => Navigator.pop(context),
           child: Text(l.cancel),
         ),
         FilledButton(
-          onPressed: () {
-            try {
-              final external =
-                  format == MaterialKind.link || format == MaterialKind.video;
-              widget.repo.save(
-                LearningItem(
-                  id: widget.original?.id ?? '',
-                  classId: widget.course.id,
-                  kind: widget.kind,
-                  meeting: meeting,
-                  title: title.text,
-                  body: body.text,
-                  updated: widget.repo.now(),
-                  format: format,
-                  attachment: attachment,
-                  published: published,
-                  url: external ? Uri.tryParse(url.text.trim()) : null,
-                  deadline: widget.kind == LearningKind.assignment
-                      ? deadline
-                      : null,
-                  maximum: double.tryParse(maximum.text) ?? double.nan,
-                ),
-              );
-              Navigator.pop(context, true);
-            } on LearningIssue {
-              setState(() => error = true);
-            }
-          },
-          child: Text(l.save),
+          onPressed: busy ? null : () => _save(l),
+          child: busy ? learningBusy : Text(l.save),
         ),
       ],
     );

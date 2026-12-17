@@ -375,6 +375,23 @@ class AppLocalizationsId extends AppLocalizations {
       'E-Learning tersedia untuk akun demo mahasiswa dan dosen.';
 
   @override
+  String get learnCheck => 'Periksa isian atau akses kelas.';
+
+  @override
+  String get learnFileOpen => 'Unduh berkas';
+
+  @override
+  String get learnFileRule =>
+      'Gunakan PDF, dokumen Office atau ODF, teks, CSV, gambar, ZIP atau MP4, maksimal 10 MiB.';
+
+  @override
+  String get learnInUse =>
+      'Mahasiswa sudah mempelajari atau mengumpulkan item ini. Ubah ke draf untuk menyembunyikannya.';
+
+  @override
+  String get learnLocked => 'Pengumpulan yang sudah dinilai tidak bisa diubah.';
+
+  @override
   String get payDemo =>
       'Simulasi UKT. Gunakan kontrol demo untuk menguji status transaksi.';
 

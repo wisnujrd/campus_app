@@ -824,6 +824,36 @@ abstract class AppLocalizations {
   /// **'E-Learning tersedia untuk akun demo mahasiswa dan dosen.'**
   String get learnUnavailable;
 
+  /// No description provided for @learnCheck.
+  ///
+  /// In id, this message translates to:
+  /// **'Periksa isian atau akses kelas.'**
+  String get learnCheck;
+
+  /// No description provided for @learnFileOpen.
+  ///
+  /// In id, this message translates to:
+  /// **'Unduh berkas'**
+  String get learnFileOpen;
+
+  /// No description provided for @learnFileRule.
+  ///
+  /// In id, this message translates to:
+  /// **'Gunakan PDF, dokumen Office atau ODF, teks, CSV, gambar, ZIP atau MP4, maksimal 10 MiB.'**
+  String get learnFileRule;
+
+  /// No description provided for @learnInUse.
+  ///
+  /// In id, this message translates to:
+  /// **'Mahasiswa sudah mempelajari atau mengumpulkan item ini. Ubah ke draf untuk menyembunyikannya.'**
+  String get learnInUse;
+
+  /// No description provided for @learnLocked.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengumpulan yang sudah dinilai tidak bisa diubah.'**
+  String get learnLocked;
+
   /// No description provided for @payDemo.
   ///
   /// In id, this message translates to:

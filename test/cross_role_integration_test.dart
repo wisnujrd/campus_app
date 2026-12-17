@@ -48,7 +48,7 @@ void main() {
         clock,
         MockLearningStorage(),
       );
-      final assignment = lecturer.save(
+      final assignment = await lecturer.save(
         LearningItem(
           id: '',
           classId: 'cl-if501',
@@ -60,10 +60,15 @@ void main() {
           deadline: now.add(const Duration(hours: 4)),
         ),
       );
-      learner.submit(assignment, (name: 'demo.pdf', size: 100));
-      lecturer.grade(
+      await learner.submit(
         assignment,
-        lecturer.roster(assignment).singleWhere((r) => r.submission != null).id,
+        const LearningAttachment('demo.pdf', 100),
+      );
+      await lecturer.grade(
+        assignment,
+        (await lecturer.roster(
+          assignment,
+        )).singleWhere((r) => r.submission != null).id,
         85,
         'Great',
       );
