@@ -28,20 +28,15 @@ class LecturerDashboard extends ConsumerWidget {
             .length ??
         0;
     if (active > 0) ref.watch(attendanceTickProvider);
-    final learning = ref.watch(learningRepositoryProvider);
-    final items = [
-      if (learning != null)
-        for (final c in learning.classes()) ...learning.items(c.id),
-    ];
+    // E-learning rows count nothing while the board loads or fails.
+    final learning = ref.watch(learningBoardProvider).value;
+    final items = learning?.items ?? const <LearningItem>[];
     final submissions = [
-      if (learning != null && learning.teacher)
+      if (learning != null)
         for (final item in items.where(
           (i) => i.kind == LearningKind.assignment,
         ))
-          ...learning
-              .roster(item)
-              .map((r) => r.submission)
-              .whereType<Submission>(),
+          ...learning.received(item),
     ];
     final ungraded = submissions.where((s) => s.score == null).length;
     final announcements =

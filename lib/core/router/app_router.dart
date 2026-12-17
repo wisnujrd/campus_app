@@ -77,6 +77,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                           '/classes',
                           '/grades',
                           '/academic',
+                          '/elearning',
                           '/finance',
                           '/administration',
                           '/notifications',

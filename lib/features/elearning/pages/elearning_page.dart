@@ -1,14 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../../../core/errors/error_cause.dart';
+import '../../../core/errors/feature_unavailable.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_states.dart';
 import '../../../shared/widgets/ui.dart';
 import '../models/learning.dart';
 import '../providers/learning_providers.dart';
+import '../repositories/learning_repository.dart';
 import 'learning_editor.dart';
+
+/// The repository, or null after showing why there is none.
+LearningRepository? _repository(WidgetRef ref, void Function(Object) failed) {
+  try {
+    return ref.watch(learningRepositoryProvider);
+  } catch (e) {
+    failed(e);
+    return null;
+  }
+}
 
 class ElearningPage extends ConsumerStatefulWidget {
   const ElearningPage({super.key, this.reference});
@@ -23,22 +36,43 @@ class _ElearningPageState extends ConsumerState<ElearningPage> {
   String? handledReference;
   @override
   Widget build(BuildContext context) {
-    final repo = ref.watch(learningRepositoryProvider);
     final l = AppLocalizations.of(context);
+    Object? failure;
+    final repo = _repository(ref, (e) => failure = e);
     if (repo == null) {
-      if (!ref.watch(learningDemoProvider)) return const NotConnectedView();
+      if (causedBy<FeatureUnavailable>(failure!)) {
+        return const NotConnectedView();
+      }
       return CampusPage(
         title: l.elearning,
         children: [Text(l.learnUnavailable)],
       );
     }
-    final classes = repo.classes();
-    final all = [for (final c in classes) ...repo.items(c.id)];
+    return ref
+        .watch(learningBoardProvider)
+        .when(
+          loading: () => const LoadingView(),
+          error: (e, _) => ErrorStateView(
+            error: e,
+            onRetry: () => ref.invalidate(learningBoardProvider),
+          ),
+          data: (board) => _content(l, repo, board),
+        );
+  }
+
+  Widget _content(
+    AppLocalizations l,
+    LearningRepository repo,
+    LearningBoard board,
+  ) {
+    final classes = board.classes;
+    final all = board.items;
     final material =
         all
             .where(
               (i) =>
                   i.kind == LearningKind.material &&
+                  i.published &&
                   i.title.toLowerCase().contains(query),
             )
             .toList()
@@ -50,9 +84,9 @@ class _ElearningPageState extends ConsumerState<ElearningPage> {
               i.kind == LearningKind.assignment &&
               i.deadline!.isAfter(now) &&
               i.deadline!.difference(now) <= const Duration(days: 7) &&
-              repo.submission(i) == null,
+              board.submission(i) == null,
         )
-        .toList;
+        .toList();
     final filtered = classes
         .where(
           (c) =>
@@ -60,8 +94,8 @@ class _ElearningPageState extends ConsumerState<ElearningPage> {
                 query,
               ) &&
               (!tasksOnly ||
-                  repo
-                      .items(c.id)
+                  board
+                      .itemsOf(c.id)
                       .any((i) => i.kind == LearningKind.assignment)),
         )
         .toList();
@@ -69,17 +103,17 @@ class _ElearningPageState extends ConsumerState<ElearningPage> {
       await Navigator.of(context).push<void>(
         MaterialPageRoute(builder: (_) => _CoursePage(c, item: item)),
       );
-      if (mounted) setState(() {});
     }
 
     final reference = widget.reference;
     if (reference != null && handledReference != reference) {
       handledReference = reference;
-      final item = all.where((i) => i.id == reference).firstOrNull;
+      final item = board.item(reference);
+      final course = item == null ? null : board.course(item.classId);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        if (item != null) {
-          open(classes.firstWhere((c) => c.id == item.classId), item: item);
+        if (item != null && course != null) {
+          open(course, item: item);
         } else {
           ScaffoldMessenger.of(
             context,
@@ -117,7 +151,7 @@ class _ElearningPageState extends ConsumerState<ElearningPage> {
           SectionTitle(l.latest),
           AppCard(
             onTap: () => open(
-              classes.firstWhere((c) => c.id == material.first.classId),
+              board.course(material.first.classId)!,
               item: material.first,
             ),
             child: ListTile(
@@ -128,16 +162,13 @@ class _ElearningPageState extends ConsumerState<ElearningPage> {
             ),
           ),
         ],
-        if (query.isEmpty && !repo.teacher && upcoming().isNotEmpty) ...[
+        if (query.isEmpty && !repo.teacher && upcoming.isNotEmpty) ...[
           SectionTitle(l.learnUpcoming),
-          for (final item in upcoming())
+          for (final item in upcoming)
             ListTile(
               title: Text(item.title),
               subtitle: Text(_date(l, item.deadline!)),
-              onTap: () => open(
-                classes.firstWhere((c) => c.id == item.classId),
-                item: item,
-              ),
+              onTap: () => open(board.course(item.classId)!, item: item),
             ),
         ],
         SectionTitle(l.classes),
@@ -160,12 +191,12 @@ class _ElearningPageState extends ConsumerState<ElearningPage> {
                       ),
                     ),
                     if (repo.teacher)
-                      Text('${repo.items(c.id).length} · ${l.elearning}')
+                      Text('${board.itemsOf(c.id).length} · ${l.elearning}')
                     else ...[
                       Text(
-                        '${l.learnProgress} · ${(repo.progress(c.id) * 100).round()}%',
+                        '${l.learnProgress} · ${(board.progress(c.id) * 100).round()}%',
                       ),
-                      LinearProgressIndicator(value: repo.progress(c.id)),
+                      LinearProgressIndicator(value: board.progress(c.id)),
                     ],
                   ],
                 ),
@@ -179,6 +210,19 @@ class _ElearningPageState extends ConsumerState<ElearningPage> {
 
 String _date(AppLocalizations l, DateTime time) =>
     DateFormat.yMMMd(l.localeName).add_Hm().format(time);
+
+/// Reloads what an action may have changed. Takes the container so that it
+/// also works after the page that started the action is gone.
+void _reload(ProviderContainer container) {
+  container.invalidate(learningBoardProvider);
+  container.invalidate(learningRosterProvider);
+}
+
+/// Shown when a class or an item is gone or the page has no repository.
+Widget _missing(AppLocalizations l) => Scaffold(
+  appBar: AppBar(),
+  body: Center(child: Text(l.noticeMissing)),
+);
 
 class _CoursePage extends ConsumerStatefulWidget {
   const _CoursePage(this.course, {this.item});
@@ -196,45 +240,54 @@ class _CoursePageState extends ConsumerState<_CoursePage> {
     await Navigator.of(
       context,
     ).push<void>(MaterialPageRoute(builder: (_) => _ItemPage(item)));
-    if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final repo = ref.watch(learningRepositoryProvider);
-    final c = widget.course;
-    if (repo == null || !repo.classes().any((course) => course.id == c.id)) {
+    final repo = _repository(ref, (_) {});
+    if (repo == null) return _missing(l);
+    final loaded = ref.watch(learningBoardProvider);
+    final board = loaded.value;
+    if (board == null) {
       return Scaffold(
-        appBar: AppBar(),
-        body: Center(child: Text(l.learnUnavailable)),
+        appBar: AppBar(title: Text(l.elearning)),
+        body: loaded.hasError
+            ? ErrorStateView(
+                error: loaded.error!,
+                onRetry: () => ref.invalidate(learningBoardProvider),
+              )
+            : const LoadingView(),
       );
     }
+    final c = board.course(widget.course.id);
+    if (c == null) return _missing(l);
     if (widget.item != null && !_opened) {
       _opened = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _detail(widget.item!);
       });
     }
-    final items = repo.items(c.id);
+    final items = board.itemsOf(c.id);
     Future<void> edit(LearningKind kind, [LearningItem? item]) async {
+      final container = ProviderScope.containerOf(context, listen: false);
       final result = await showDialog<bool>(
         context: context,
         builder: (_) => LearningEditor(
           c,
           kind,
           repo,
-          ref.read(learningStorageProvider),
           original: item,
+          pick: ref.read(learningPickerProvider),
         ),
       );
-      if (result == true && mounted) {
-        setState(() {});
-        _message(l.learnDone);
-      }
+      if (result != true) return;
+      _reload(container);
+      if (mounted) _message(l.learnDone);
     }
 
     Future<void> remove(LearningItem item) async {
+      final container = ProviderScope.containerOf(context, listen: false);
       final yes = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -251,13 +304,13 @@ class _CoursePageState extends ConsumerState<_CoursePage> {
           ],
         ),
       );
-      if (yes != true || !mounted) return;
+      if (yes != true) return;
       try {
-        repo.remove(item);
-        setState(() {});
-      } on LearningIssue {
-        _message(l.learnError);
+        await repo.remove(item);
+      } catch (e) {
+        if (mounted) _message(learningMessage(l, e, repo));
       }
+      _reload(container);
     }
 
     return Scaffold(
@@ -280,7 +333,7 @@ class _CoursePageState extends ConsumerState<_CoursePage> {
                 ],
               )
             else
-              LinearProgressIndicator(value: repo.progress(c.id)),
+              LinearProgressIndicator(value: board.progress(c.id)),
             for (var week = 1; week <= 16; week++) ...[
               SectionTitle('${l.learnMeeting} $week'),
               AppCard(
@@ -298,7 +351,7 @@ class _CoursePageState extends ConsumerState<_CoursePage> {
                               : item.deadline == null
                               ? _date(l, item.updated)
                               : _date(l, item.deadline!)}'
-                          '${repo.teacher && item.kind == LearningKind.assignment ? ' · ${repo.roster(item).where((r) => r.submission != null).length}/${repo.roster(item).length}' : ''}',
+                          '${repo.teacher && item.kind == LearningKind.assignment ? ' · ${board.received(item).length}/${board.rosterSizes[c.id] ?? 0}' : ''}',
                         ),
                         trailing: repo.teacher
                             ? PopupMenuButton<bool>(
@@ -336,32 +389,60 @@ class _ItemPage extends ConsumerStatefulWidget {
 }
 
 class _ItemPageState extends ConsumerState<_ItemPage> {
-  LearningFile? selected;
+  LearningAttachment? selected;
+  bool busy = false;
   void _message(String text) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+  /// Runs an action, then reloads what it may have changed. Failures show a
+  /// localized message only.
+  Future<void> _act(
+    AppLocalizations l,
+    LearningRepository repo,
+    Future<void> Function() action,
+  ) async {
+    final container = ProviderScope.containerOf(context, listen: false);
+    setState(() => busy = true);
+    try {
+      await action();
+      if (mounted) _message(l.learnDone);
+    } catch (e) {
+      if (mounted) _message(learningMessage(l, e, repo));
+    }
+    _reload(container);
+    if (mounted) setState(() => busy = false);
+  }
+
+  Future<void> _open(
+    AppLocalizations l,
+    LearningRepository repo,
+    LearningAttachment file,
+  ) async {
+    if (repo.simulated) return _message(l.learnMockFile);
+    final launch = ref.read(learningLauncherProvider);
+    try {
+      final link = await repo.download(file);
+      if (link == null || !await launch(link)) {
+        if (mounted) _message(l.actionFailed);
+      }
+    } catch (e) {
+      if (mounted) _message(learningMessage(l, e, repo));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final repo = ref.watch(learningRepositoryProvider);
-    final storage = ref.watch(learningStorageProvider);
-    final original = widget.item;
-    final item =
-        repo == null || !repo.classes().any((c) => c.id == original.classId)
-        ? null
-        : repo
-              .items(original.classId)
-              .where((i) => i.id == original.id)
-              .firstOrNull;
-    if (repo == null || item == null) {
-      return Scaffold(
-        appBar: AppBar(),
-        body: Center(child: Text(l.learnUnavailable)),
-      );
-    }
+    final repo = _repository(ref, (_) {});
+    final board = ref.watch(learningBoardProvider).value;
+    final item = board?.item(widget.item.id);
+    if (repo == null || board == null || item == null) return _missing(l);
+    final storage = repo.storage;
     final assignment = item.kind == LearningKind.assignment;
-    final own = assignment && !repo.teacher ? repo.submission(item) : null;
+    final own = assignment && !repo.teacher ? board.submission(item) : null;
     final pastDeadline =
         item.deadline != null && repo.now().isAfter(item.deadline!);
+    final studied = board.isStudied(item);
     String status(Submission? s) => s?.score != null
         ? l.learnGraded
         : s != null
@@ -369,33 +450,26 @@ class _ItemPageState extends ConsumerState<_ItemPage> {
         : pastDeadline
         ? l.learnLate
         : l.learnMissing;
-    void mutate(void Function() action) {
-      try {
-        action();
-        setState(() {});
-        _message(l.learnDone);
-      } on LearningIssue catch (e) {
-        _message(e == LearningIssue.deadline ? l.learnLate : l.learnError);
-      }
-    }
 
-    Widget file(LearningFile f) => Column(
+    Widget file(LearningAttachment f) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(storage.describe(f)),
+        Text(storage.describe(f.file)),
         TextButton(
-          onPressed: () => _message(l.learnMockFile),
-          child: Text(l.learnDownload),
+          onPressed: () => _open(l, repo, f),
+          child: Text(repo.simulated ? l.learnDownload : l.learnFileOpen),
         ),
       ],
     );
     Future<void> grade(SubmissionRow row) async {
       var score = row.submission?.score?.toString() ?? '';
       var feedback = row.submission?.feedback ?? '';
-      await showDialog<void>(
+      final container = ProviderScope.containerOf(context, listen: false);
+      final saved = await showDialog<bool>(
         context: context,
         builder: (ctx) {
-          bool invalid = false;
+          String? problem;
+          var saving = false;
           return StatefulBuilder(
             builder: (context, refresh) => AlertDialog(
               scrollable: true,
@@ -413,40 +487,92 @@ class _ItemPageState extends ConsumerState<_ItemPage> {
                   ),
                   TextFormField(
                     initialValue: feedback,
+                    inputFormatters: [LengthLimitingTextInputFormatter(2000)],
                     decoration: InputDecoration(labelText: l.learnFeedback),
                     onChanged: (v) => feedback = v,
                   ),
-                  if (invalid) Text(l.learnError),
+                  if (problem != null) Text(problem!),
                 ],
               ),
               actions: [
                 TextButton(
-                  onPressed: () => Navigator.pop(ctx),
+                  onPressed: saving ? null : () => Navigator.pop(ctx),
                   child: Text(l.cancel),
                 ),
                 FilledButton(
-                  onPressed: () {
-                    try {
-                      repo.grade(
-                        item,
-                        row.id,
-                        double.tryParse(score) ?? double.nan,
-                        feedback,
-                      );
-                      Navigator.pop(ctx);
-                    } on LearningIssue {
-                      refresh(() => invalid = true);
-                    }
-                  },
-                  child: Text(l.save),
+                  onPressed: saving
+                      ? null
+                      : () async {
+                          refresh(() {
+                            saving = true;
+                            problem = null;
+                          });
+                          try {
+                            await repo.grade(
+                              item,
+                              row.id,
+                              double.tryParse(score) ?? double.nan,
+                              feedback,
+                            );
+                            if (ctx.mounted) Navigator.pop(ctx, true);
+                          } catch (e) {
+                            if (ctx.mounted) {
+                              refresh(() {
+                                saving = false;
+                                problem = learningMessage(l, e, repo);
+                              });
+                            }
+                          }
+                        },
+                  child: saving ? learningBusy : Text(l.save),
                 ),
               ],
             ),
           );
         },
       );
-      if (mounted) setState(() {});
+      if (saved == true) {
+        _reload(container);
+        if (mounted) _message(l.learnDone);
+      }
     }
+
+    Widget roster() => ref
+        .watch(learningRosterProvider(item))
+        .when(
+          loading: () => const LoadingView(),
+          error: (e, _) => ErrorStateView(
+            error: e,
+            onRetry: () => ref.invalidate(learningRosterProvider(item)),
+          ),
+          data: (rows) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final row in rows)
+                AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(row.name),
+                      StatusChip(status(row.submission)),
+                      if (row.submission case final submission?) ...[
+                        file(submission.file),
+                        Text(_date(l, submission.time)),
+                        if (submission.score != null)
+                          Text(
+                            '${submission.score} / ${item.maximum} · ${submission.feedback ?? ''}',
+                          ),
+                        TextButton(
+                          onPressed: () => grade(row),
+                          child: Text(l.learnGrade),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        );
 
     return Scaffold(
       appBar: AppBar(title: Text(kindLabel(l, item.kind))),
@@ -454,7 +580,7 @@ class _ItemPageState extends ConsumerState<_ItemPage> {
         child: CampusPage(
           title: item.title,
           subtitle:
-              '${l.learnMeeting} ${item.meeting} · ${_date(l, item.updated)}',
+              '${l.learnMeeting} ${item.meeting} · ${item.published ? _date(l, item.updated) : l.learnDraft}',
           children: [
             AppCard(
               child: Column(
@@ -467,28 +593,23 @@ class _ItemPageState extends ConsumerState<_ItemPage> {
                   if (item.url != null)
                     TextButton(
                       onPressed: () async {
+                        final launch = ref.read(learningLauncherProvider);
                         try {
-                          if (!await launchUrl(
-                                item.url!,
-                                mode: LaunchMode.externalApplication,
-                              ) &&
-                              mounted) {
-                            _message(l.learnError);
+                          if (!await launch(item.url!) && mounted) {
+                            _message(l.actionFailed);
                           }
                         } catch (_) {
-                          if (mounted) _message(l.learnError);
+                          if (mounted) _message(l.actionFailed);
                         }
                       },
                       child: Text(item.url.toString()),
                     ),
                   if (item.kind == LearningKind.material && !repo.teacher)
                     FilledButton(
-                      onPressed: repo.studied(item)
+                      onPressed: studied || busy
                           ? null
-                          : () => mutate(() => repo.mark(item)),
-                      child: Text(
-                        repo.studied(item) ? l.learnStudied : l.learnMark,
-                      ),
+                          : () => _act(l, repo, () => repo.mark(item)),
+                      child: Text(studied ? l.learnStudied : l.learnMark),
                     ),
                   if (assignment)
                     Text('${l.learnDeadline} · ${_date(l, item.deadline!)}'),
@@ -497,28 +618,7 @@ class _ItemPageState extends ConsumerState<_ItemPage> {
             ),
             if (assignment && repo.teacher) ...[
               SectionTitle(l.learnRoster),
-              for (final row in repo.roster(item))
-                AppCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(row.name),
-                      StatusChip(status(row.submission)),
-                      if (row.submission case final submission?) ...[
-                        file(submission.file),
-                        Text(_date(l, submission.time)),
-                        if (submission.score != null)
-                          Text(
-                            '${submission.score} / ${item.maximum} · ${submission.feedback}',
-                          ),
-                        TextButton(
-                          onPressed: () => grade(row),
-                          child: Text(l.learnGrade),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
+              roster(),
             ],
             if (assignment && !repo.teacher) ...[
               SectionTitle(l.learnSubmit),
@@ -528,31 +628,39 @@ class _ItemPageState extends ConsumerState<_ItemPage> {
                 Text(_date(l, own.time)),
                 if (own.score != null)
                   Text(
-                    '${l.learnScore} ${own.score} / ${item.maximum}\n${l.learnFeedback} · ${own.feedback}',
+                    '${l.learnScore} ${own.score} / ${item.maximum}\n${l.learnFeedback} · ${own.feedback ?? ''}',
                   ),
               ],
               if (!pastDeadline && own?.score == null) ...[
-                Text(l.learnMockFile),
+                if (repo.simulated) Text(l.learnMockFile),
                 TextButton(
-                  onPressed: () async {
-                    try {
-                      final f = await chooseLearningFile(storage);
-                      if (f != null && mounted) setState(() => selected = f);
-                    } catch (_) {
-                      if (mounted) _message(l.learnError);
-                    }
-                  },
+                  onPressed: busy
+                      ? null
+                      : () async {
+                          try {
+                            final f = await ref.read(learningPickerProvider)(
+                              storage,
+                            );
+                            if (f != null && mounted) {
+                              setState(() => selected = f);
+                            }
+                          } catch (e) {
+                            if (mounted) _message(learningMessage(l, e, repo));
+                          }
+                        },
                   child: Text(l.learnAttachment),
                 ),
-                if (selected != null) Text(storage.describe(selected!)),
+                if (selected != null) Text(storage.describe(selected!.file)),
                 FilledButton(
-                  onPressed: selected == null
+                  onPressed: selected == null || busy
                       ? null
-                      : () => mutate(() {
-                          repo.submit(item, selected!);
-                          selected = null;
+                      : () => _act(l, repo, () async {
+                          await repo.submit(item, selected!);
+                          if (mounted) setState(() => selected = null);
                         }),
-                  child: Text(own == null ? l.learnSubmit : l.learnReplace),
+                  child: busy
+                      ? learningBusy
+                      : Text(own == null ? l.learnSubmit : l.learnReplace),
                 ),
               ],
             ],
