@@ -5,12 +5,11 @@
 # A script can pass -Password as a SecureString instead of typing it.
 param([SecureString]$Password)
 $ErrorActionPreference = 'Stop'
-$env:Path = [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine')
 $status = @{}
-supabase status -o env 2>$null | ForEach-Object { if ($_ -match '^([A-Z_]+)="?(.*?)"?$') { $status[$Matches[1]] = $Matches[2] } }
+npx.cmd --no-install supabase status -o env 2>$null | ForEach-Object { if ($_ -match '^([A-Z_]+)="?(.*?)"?$') { $status[$Matches[1]] = $Matches[2] } }
 $api = $status['API_URL']; $service = $status['SERVICE_ROLE_KEY']
 if (-not $api) { throw 'Local Supabase is not running. Run `supabase start` first.' }
-if ($api -notmatch '^http://127\.0\.0\.1:') { throw "Refusing to run against non-local API: $api" }
+if ($api -notmatch '^http://(127\.0\.0\.1|localhost):54321/?$') { throw "Refusing to run against non-local API: $api" }
 
 function ConvertTo-Plain([SecureString]$secure) {
   $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)

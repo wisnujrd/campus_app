@@ -8,10 +8,12 @@ enum AuthFailureReason {
 
   /// Inactive account, or an Auth user without a campus profile.
   accountUnavailable,
+  academicIdentityMissing,
+  invalidRole,
   rateLimited,
   network,
 
-  /// Unknown backend answer, including an unknown role (compatibility error).
+  /// Unexpected backend response.
   unexpected,
 }
 

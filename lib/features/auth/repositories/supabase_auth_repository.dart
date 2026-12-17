@@ -7,6 +7,27 @@ import '../../../shared/models/entities.dart';
 import '../../../shared/models/user_role.dart';
 import 'auth_repository.dart';
 
+typedef BackendIdentity = ({
+  Profile profile,
+  UserRole role,
+  String? identifier,
+  String? program,
+  int? cohort,
+});
+
+class BackendProfile extends Profile {
+  const BackendProfile(
+    super.id,
+    super.fullName,
+    super.email,
+    this.identifier,
+    this.program,
+    this.cohort,
+  );
+  final String? identifier, program;
+  final int? cohort;
+}
+
 /// Supabase Auth, with the campus profile deciding role and status.
 ///
 /// RLS shows a profile only to its own active user. An inactive account and
@@ -45,13 +66,17 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<AuthAccount?> restoreSession() async {
-    final user = _client.auth.currentSession?.user;
+    final session = _client.auth.currentSession;
+    final user = session?.user;
     if (user == null) return null;
     try {
       return await _account(user);
     } on AuthFailure catch (failure) {
       // Being offline at launch keeps the stored session for the next try.
-      if (failure.reason != AuthFailureReason.network) await signOut();
+      if (failure.reason != AuthFailureReason.network &&
+          _client.auth.currentSession?.accessToken == session?.accessToken) {
+        await signOut();
+      }
       return null;
     }
   }
@@ -59,8 +84,8 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() async {
     try {
-      await _client.auth.signOut();
-    } on AuthException {
+      await _client.auth.signOut(scope: SignOutScope.local).timeout(_timeout);
+    } on Exception {
       // GoTrue removes the local session before calling the server, so this
       // device is signed out even when that call fails.
     }
@@ -96,7 +121,49 @@ class SupabaseAuthRepository implements AuthRepository {
     } on TimeoutException {
       throw const AuthFailure(AuthFailureReason.network);
     }
-    return accountFromProfile(row, email: user.email ?? '');
+    final account = accountFromProfile(row, email: user.email ?? '');
+    if (account.profileId != user.id) {
+      throw const AuthFailure(AuthFailureReason.unexpected);
+    }
+    if (account.role == UserRole.admin) return account;
+    final student = account.role == UserRole.student;
+    final identifier = student ? 'nim' : 'nidn';
+    try {
+      final academic = await _client
+          .from(student ? 'students' : 'lecturers')
+          .select(
+            '$identifier,${student ? 'entry_year,' : ''}study_programs(name)',
+          )
+          .eq('id', user.id)
+          .maybeSingle()
+          .timeout(_timeout);
+      if (academic == null ||
+          academic[identifier] is! String ||
+          (academic[identifier] as String).trim().isEmpty) {
+        throw const AuthFailure(AuthFailureReason.academicIdentityMissing);
+      }
+      final profile = account.profile!;
+      return (
+        profileId: account.profileId,
+        role: account.role,
+        profile: BackendProfile(
+          profile.id,
+          profile.fullName,
+          profile.email,
+          academic[identifier] as String,
+          (academic['study_programs'] as Map?)?['name'] as String?,
+          academic['entry_year'] as int?,
+        ),
+      );
+    } on http.ClientException {
+      throw const AuthFailure(AuthFailureReason.network);
+    } on TimeoutException {
+      throw const AuthFailure(AuthFailureReason.network);
+    } on PostgrestException {
+      throw const AuthFailure(AuthFailureReason.unexpected);
+    } on AuthException catch (error) {
+      throw AuthFailure(authFailureReason(error));
+    }
   }
 }
 
@@ -143,7 +210,8 @@ AuthAccount accountFromProfile(
   final id = row['id'];
   final name = row['full_name'];
   final role = roleFromBackend(row['role']);
-  if (id is! String || name is! String || role == null) {
+  if (role == null) throw const AuthFailure(AuthFailureReason.invalidRole);
+  if (id is! String || name is! String) {
     throw const AuthFailure(AuthFailureReason.unexpected);
   }
   return (profileId: id, role: role, profile: Profile(id, name, email));

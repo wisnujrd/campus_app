@@ -115,3 +115,28 @@ Sesi, otorisasi, dan event lintas role menggunakan satu store. UI admin sekarang
 Stage 2E terverifikasi untuk simulasi lintas role otomatis. 58 tes, analyze dan build debug Web/APK lulus. Runtime Chrome headless tertahan CanvasKit 404. Uji interaktif Chrome dan perangkat masih pending.
 
 Stage 3 terverifikasi parsial. Tujuh migrasi dan seed berjalan pada database PostgreSQL PGlite kosong dengan role/Auth/Storage stub. RLS, batas mutasi dan transaksi utama lulus. Prioritas sebelum integrasi adalah verifikasi Auth/PostgREST/Storage pada Supabase lokal serta contention KRS dua koneksi. Setelah itu, validasi skema fisik usulan dan kebijakan institusi sebelum penggunaan backend.
+
+## Stage 3 Final Verification · Audit native
+
+- Seed lokal awal gagal dari Admin Auth HTTP karena instance_id dan field timestamp tidak diisi. Fixture diperbaiki dengan instance lokal, timestamp, dan token kosong tanpa password. Tidak ada perubahan grant, RLS, migrasi atau tabel aplikasi.
+- Parser tes awal menganggap RPC void selalu memiliki body JSON. HTTP 204 sekarang ditangani secara eksplisit.
+- Verifikasi ulang berhasil untuk RLS, Auth, Storage dan contention. Pemeriksaan tidak menemukan eskalasi melalui payload role, RPC terbatas atau akses langsung Storage pada skenario yang diuji.
+- Path pengiriman produksi seperti signature QR, data lokasi yang dapat dipercaya, endpoint otorisasi signed URL, gateway asli dan Realtime domain tetap Stage 4. Hasil perangkat fisik masih pending.
+
+## Stage 4 · Audit integrasi
+
+- SQL awal gagal mem-parsing CASE pada condition KRS. Dikoreksi sebelum migrasi diterapkan.
+- Mahasiswa tanpa draft awalnya tidak menerima penawaran. RLS penawaran diperluas hanya untuk katalog semester aktif, tanpa akses ke roster maupun nilai pengguna lain.
+- FK roster yang semula implisit ditambahkan untuk embedding PostgREST. Isi histori tetap dilindungi FK majemuk.
+- Password awal memakai Auth, sementara kegagalan profil tidak memberikan akses akademik. Marker server mendukung retry dan rekonsiliasi. Status nonaktif diperiksa ulang pada RLS.
+- Jadwal lintas peran memakai Asia/Jakarta. Override Android debug hanya untuk loopback dan alias emulator. Notifikasi akademik tersimpan pada SQL, sedangkan Realtime dan Notification Center UI menunggu tahap berikutnya.
+
+
+## Audit setelah resolusi merge
+
+Benturan kontrak Auth, fixture yang hanya memiliki profil, dan replay sesi ditangani di AuthRepository, provider, dan tes. RLS tetap membatasi akun nonaktif dan tanpa profil; keduanya mendapat pesan yang sama. Detail body autentikasi dan signed URL disembunyikan dari output assertion PowerShell.
+
+
+## Integrasi PR #3-#6
+
+PR #3 berisiko memblokir rute backend 4B bila guard diambil mentah. PR #4-#6 memakai singleton pada provider; integrasi menggantinya dengan supabaseClientProvider dan mengaktifkan rute yang benar. Mutasi surat tetap memakai RPC dan RLS. Batas query 100 notifikasi/UKT dan 200 surat perlu pagination apabila volume meningkat.

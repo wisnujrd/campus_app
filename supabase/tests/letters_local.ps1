@@ -6,20 +6,20 @@
 # apart from removing the notices that seed admins received about the temporary letters.
 #   powershell -File supabase/tests/letters_local.ps1
 $ErrorActionPreference = 'Stop'
-$env:Path = [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine')
-$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$root = if ($PSScriptRoot) { Split-Path -Parent (Split-Path -Parent $PSScriptRoot) } else { (Get-Location).Path }
 $container = 'supabase_db_kampusone-local'
 $status = @{}
 # The CLI may print telemetry warnings on stderr; they must not stop the script.
 $ErrorActionPreference = 'Continue'
-supabase status -o env 2>$null | ForEach-Object { if ($_ -match '^([A-Z_]+)="?(.*?)"?$') { $status[$Matches[1]] = $Matches[2] } }
+npx.cmd --no-install supabase status -o env 2>$null | ForEach-Object { if ($_ -match '^([A-Z_]+)="?(.*?)"?$') { $status[$Matches[1]] = $Matches[2] } }
 $ErrorActionPreference = 'Stop'
 $api = $status['API_URL']; $publishable = $status['PUBLISHABLE_KEY']; $service = $status['SERVICE_ROLE_KEY']
 if (-not $api) { throw 'Local Supabase is not running. Run `supabase start` first.' }
 if ($api -notmatch '^http://127\.0\.0\.1:') { throw "Refusing to run against non-local API: $api" }
 
 # Flutter is often missing from PATH in PowerShell; fall back to the SDK named by Android.
-$flutter = (Get-Command flutter -ErrorAction SilentlyContinue).Source
+$flutter = $env:KAMPUSONE_TEST_FLUTTER
+if (-not $flutter) { $flutter = (Get-Command flutter -ErrorAction SilentlyContinue).Source }
 if (-not $flutter) {
   $sdk = (Get-Content "$root\android\local.properties" | Where-Object { $_ -match '^flutter\.sdk=' }) -replace '^flutter\.sdk=', '' -replace '\\\\', '\'
   $flutter = Join-Path $sdk 'bin\flutter.bat'

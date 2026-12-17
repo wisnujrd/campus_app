@@ -4,16 +4,16 @@
 # Seed users are not touched.
 #   powershell -File supabase/tests/auth_local.ps1
 $ErrorActionPreference = 'Stop'
-$env:Path = [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine')
-$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$root = if ($PSScriptRoot) { Split-Path -Parent (Split-Path -Parent $PSScriptRoot) } else { (Get-Location).Path }
 $status = @{}
-supabase status -o env 2>$null | ForEach-Object { if ($_ -match '^([A-Z_]+)="?(.*?)"?$') { $status[$Matches[1]] = $Matches[2] } }
+npx.cmd --no-install supabase status -o env 2>$null | ForEach-Object { if ($_ -match '^([A-Z_]+)="?(.*?)"?$') { $status[$Matches[1]] = $Matches[2] } }
 $api = $status['API_URL']; $publishable = $status['PUBLISHABLE_KEY']; $service = $status['SERVICE_ROLE_KEY']
 if (-not $api) { throw 'Local Supabase is not running. Run `supabase start` first.' }
-if ($api -notmatch '^http://127\.0\.0\.1:') { throw "Refusing to run against non-local API: $api" }
+if ($api -notmatch '^http://(127\.0\.0\.1|localhost):54321/?$') { throw "Refusing to run against non-local API: $api" }
 
 # Flutter is often missing from PATH in PowerShell; fall back to the SDK named by Android.
-$flutter = (Get-Command flutter -ErrorAction SilentlyContinue).Source
+$flutter = $env:KAMPUSONE_TEST_FLUTTER
+if (-not $flutter) { $flutter = (Get-Command flutter -ErrorAction SilentlyContinue).Source }
 if (-not $flutter) {
   $sdk = (Get-Content "$root\android\local.properties" | Where-Object { $_ -match '^flutter\.sdk=' }) -replace '^flutter\.sdk=', '' -replace '\\\\', '\'
   $flutter = Join-Path $sdk 'bin\flutter.bat'
@@ -26,6 +26,7 @@ $accounts = [ordered]@{
   STUDENT   = @{ role = 'student'; active = $true; name = 'Uji Auth Mahasiswa' }
   ADMIN     = @{ role = 'admin'; active = $true; name = 'Uji Auth Admin' }
   INACTIVE  = @{ role = 'lecturer'; active = $false; name = 'Uji Auth Nonaktif' }
+  NOACADEMIC = @{ role = 'student'; active = $true; name = 'Uji tanpa identitas akademik' }
   NOPROFILE = $null
 }
 $created = @()
@@ -40,6 +41,10 @@ try {
     if ($p) {
       $row = @{ id = $user.id; full_name = $p.name; role = $p.role; active = $p.active } | ConvertTo-Json
       Invoke-RestMethod -Method Post -Uri "$api/rest/v1/profiles" -Headers ($headers + @{ Prefer = 'return=minimal' }) -Body $row -ContentType 'application/json' | Out-Null
+    }
+    if ($kind -eq 'STUDENT') {
+      $student = @{ id = $user.id; program_id = '00000000-0000-4000-8000-000000000011'; nim = "AUTH-$tag"; entry_year = 2024 } | ConvertTo-Json
+      Invoke-RestMethod -Method Post -Uri "$api/rest/v1/students" -Headers $headers -Body $student -ContentType 'application/json' | Out-Null
     }
     Set-Item "env:KAMPUSONE_AUTH_$kind" $email
   }
@@ -56,6 +61,7 @@ try {
   }
   $password = $null
   foreach ($id in $created) {
+    Invoke-RestMethod -Method Delete -Uri "$api/rest/v1/students?id=eq.$id" -Headers $headers | Out-Null
     Invoke-RestMethod -Method Delete -Uri "$api/rest/v1/profiles?id=eq.$id" -Headers $headers | Out-Null
     Invoke-RestMethod -Method Delete -Uri "$api/auth/v1/admin/users/$id" -Headers $headers | Out-Null
   }

@@ -19,19 +19,21 @@ const AuthAccount _admin = (
 class _FakeAuth implements AuthRepository {
   final ended = StreamController<void>.broadcast();
   AuthAccount? stored;
+  Future<AuthAccount?>? restoring;
+  Future<AuthAccount>? signingIn;
   Object? error;
   var signOuts = 0;
 
   @override
   Future<AuthAccount> signIn(String email, String password) async {
     if (error case final e?) throw e;
-    return _admin;
+    return signingIn == null ? _admin : await signingIn!;
   }
 
   @override
   Future<AuthAccount?> restoreSession() async {
     if (error case final e?) throw e;
-    return stored;
+    return restoring == null ? stored : await restoring!;
   }
 
   @override
@@ -64,8 +66,41 @@ void main() {
       expect(container.read(sessionProvider), UserRole.admin);
     });
 
+    test('logout invalidates a delayed restore', () async {
+      final pending = Completer<AuthAccount?>();
+      final container = _container(_FakeAuth()..restoring = pending.future);
+      final session = container.read(sessionProvider.notifier);
+      final restoring = session.restore();
+      await session.signOut();
+      pending.complete(_admin);
+      await restoring;
+      expect(container.read(sessionProvider), isNull);
+    });
+
     test(
-      'a failing restore is reported and leaves the user signed out',
+      'concurrent login is rejected and logout wins over pending login',
+      () async {
+        final pending = Completer<AuthAccount>();
+        final auth = _FakeAuth()..signingIn = pending.future;
+        final container = _container(auth);
+        final session = container.read(sessionProvider.notifier);
+        final signing = session.signIn('a', 'b');
+        await Future<void>.delayed(Duration.zero);
+        await expectLater(
+          session.signIn('c', 'd'),
+          throwsA(isA<AuthFailure>()),
+        );
+        final ending = session.signOut();
+        pending.complete(_admin);
+        await signing;
+        await ending;
+        expect(container.read(sessionProvider), isNull);
+        expect(auth.signOuts, 1);
+      },
+    );
+
+    test(
+      'a failing restore leaves the user signed out without logging backend details',
       () async {
         final reported = <FlutterErrorDetails>[];
         final previous = FlutterError.onError;
@@ -74,7 +109,7 @@ void main() {
         final container = _container(_FakeAuth()..error = StateError('boom'));
         await container.read(sessionProvider.notifier).restore();
         expect(container.read(sessionProvider), isNull);
-        expect(reported, hasLength(1));
+        expect(reported, isEmpty);
       },
     );
 
@@ -182,7 +217,7 @@ void main() {
       expect(button.onPressed, isNull);
       expect(
         find.text(
-          'Backend belum dikonfigurasi. Jalankan dengan config.json atau mode demo.',
+          'Konfigurasi Supabase lokal tidak valid. Periksa URL dan key publik.',
         ),
         findsOneWidget,
       );

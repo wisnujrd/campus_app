@@ -52,7 +52,7 @@ class SupabasePaymentRepository implements PaymentRepository {
         .from('payments')
         .select(_payments)
         .eq('bills.student_id', profile)
-        .order('created_at')
+        .order('created_at', ascending: false)
         .limit(limit)
         .timeout(_timeout);
     final now = clock();

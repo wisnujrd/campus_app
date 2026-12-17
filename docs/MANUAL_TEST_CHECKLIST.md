@@ -29,3 +29,34 @@ Mulai Web atau Android mode demo. Gunakan satu proses dan berganti akun melalui 
 - [ ] Uji login lokal melalui Auth serta scope PostgreSQL lewat PostgREST untuk tiap role.
 - [ ] Uji akses langsung bucket privat, signed URL, kedaluwarsa dan isolasi pemilik.
 - [ ] Catat versi CLI/Docker/PostgreSQL, perintah, output dan hasil aktual.
+
+## Stage 3 · Verifikasi native selesai
+
+- [x] Reset eksplisit ke stack lokal loopback, tujuh migrasi dan seed, smoke dan suite constraint.
+- [x] Kompetisi KRS, presensi dan pembayaran dengan dua koneksi serta pemeriksaan lock.
+- [x] Auth lokal, token sesi, logout, PostgREST/RLS dan role.
+- [x] Storage HTTP enam bucket, akses privat dan signed URL expiry.
+- [x] Catat versi, hasil dan runbook pada matriks integrasi dan docs/database.
+- [ ] Uji kamera dan geofence pada perangkat fisik saat integrasi.
+- [ ] Verifikasi subscription dan otorisasi backend Stage 4 setelah disetujui.
+
+Uji Chrome terarah terhadap checkout dan bukti pembayaran kembali tertahan pada loading. Pemeriksaan server runner mengembalikan HTTP 404 untuk canvaskit/chromium/canvaskit.js dan canvaskit.wasm. Runner dihentikan setelah diagnosis. Status uji browser terpisah dari suite Flutter VM dan build Web.
+
+## Stage 4A dan 4B · Pemeriksaan manual
+
+- [ ] Login melalui browser interaktif dengan akun lokal, lalu relaunch dan ganti akun. Bandingkan nama dan role dengan profil database.
+- [ ] Buat mahasiswa dan dosen lewat Admin, edit profil, toggle status, lalu coba login dengan akun baru.
+- [ ] Buat kelas dan jadwal, minta mahasiswa submit, putuskan KRS sebagai admin, refresh jadwal dan roster.
+- [ ] Isi dan publikasikan nilai sebagai dosen. Periksa IPS/IPK, penolakan ubah setelah publikasi dan data ulang setelah reload.
+- [ ] Hentikan backend hanya pada stack development yang dapat dibuang, periksa error dan retry, lalu hidupkan kembali.
+- [ ] Uji emulator/perangkat Android dengan konfigurasi debug lokal. Kamera/GPS berada pada tahap berikutnya.
+
+- [x] Smoke Chrome build Web dengan CanvasKit lokal, pemulihan sesi, guard rute admin dan putus/pulih koneksi API. Sesi diterbitkan GoTrue dari runner, sehingga login melalui formulir masih termasuk uji klik manual.
+
+
+- [ ] Uji ulang Android fisik dengan ADB Reverse tcp:54321 ke tcp:54321 dan SUPABASE_URL loopback. ADB tidak melihat perangkat aktif selama resolusi.
+
+
+## Integrasi PR #3-#6
+
+Android fisik belum tersedia pada adb devices. Verifikasi klik manual mencakup pergantian akun di Notification Center, proses surat mahasiswa-admin, dan tagihan serta riwayat UKT. ADB Reverse tetap memakai 127.0.0.1:54321.

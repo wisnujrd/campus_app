@@ -51,3 +51,56 @@
 | Nilai → publikasi, tugas → revisi, surat → histori | Lulus pada SQL lokal |
 | Storage SQL dan pembatasan direct access | Lulus dengan stub |
 | Contention dua koneksi, Auth/PostgREST/Storage HTTP | Pending native. Lihat runbook Database Foundation |
+
+## Stage 3 Final Verification · Hasil native · 16 Desember 2026
+
+| Area | Status | Bukti |
+| --- | --- | --- |
+| Startup, reset lokal, migrasi, seed | Passed | CLI 3.6.0, Docker Linux 29.10.2, PostgreSQL 17.12. Katalog berisi 7 migrasi, 42 tabel ber-RLS, 41 policy, 24 fungsi, 5 trigger dan 6 bucket privat. |
+| GoTrue Auth | Passed | Lima login seed, role dan profil, token, logout dan refresh revocation, akun tanpa profil dan nonaktif. |
+| PostgREST dan RLS | Passed | Anon ditolak, isolasi antarmahasiswa dan antardosen, akses admin, penolakan eskalasi metadata dan modifikasi langsung, RPC inbox dan surat. |
+| Constraint dan transaksi | Passed | Smoke SQL dan suite native rollback untuk KRS, presensi, UKT, nilai, E-Learning, surat dan inbox. Regresi PGlite juga lulus. |
+| Kontensi dua koneksi | Passed | Lock terlihat pada koneksi kedua. Satu seat dan riwayat KRS, satu presensi, satu event settlement yang idempotent. |
+| Storage | Passed | Enam bucket melalui HTTP, baca/tulis tepercaya, akses pengguna langsung ditolak, ukuran/MIME, kepemilikan metadata, upload/update/delete, signed URL dan expiry. |
+| Realtime | Passed untuk startup, Pending Stage 4 untuk domain | Service healthy. Tidak ada tabel KampusOne dalam publication. Isolasi event, reconnect dan deduplikasi domain menunggu integrasi. |
+| Adapter dan layanan backend | Pending Stage 4 | QR signature, otorisasi penandatangan Storage, endpoint mutasi interaktif dan integrasi Flutter. |
+| Kebijakan kampus | Pending Business Rule Confirmation | Lihat matriks di DECISIONS.md. |
+| Flutter | Passed untuk regresi demo | pub get, gen-l10n, analyze, 58 tes, Web dan APK debug DEMO_MODE=true, git diff --check. |
+| Perangkat fisik | Pending Manual Verification | GPS dan kamera sintetis pada tes. |
+
+Uji Chrome terarah terhadap checkout dan bukti pembayaran kembali tertahan pada loading. Pemeriksaan server runner mengembalikan HTTP 404 untuk canvaskit/chromium/canvaskit.js dan canvaskit.wasm. Runner dihentikan setelah diagnosis. Status uji browser terpisah dari suite Flutter VM dan build Web.
+
+## Stage 4A dan 4B · Matriks lokal
+
+| Skenario | Hasil |
+| --- | --- |
+| Auth, role dan sesi | HTTP GoTrue dan Flutter VM lulus untuk mahasiswa, dosen dan admin, pemulihan sesi SDK aktif, isolasi akun, login salah dan logout. |
+| Provisioning | Edge melalui HTTP lulus, termasuk anonim/dosen/mahasiswa ditolak, tanpa profil, duplikasi email/identitas, payload role/mass assignment ditolak, retry partial, edit, dan status nonaktif. |
+| Aturan akademik | Admin dapat mengubah kebijakan semester dan skala, mahasiswa ditolak, input invalid ditolak. |
+| Master kelas dan jadwal | Fixture dibuat dan diperbarui dari HTTP. Penghapusan kelas kosong lulus, kelas yang memiliki histori tetap tertahan. |
+| KRS hingga roster | Penawaran sebelum draft, add/remove/submit, keputusan admin, kuota, notifikasi, enrollment dan roster dosen lulus. |
+| Nilai dan persisten | Input dan publikasi via HTTP, akses dosen, mahasiswa/admin ditolak, skor invalid ditolak, rekap Flutter dibaca melalui sesi independen, nilai terkunci dan notifikasi tersimpan. |
+| Regresi database | PGlite dan runner Stage 3 native lulus. Klik perangkat fisik belum diuji. |
+| Mode lanjutan | QR/presensi, learning, pembayaran, surat, notifikasi UI, Storage aplikasi dan Realtime menunggu substage berikutnya. |
+
+Build Web demo, APK demo, Web Supabase lokal, APK Supabase lokal, analyze dan git diff check lulus. Flutter 59 lulus reguler dan 2 lulus dengan runner native. Smoke Chrome headless dengan CanvasKit dibundel lulus untuk login terpulihkan dari fixture, role guard dan jaringan. Browser klik manual dan Android masih menunggu verifikasi. Tidak ada perangkat aktif pada ADB.
+
+
+## Regresi merge
+
+PGlite, native SQL, RLS/Storage HTTP dan contention KRS setelah commit/rollback, presensi serta pembayaran lulus. Smoke native SQL PowerShell tim juga lulus dalam transaksi rollback.
+
+
+Flutter analyze bersih, 86 tes reguler lulus dengan 7 opt-in dikecualikan. Dua tes race tambahan lulus pada suite Auth terarah 14/14. Enam tes Auth opt-in dan runner Stage 4A/4B termasuk Chrome lulus. Uji browser memakai sesi fixture GoTrue untuk reload, guard dan putus/pulih koneksi.
+
+
+Build akhir lulus untuk Web dan Android debug pada kedua mode. APK backend memakai endpoint loopback untuk ADB Reverse. Runtime Android fisik masih pending.
+
+
+## Integrasi PR #3-#6
+
+Gabungan: Flutter analyze bersih, 148 tes reguler lulus, 16 opt-in. Supabase lokal: notifications 2/2, letters 3/3, UKT 4/4, Stage 4A/4B HTTP dan Flutter VM lulus. Surat menguji transisi dan notifikasi, UKT menguji isolasi dan penolakan tulis.
+
+Native Foundation lengkap lulus pada migrasi ke-15, termasuk seed, RLS, Storage signed URL dan contention KRS commit/rollback, presensi serta pembayaran. Chrome headless lulus untuk API notifikasi, surat, UKT, reload sesi, guard dan putus/pulih koneksi. Auth lokal 6/6, notifikasi 2/2, surat 3/3, UKT 4/4 dan satu tes VM native 4A/4B.
+
+Empat build debug lulus. Pemindaian kredensial Web dan APK lulus. ADB tidak melihat perangkat aktif, sehingga runtime Android fisik belum diuji.
