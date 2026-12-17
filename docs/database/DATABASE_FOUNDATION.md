@@ -1,4 +1,4 @@
-﻿# Stage 3 · Database Foundation
+# Stage 3 · Database Foundation
 
 Skema kanonik ada di [migrations](../../supabase/migrations), [kamus data](DATA_DICTIONARY.md), dan [ERD fisik usulan](../erd/CAMPUSONE_ERD.md). Acuan institusi yang tersedia berupa ERD konseptual dan requirement rekonstruksi. Validasi kebijakan bisnis resmi diperlukan sebelum pengoperasian.
 
@@ -43,29 +43,16 @@ Bucket privat maksimum 10 MiB per objek. Gunakan ID opak dengan pola owner_uuid/
 
 ## Menjalankan pengujian
 
+Gunakan [panduan Supabase lokal CLI 3.6](SUPABASE_LOCAL_DEVELOPMENT.md) untuk setup, reset, pengujian native dan cleanup. Matriks di bawah mencatat baseline PGlite sebelum pengujian native. Hasil verifikasi aktual terbaru tercatat pada [matriks integrasi](../INTEGRATION_TEST_MATRIX.md).
+
 Pada workspace lokal dengan Docker, Supabase CLI dan psql, jalankan dari root. Verifikasi status menunjukkan stack lokal dan koneksi loopback sebelum memakai perintah reset. Reset menghapus database stack lokal yang bisa dibuang.
 
 ```powershell
 supabase start
 supabase status
-supabase db reset --local
+supabase db reset
 psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/native_smoke.sql
 ```
-
-Tanpa psql di host, salin berkas ke kontainer lalu jalankan di sana. Reset sebelum tiap skrip yang mengubah data (HTTP dan contention), dan reset sekali lagi di akhir untuk menghapus password uji.
-
-```powershell
-docker cp supabase/tests/native_full.sql supabase_db_kampusone-local:/tmp/native_full.sql
-docker exec supabase_db_kampusone-local psql -U postgres -d postgres -v ON_ERROR_STOP=1 -At -f /tmp/native_full.sql
-powershell -File supabase/tests/native_http.ps1
-supabase db reset --local
-powershell -File supabase/tests/native_contention.ps1 -Outcome commit
-supabase db reset --local
-powershell -File supabase/tests/native_contention.ps1 -Outcome rollback
-supabase db reset --local
-```
-
-Port bawaan 54321–54324 bentrok dengan stack Supabase lokal lain yang sedang berjalan. Hentikan stack itu dengan supabase stop --project-id nama-proyek (tanpa --no-backup) sebelum supabase start.
 
 Seed lokal otomatis melalui config.toml. Seed memakai ID tetap, identitas sintetis .invalid dan fixture relasional tanpa password. Untuk menguji login HTTP lokal, provision akun sementara melalui Admin Auth lokal dari backend tepercaya, buat profil dan role yang relevan, lalu hapus fixture atau reset stack lokal. Gunakan password yang dibuat saat tes dan jangan simpan ke repository. [Local development](https://supabase.com/docs/guides/local-development/local-and-hosted-projects) · [Seed](https://supabase.com/docs/guides/local-development/seeding-your-database)
 
@@ -75,10 +62,8 @@ Seed lokal otomatis melalui config.toml. Seed memakai ID tetap, identitas sintet
 | RLS anon, mahasiswa, dosen, admin, akun nonaktif dan privilege escalation | Lulus di PGlite dengan role dan claim berbeda |
 | KRS, presensi, pembayaran, publikasi, surat, pengumpulan dan inbox | Lulus dalam harness PGlite |
 | Storage SQL, enam bucket dan blokir policy permisif | Lulus dengan stub Storage |
-| Tujuh migrasi dan seed pada Supabase native (PostgreSQL 17) | Lulus melalui supabase start dan db reset --local |
-| native_smoke.sql dan native_full.sql (padanan native harness PGlite) | Lulus pada stack native |
-| Auth JWT HTTP, PostgREST, Storage HTTP dan signed URL | Lulus, 34 pemeriksaan native_http.ps1 |
-| Persaingan dua transaksi | Lulus native_contention.ps1. Commit: B menunggu lock lalu class_full. Rollback: B memakai kursi. Roster +1 |
+| Auth JWT HTTP, PostgREST, Storage HTTP dan signed URL | Belum diuji pada stack Supabase native |
+| Persaingan dua transaksi | Uji berurutan pada kursi terakhir lulus. Uji simultan belum dijalankan |
 
 Harness Node memakai @electric-sql/pglite versi 0.3.15 sebagai dependency pengujian terisolasi dari Flutter. Instal pada direktori temporer di luar repo, arahkan KAMPUSONE_PGLITE ke direktori modul absolut, jalankan node supabase/tests/local_check.cjs. Harness menyertakan native_smoke.sql dengan stub auth.users, auth.uid(), Storage dan role. Untuk contention native, dua koneksi admin lokal bertransaksi pada rencana seed berakhiran 053 dan 054 untuk kursi terakhir kelas 034. Koneksi A melakukan keputusan approve dan menahan transaksi. Koneksi B mencoba approve lalu menunggu lock. Setelah A commit, B harus ditolak dan roster hanya bertambah satu. Ulangi dari seed segar dengan A rollback untuk memastikan B dapat menggunakan kursi.
 
@@ -86,18 +71,15 @@ Harness Node memakai @electric-sql/pglite versi 0.3.15 sebagai dependency penguj
 
 Uji reset dari kosong dan pemutakhiran terhadap salinan staging terisolasi. Jalankan migrasi berurutan melalui riwayat CLI. Sebelum rollout yang disetujui, ambil backup data/skema/Storage dan latihan restore. Jika transaksi migrasi gagal, rollback transaksi dan cek riwayat sebelum retry. Untuk migrasi yang sudah diterapkan, gunakan perubahan korektif maju atau pemulihan dari backup teruji sesuai dampak dan RPO yang disepakati. Seed sintetis hanya untuk lokal dan fixture pengujian. Rencana integrasi ada di [mapping Stage 4](../architecture/SUPABASE_STAGE4_MAPPING.md).
 
-## Config aplikasi untuk Supabase lokal
+## RLS Stage 4A dan 4B
 
-Setiap anggota memakai config.json sendiri. Berkas ini diabaikan Git. Setelah supabase start, jalankan perintah berikut di root proyek dengan PowerShell. Perintah ini hanya mengambil API_URL dan PUBLISHABLE_KEY dari supabase status, lalu menulis UTF-8 tanpa BOM. Secret key dan service role key tidak ikut ditulis.
+Akun aktif membaca academic_policies. Admin aktif mengubah kebijakan dan master serta memutus KRS melalui RPC. Mahasiswa hanya mengubah draft miliknya, sedangkan dosen mengelola nilai kelas yang diampu. Penawaran semester aktif dapat dibaca mahasiswa sebelum draft. Roster tetap menggunakan scope enrollment/pengampu/admin. Rincian per adapter pada [panduan integrasi](../architecture/STAGE4_LOCAL_INTEGRATION.md).
 
-```powershell
-$s = (supabase status -o json 2>$null | Out-String) | ConvertFrom-Json; [IO.File]::WriteAllText("$PWD\config.json", (@{ SUPABASE_URL = $s.API_URL; SUPABASE_KEY = $s.PUBLISHABLE_KEY } | ConvertTo-Json))
-```
+## Riwayat historis tim - 10355a5
 
-127.0.0.1 hanya berlaku untuk Chrome dan Windows. Emulator Android memakai http://10.0.2.2:54321 dan perangkat fisik memakai IP LAN komputer. Tanpa DEMO_MODE, login sudah memakai Supabase Auth. Repository fitur selain Auth belum ada dan halamannya menampilkan galat sampai unit Stage 4 berikutnya. Untuk mencoba fitur lain, tetap pakai DEMO_MODE=true.
+Lihat [riwayat tim](../CHANGELOG.md) untuk verifikasi 001-007 dan Auth sebelum penggabungan.
 
-## Login ke Supabase lokal
 
-User seed dibuat tanpa password. Jalankan `powershell -File supabase/scripts/set_local_password.ps1`, lalu ketik password uji. Skrip hanya mau berjalan terhadap 127.0.0.1, tidak mencetak password dan memasangnya ke enam akun stage3-1 sampai stage3-6@kampusone.invalid. Password hilang lagi setelah `supabase db reset`.
+## Integrasi PR #3-#6
 
-`powershell -File supabase/tests/auth_local.ps1` menguji adapter Auth Flutter terhadap stack lokal. Skrip membuat empat akun sementara dengan password acak (mahasiswa aktif, admin aktif, dosen nonaktif, user tanpa profil), menjalankan test/integration/supabase_auth_local_test.dart, lalu menghapus akun itu dan memeriksa bahwa tidak ada yang tersisa. User seed tidak disentuh. Pada `flutter test` biasa, tes integrasi ini dilewati.
+Migrasi tambahan 20261216190000_letter_drafts.sql menambah dua fungsi save_letter. Student aktif dibatasi ke pengajuan miliknya. Submit memakai transisi dan notifikasi existing. ERD fisik dan tabel tidak berubah.

@@ -62,5 +62,17 @@ final academicProfileProvider = Provider<AcademicProfile?>((ref) {
   final role = ref.watch(sessionProvider);
   final profile = ref.watch(currentProfileProvider);
   if (role == null || profile == null) return null;
+  if (ref.watch(supabaseClientProvider) != null) {
+    final identity = ref.read(sessionProvider.notifier).identity;
+    final identifier = identity?.identifier;
+    if (identity == null || identifier == null) return null;
+    return (
+      identifier: identifier,
+      program: identity.program,
+      cohort: identity.cohort,
+      semester: null,
+      classes: const <String>[],
+    );
+  }
   return academicProfile(ref.watch(mockDatabaseProvider), profile.id, role);
 });

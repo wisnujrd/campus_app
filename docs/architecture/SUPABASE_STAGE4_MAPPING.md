@@ -18,3 +18,7 @@ Pertahankan UI → Riverpod → antarmuka repository. Provider memilih implement
 Endpoint tambahan pada tabel adalah kontrak usulan. Pastikan nama kolom aktual dengan [kamus data](../database/DATA_DICTIONARY.md) sebelum menulis adapter. Kondisi jaringan dipetakan ke pesan terlokalisasi dan aksi ulang. Perlakukan 401 sebagai sesi tidak valid, 403 sebagai akses ditolak, 23505 sebagai konflik/duplikasi kontekstual, 23503 atau 23514 sebagai validasi data; jangan meneruskan isi internal exception. Gunakan retry hanya pada query dan command dengan idempotensi. Realtime opsional untuk inbox, presensi, pembelajaran dan pembayaran setelah RLS diverifikasi. Subscribe per scope, unsubscribe saat login berubah, refresh setelah reconnect dan tetap sediakan query ulang. Storage menerapkan alur pada [Database Foundation](../database/DATABASE_FOUNDATION.md).
 
 Mode demo memakai data sinkron dalam satu instance. Backend harus menangani latency, pagination, expiry server, akses HTTP, konflik tulis dan idempotensi. Seed SQL adalah fixture sintetis independen dengan UUID. Preferensi locale dan tema tetap lokal. Istilah/status, nilai mutu, kebijakan KRS, dokumen resmi dan aturan integrasi pembayaran menunggu validasi institusi. Runbook lokal, rollback dan batas verifikasi tercatat pada Database Foundation. Tahap 4 memerlukan persetujuan pengguna.
+
+## Status aktual
+
+Rincian adapter dan command yang sudah digunakan Stage 4A/4B tersedia di [integrasi lokal](STAGE4_LOCAL_INTEGRATION.md). Bagian terdahulu mendokumentasikan rancangan tahap berikutnya.

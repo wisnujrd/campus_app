@@ -45,3 +45,32 @@ Status berlaku untuk workspace dan konfigurasi demo. Acuan mencakup PROJECT_INST
 | Database foundation | Terverifikasi parsial, tujuh migrasi dan seed lulus pada PostgreSQL PGlite |
 | Backend Auth/Storage/Realtime dan integrasi repository | Kontrak tersedia. Integrasi Stage 4 menunggu persetujuan |
 | Runtime platform | Build demo Web/APK berhasil. Uji browser/perangkat pada sesi ini masih pending |
+
+## Stage 3 · Status terbaru
+
+| Area | Kondisi |
+| --- | --- |
+| Database foundation | Terverifikasi pada Supabase lokal native. Migrasi, seed, Auth, izin HTTP, transaksi, concurrency, Storage dan signed URL lulus. |
+| Layanan Realtime | Sehat, publikasi domain dan subscription masuk Stage 4. |
+| Mode demo | Regresi 58 tes, analyze Web dan APK debug lulus. |
+| Kebijakan resmi | Konfirmasi diperlukan sesuai DECISIONS.md. |
+
+## Stage 4A dan 4B
+
+| Area | Keadaan |
+| --- | --- |
+| Auth, profil, peran, akun | Supabase lokal dan Edge. Lulus HTTP serta Flutter VM. |
+| Akademik | Master, KRS, enrollment, roster, jadwal, nilai dan dashboard tersambung ke backend lokal. |
+| Demo | Seluruh modul existing tetap dapat digunakan dalam mode demo. |
+| Integrasi modul lanjutan | Rute backend menampilkan status tertunda. Data mock hanya pada demo. |
+| Lingkungan remote dan perangkat fisik | Menunggu persetujuan atau verifikasi manual. |
+
+
+## Baseline setelah merge
+
+4A/4B memakai adapter backend yang sama untuk akademik dan satu kontrak Auth hasil penggabungan. Demo tetap tersedia. Modul 4C-4F belum diintegrasikan dalam unit merge.
+
+
+## Integrasi PR #3-#6
+
+Notifikasi: backend list, unread, mark one/all, filter dan navigasi. Realtime dan badge backend lintas layar belum tersedia. Surat: backend draft, revisi, review, reject, approve, issue dan preview simulasi. Lampiran aktual serta PDF/download resmi belum tersedia. UKT: tagihan, status dan riwayat mahasiswa baca saja. Server checkout, monitoring UKT admin, gateway sandbox, bukti resmi dan webhook aplikasi masih tertunda.

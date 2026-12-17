@@ -1,4 +1,4 @@
-﻿# Progres KampusOne · 15 Desember 2026
+# Progres KampusOne · 15 Desember 2026
 
 Pengguna menyatakan Stage 1, redesign, 2A, 2B dan 2C selesai. Checklist mengukur bukti teknis pada a8f4a2b terhadap dua instruksi rekonstruksi di docs. Lihat PROJECT_AUDIT.md untuk pemetaan ERD konseptual dan batas pengujian.
 
@@ -188,13 +188,73 @@ Unit fungsi dan Storage selesai. KRS memakai penguncian tabel konservatif, valid
 - [x] Stage 2E · Gate simulasi lulus. Analisis bersih, 58 tes lulus, build Web dan Android debug demo berhasil. Uji Chrome headless tertahan CanvasKit HTTP 404. Perangkat fisik masih pending.
 - [x] Stage 3 · ERD fisik usulan, kamus data, tujuh migrasi, 42 tabel, 41 policy, enam bucket privat, RPC, seed dan panduan integrasi tersedia.
 - [x] Stage 3 · Tes runtime database dari kosong, seed, constraint, isolasi role, SQL Storage dan fungsi transaksi lulus pada PostgreSQL PGlite dengan stub Auth/Storage.
+- [ ] Stage 3 · Verifikasi native Supabase, uji transaksi dua koneksi, dan konfirmasi kebijakan resmi. Status verifikasi parsial.
+- [ ] Stage 4 · Menunggu persetujuan.
+
+### Riwayat kontribusi main sebelum integrasi
+
 - [x] Stage 3 · Verifikasi native Supabase lokal: migrasi dan seed, native_smoke dan native_full, 34 pemeriksaan HTTP Auth/PostgREST/Storage, serta KRS dua koneksi (commit dan rollback) lulus pada 16 Desember 2026.
 - [ ] Stage 3 · Konfirmasi kebijakan resmi kampus (kurikulum, nilai mutu, status akademik, surat, geofence, settlement terlambat) dan uji beban lock KRS. Tidak bisa diselesaikan dari kode.
 - [ ] Stage 4 · Disetujui pengguna pada 16 Desember 2026 dan dikerjakan per unit. Unit Auth, tampilan fitur yang belum terhubung, notifikasi, surat digital dan UKT tahap baca selesai. Repository akademik, dosen dan admin dikerjakan di branch stage-4-integration. Repository fitur lain belum.
 
 Regresi akhir Stage 3 lulus. Analyze bersih, 58/58 tes Flutter lulus, build Web dan APK debug DEMO_MODE=true berhasil, git diff --check bersih. Harness PostgreSQL PGlite lulus ulang.
 
-Verifikasi native Stage 3 lulus pada stack Supabase lokal. Seed diperbaiki agar user seed terbaca GoTrue. Harness PGlite belum dijalankan ulang setelah perubahan seed karena paket PGlite tidak ada lagi di mesin ini. Rincian di HANDOFF.md.
+### Stage 3 Final Verification · Unit 1
+
+Mulai dari branch wisnu bersih. Target stack lokal; uji native dari seed sintetis, HTTP, transaksi paralel, Storage dan regresi tanpa mengubah konfigurasi Flutter. Docker 29.10.2 Linux tersedia setelah menambahkan direktori bin Docker Desktop ke PATH proses. Node 26.8.1, npm 11.19.0 dan CLI 3.6.0 sesuai lock. DO_NOT_TRACK=1 menghindari percobaan tulis telemetry. CLI start sedang berjalan; periksa status layanan dan migrasi berikutnya.
+
+### Stage 3 Final Verification · Checkpoint startup
+
+Image PostgreSQL/Auth/PostgREST/Storage/Realtime telah ditarik. Startup menunggu image tambahan. Suite lokal diperluas pada supabase/tests untuk HTTP Auth/PostgREST/Storage, rollback SQL native, dan contention dengan dua koneksi. Regresi PGlite lulus ulang dengan tambahan skenario. Flutter pub get, gen-l10n, analyze, 58 tes, Web debug demo lulus; APK sedang diproses. Berikutnya pastikan target native segar dan jalankan migrasi, seed dan suite.
+
+### Stage 3 Final Verification · Unit 2
+
+PostgreSQL 17.12, Auth, PostgREST, Storage, Realtime dan Studio berjalan pada Docker. Startup dari volume baru menerapkan tujuh migrasi dan seed. native_catalog.sql menunjukkan 42 tabel ber-RLS, 41 kebijakan, 24 fungsi, 5 trigger dan 6 bucket privat. Publication Realtime tidak berisi tabel KampusOne. CLI 3.6 legacy menerima status tanpa --stack. Reset hanya pada volume fixture lokal yang baru dibuat. Berikutnya jalankan smoke, HTTP dan contention.
+
+### Stage 3 Final Verification · Unit 3 dan 4
+
+Reset CLI 3.6 menargetkan loopback 127.0.0.1:54322 dan lulus. Smoke dan suite transaksi berurutan lulus pada PostgreSQL native. HTTP menemukan seed Auth lama tidak dapat dikelola oleh GoTrue karena instance_id kosong dan timestamp nullable. Seed lokal kini mengisi instance dan field GoTrue yang dibutuhkan tanpa password. Lima akun seed berhasil login, dan akun tanpa profil dibatasi. Runner HTTP kemudian berhenti saat mem-parsing respons 204 RPC void. Parser diperbaiki, seed akan di-reset untuk verifikasi ulang. Source Flutter dan migrasi tetap utuh.
+
+### Stage 3 Final Verification · Unit 5
+
+Runner native lengkap lulus setelah perbaikan seed dan penanganan respons RPC void. Auth lima akun, logout, RLS HTTP, batas mutasi, Storage API (MIME, ukuran, CRUD, signed URL dan expiry), serta tiga contention independen lulus. Realtime service sehat; tidak ada publikasi domain dalam scope Stage 3. Menambahkan smoke baca/tulis HTTP untuk setiap bucket lalu mengulang suite dan membersihkan fixture lokal.
+
+### Stage 3 Final Verification · Unit 6 dan 7
+
+Seluruh suite native lulus ulang dengan smoke HTTP keenam bucket. Reset terakhir memulihkan seed, dengan nol password fixture aktif dan nol objek uji. Stack lokal dibiarkan berjalan. PostgreSQL, Auth, PostgREST, Storage, Realtime dan Studio tersedia. Vector opsional restart karena jalur jaringan Docker log collector tidak terjangkau. Pengujian inti berhasil tanpa mengubah pengaturan Docker.
+
+Perubahan di supabase/seed.sql dan supabase/tests meliputi kompatibilitas fixture GoTrue, katalog, business logic, Auth/Storage HTTP, dan dua koneksi. Runbook ada pada docs/database/SUPABASE_LOCAL_DEVELOPMENT.md. Matriks, audit, keputusan, changelog dan checklist sudah diperbarui. Tidak ada perubahan skema, grant atau policy. Stage 3 terverifikasi native untuk cakupan fondasi. Stage 4 menunggu persetujuan. Untuk mengecek ulang, gunakan runner Node dari panduan pada stack fixture lokal.
+
+Regresi setelah reset akhir lulus. flutter pub get, gen-l10n, analyze, 58/58 tes, build Web dan APK debug DEMO_MODE=true serta git diff --check berhasil. API dan Studio lokal tersedia pada loopback 54321 dan 54323.
+
+## Stage 4A · Gate lokal
+
+Migrasi 008–009 diterapkan. Edge campus-accounts terbukti lewat HTTP dengan role nyata, duplikasi email/identitas, status, dan retry partial yang tidak memiliki profil. Tes Flutter VM koneksi native 2/2 termasuk sesi aplikasi, role, logout, dan isolasi. Analyze bersih. Regresi 59 lulus (58 sebelumnya dan tes key publik), 1 tes native opt-in dijalankan terpisah. Modul belum terintegrasi dikunci pada mode backend. Unit 4B dimulai dengan RPC KRS, nilai dan master, lalu repository akademik/kelas dan UI admin. Browser/perangkat dan build kedua mode diperiksa pada regresi akhir.
+
+## Stage 4B · Unit master, KRS dan nilai
+
+Migrasi 010–013 menambah RPC KRS/grade, master/relasi, FK eksplisit roster dan penawaran semester aktif. Iterasi awal memperbaiki sintaks CASE SQL dan katalog penawaran sebelum draft; RLS roster tetap terpisah dan diuji. Adapter Flutter memakai query PostgREST dengan sesi aktif. HTTP end-to-end dan tes Flutter native lulus untuk account admin, master/kursi/KRS, keputusan admin, roster, jadwal, nilai terkunci dan publikasi, serta data dibaca dari client lain. View backend memblokir modul lanjutan. Berikutnya Stage 3 regression, build keempat target, audit dokumentasi dan smoke browser.
+
+## Stage 4 · Unit verifikasi akhir
+
+Flutter pub get, gen-l10n, analyze, 59 tes reguler dan 2 tes terarah dengan backend lokal lulus. Tes opt-in native dilewati pada suite reguler dan dijalankan lewat runner. Build Web/APK debug untuk demo dan Supabase lokal berhasil. Bundle Web terverifikasi memuat publishable key tanpa nilai secret/service role/JWT secret lokal. ADB tidak menemukan perangkat aktif. Regresi Postgres native Stage 3 dan PGlite lulus. Uji Chrome headless sedang ditelusuri terpisah; build lulus tidak dipakai sebagai bukti runtime interaktif.
+
+## Checkpoint akhir Stage 4A dan 4B
+
+4A dan 4B terverifikasi pada cakupan lokal melalui HTTP, SQL dan adapter Flutter. Chrome headless dengan resource web dibundel lulus untuk pemuatan aplikasi, pemulihan sesi Supabase nyata setelah reload, guard rute admin dari sesi mahasiswa, serta kegagalan dan pemulihan API. Browser memakai sesi fixture yang diterbitkan GoTrue; pengetikan login dan alur klik manual tetap tercantum di checklist. Android debug terbangun pada kedua mode; ADB tidak menemukan perangkat aktif.
+
+Katalog PostgreSQL 17.12 menunjukkan 14 migrasi, 43 tabel ber-RLS, 42 policy, 34 fungsi, 6 trigger dan 6 bucket privat. Aplikasi terintegrasi melalui Edge campus-accounts, repository Auth/Academic/Lecturer/Admin dan dashboard. Fixture sudah dibersihkan. API lokal sehat dan Edge tersedia pada runner lokal. Cara mengulang tersedia pada docs/architecture/STAGE4_LOCAL_INTEGRATION.md. Stage 4C, semua operasi remote, dan penerapan aturan kampus resmi menunggu persetujuan.
+
+## Riwayat historis tim - 10355a5
+
+Lihat [riwayat tim](CHANGELOG.md) untuk verifikasi 001-007 dan Auth sebelum penggabungan.
+
+
+## Merge Stage 4A/4B - terverifikasi
+
+11 konflik selesai dan 18 auto-merge diperiksa. Regresi database, Auth, akademik, Chrome, kedua Web dan kedua APK debug lulus. Tes fisik ADB Reverse pending. Stage 4C/4D menunggu persetujuan.
+
+### Riwayat kontribusi main sebelum integrasi
 
 - [x] Lingkungan · Supabase lokal (kampusone-local) dipilih sebagai backend pengembangan sebelum Stage 4. Tujuh migrasi dan seed terpasang, Auth/PostgREST/Storage lokal menjawab. Perintah pembuat config.json lokal teruji. Setiap anggota memakai config.json sendiri. Supabase remote belum diperiksa.
 - [x] Stage 4 · Auth Supabase: login, profil sesi dari profiles, pemulihan sesi, logout server dan pesan galat ID/EN. Tes adapter, sesi, halaman login dan integrasi lokal lulus. Uji browser terhadap stack lokal lulus. Build APK tertahan instalasi NDK yang tidak lengkap di mesin ini.
@@ -203,3 +263,23 @@ Verifikasi native Stage 3 lulus pada stack Supabase lokal. Seed diperbaiki agar 
 - [x] Stage 4 · Surat digital Supabase: mahasiswa membuat draf, mengubah, mengajukan dan membatalkan surat lewat RPC baru save_letter. Admin meninjau, meminta revisi, menolak, menyetujui dan menerbitkan lewat transition_letter, dan dokumen simulasi dibaca dari issued_letters. Mode demo tetap memakai store mock. Migrasi baru hanya dipasang ke stack lokal. 133 tes lulus, tes lokal dua mahasiswa dan satu admin sementara lulus 3/3, dan uji browser mahasiswa serta admin terhadap stack lokal lulus. Lampiran ditunda.
 - [x] Stage 4 · UKT Supabase tahap baca: halaman Pembayaran UKT membaca tagihan dan riwayat transaksi mahasiswa lewat RLS. Di mode backend, kontrol bayar disembunyikan dan halaman menyatakan pembayaran online belum terhubung. Mode demo tetap memakai store mock. 144 tes lulus, tes lokal dua mahasiswa sementara lulus 4/4 dan uji browser ID/EN terhadap stack lokal lulus. Transaksi lewat fungsi server belum.
 - [x] Stage 4 · E-Learning Supabase (17 Desember 2026, belum di-commit): migrasi 20261217110000_learning_workflows terpasang lokal, repository dan Storage Supabase, halaman serta beranda. analyze bersih, flutter test 170 lulus/19 dilewati, learning_local.ps1 5/5, uji browser ID/EN lulus, sisa data uji 0 termasuk Storage.
+
+## Roadmap hasil integrasi
+
+| Tahap | Status | Cakupan |
+| --- | --- | --- |
+| Stage 1 | Verified | Fondasi proyek, baseline historis |
+| Stage 2 | Verified | Simulasi lintas role, regresi Flutter |
+| Stage 3 | Verified | Fondasi PostgreSQL lokal |
+| Stage 4A | Verified | Auth, sesi, akun admin |
+| Stage 4B | Verified | Master akademik, KRS, enrollment, jadwal, nilai, dashboard |
+| Stage 4C | Mock only | Presensi aplikasi; RPC tersedia, Realtime domain belum |
+| Stage 4D | Mock only | E-Learning aplikasi; bucket privat tersedia |
+| Stage 4E | Partially implemented | Tagihan dan riwayat UKT lokal baca saja. Sandbox menunggu keputusan pengguna |
+| Stage 4F | Partially implemented | Notification Center dan surat lokal; lampiran, PDF/download dan Realtime belum |
+| Stage 4G | Partially implemented | Regresi integrasi lokal tersedia, lintas modul penuh menunggu adapter |
+| Stage 4.5 | Missing | Final UI/UX polishing |
+| Stage 5 | Missing | Final testing dan deployment |
+
+
+Gate integrasi lokal lulus. Enam konflik selesai dan 45 path auto-merge diperiksa. Baseline siap untuk merge commit dan PR setelah persetujuan. Android fisik masih pending.

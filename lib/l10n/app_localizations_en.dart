@@ -1012,4 +1012,104 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teachingToday => 'Teaching today';
+
+  @override
+  String get authNetworkError =>
+      'Could not reach the authentication service. Try again.';
+
+  @override
+  String get authProfileInvalid =>
+      'Academic profile is unavailable or the account is inactive.';
+
+  @override
+  String get authLocalConfigRequired =>
+      'Local Supabase configuration is invalid. Check the URL and public key.';
+
+  @override
+  String get accountCohort => 'Entry year';
+
+  @override
+  String get accountCreate => 'Create account';
+
+  @override
+  String get accountDuplicate => 'Email or academic identifier already exists.';
+
+  @override
+  String get accountEdit => 'Edit account';
+
+  @override
+  String get accountInitialPassword =>
+      'Initial password (at least 12 characters)';
+
+  @override
+  String get accountName => 'Full name';
+
+  @override
+  String get accountProgram => 'Study program';
+
+  @override
+  String get accountRefresh => 'Refresh';
+
+  @override
+  String get accountSave => 'Save';
+
+  @override
+  String get accountDisabled => 'Inactive';
+
+  @override
+  String get accountEnabled => 'Active';
+
+  @override
+  String get noAcademicRecords => 'No academic records yet.';
+
+  @override
+  String academicField(String field) {
+    String _temp0 = intl.Intl.selectLogic(field, {
+      'academic_year_id': 'Academic year',
+      'academic_years': 'Academic years',
+      'active': 'Active',
+      'capacity': 'Capacity',
+      'class_id': 'Class',
+      'class_lecturers': 'Lecturer assignments',
+      'class_schedules': 'Schedules',
+      'code': 'Code',
+      'course_classes': 'Classes',
+      'course_id': 'Course',
+      'course_prerequisites': 'Prerequisites',
+      'courses': 'Courses',
+      'credits': 'Credits',
+      'curricula': 'Curricula',
+      'curriculum_courses': 'Curriculum courses',
+      'curriculum_id': 'Curriculum',
+      'ends_at': 'End time',
+      'ends_on': 'End date',
+      'faculties': 'Faculties',
+      'faculty_id': 'Faculty',
+      'label': 'Label',
+      'lecturer_id': 'Lecturer',
+      'name': 'Name',
+      'prerequisite_id': 'Prerequisite',
+      'program_id': 'Study program',
+      'required': 'Required',
+      'room_id': 'Room',
+      'rooms': 'Rooms',
+      'section': 'Section',
+      'semester_id': 'Semester',
+      'semesters': 'Semesters',
+      'starts_at': 'Start time',
+      'starts_on': 'Start date',
+      'study_programs': 'Study programs',
+      'weekday': 'Day (Monday 1 – Sunday 7)',
+      'other': '$field',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get loginAcademicIdentityMissing =>
+      'The academic identity for this account is incomplete. Contact an administrator.';
+
+  @override
+  String get loginInvalidRole =>
+      'The account role is unsupported. Contact an administrator.';
 }

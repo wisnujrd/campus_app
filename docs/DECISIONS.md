@@ -148,6 +148,23 @@ Unit fungsi dan Storage selesai. KRS memakai penguncian tabel konservatif, valid
 - KRS menggunakan lock konservatif sampai perilaku konkurensi dan beban teruji. Keputusan kampus mengenai kurikulum, nilai mutu, status akademik, penomoran dan legalitas surat, geofence, dan settlement terlambat tetap perlu konfirmasi institusi.
 - PGlite digunakan untuk menguji eksekusi PostgreSQL saat stack native belum tersedia. Pengujian HTTP Supabase dan konkurensi dua koneksi dipertahankan sebagai syarat verifikasi native.
 
+## Stage 3 Final Verification · Konfirmasi kebijakan
+
+| Kebijakan perlu konfirmasi | Perilaku sementara dan lokasi | Dampak Stage 4 |
+| --- | --- | --- |
+| Batas SKS dan periode KRS | Demo 9 SKS dan semester penawaran demo. SQL menyimpan max_credits pada study_plans dan memeriksa saat keputusan. Kebijakan periode pengajuan/perubahan belum dimodelkan sebagai kalender institusi. | Tentukan sumber batas per mahasiswa dan periode sebelum membuka submit KRS nyata. |
+| Prasyarat dan kelulusan | SQL decide_study_plan memerlukan final_grades.passed untuk mata kuliah prasyarat yang terdaftar. | Validasi daftar prasyarat, aturan ekuivalensi, dan ambang lulus sebelum migrasi data resmi. |
+| Konversi angka/huruf, bobot, IPS/IPK | Grade publication menghitung nilai berbobot dan memerlukan jumlah bobot 100. Nilai mutu dan kelulusan dikirim adapter tepercaya. Requirement menetapkan IPS/IPK berbobot SKS. | Konfirmasi skala mutu, aturan mengulang mata kuliah dan pembulatan sebelum publikasi nyata. Bobot per kelas dapat dikonfigurasi. |
+| Presensi dan geofence | Slot 30 detik sudah disepakati. Window berdasarkan waktu server, radius per sesi, kehadiran unik per pertemuan. Seed radius 100 m. | Konfirmasi batas durasi/radius, toleransi akurasi dan prosedur pengecualian. Dapat dikonfigurasi kemudian. Validasi QR dan lokasi tepercaya diperlukan untuk penggunaan nyata. |
+| UKT | Nominal integer dikunci setelah checkout; sukses melalui event tepercaya. Event terlambat melewati expiry ditolak kecuali event expiry. | Tetapkan masa tagihan/checkout, rekonsiliasi, refund, dan settlement terlambat sebelum mengaktifkan gateway. |
+| Surat digital | Workflow verifikasi dan nomor SIM disimpan dalam migrasi verified_events. | Konfirmasi jenis surat, penomoran, pihak penandatangan, dan retensi sebelum menerbitkan surat resmi. |
+
+## Stage 4 · Keputusan pengguna
+
+Gunakan aturan akademik simulasi yang configurable di server, pertahankan histori akademik dan mode demo, dan kerjakan 4A lalu 4B setelah gate. Integrasi menggunakan Supabase lokal terlebih dahulu. Operasi remote dan Stage 4C menunggu persetujuan. Pemilihan gateway sandbox pada Stage 4E. Auth email/password, provisioning mahasiswa dan dosen oleh admin, keputusan KRS oleh admin, QR 30 detik dan geofence tetap menjadi requirement. Client debug hanya menerima anon/publishable key dan endpoint loopback atau alias emulator; remote belum diaktifkan.
+
+## Riwayat historis tim - 10355a5
+
 ## Stage 3 · Verifikasi native · 16 Desember 2026
 
 - psql dijalankan di dalam kontainer supabase_db_kampusone-local karena psql host belum terpasang. Skrip uji menolak berjalan bila API_URL bukan 127.0.0.1, sehingga tidak dapat mengenai Supabase remote.
@@ -170,6 +187,12 @@ Unit fungsi dan Storage selesai. KRS memakai penguncian tabel konservatif, valid
 - sessionEnded hanya meneruskan signedOut saat tidak ada sesi aktif. Alasan: onAuthStateChange GoTrue adalah ReplaySubject yang mengulang event lama ke listener baru.
 - http menjadi dependency langsung untuk menangkap ClientException sebagai galat jaringan. Versinya sama dengan yang sudah terkunci di pubspec.lock.
 - Uji integrasi memakai akun sementara, bukan user seed, dengan password acak lewat environment. Password user seed untuk uji manual diketik pengguna lewat skrip lokal. Alasan: tidak ada password di repo, dokumen atau log, dan uji otomatis tidak menimpa password milik pengguna.
+
+## Keputusan merge Auth
+
+Konfigurasi memakai satu client terinjeksi. AuthMode menentukan demo, backend dan tidak tersedia. Role berasal dari profil aktif dan akses akademik memerlukan NIM atau NIDN. Profil nonaktif dan hilang memakai pesan bersama karena RLS tidak membedakan keduanya. Restore berjalan setelah render awal dan tidak memblokir layar login. Revision guard membatalkan hasil lama dan logout menunggu login yang sedang berjalan sebelum mencabut sesi. Backend lokal Android fisik memakai ADB Reverse dan endpoint loopback dalam build debug.
+
+### Riwayat kontribusi main sebelum integrasi
 
 ## Stage 4 · Tampilan fitur yang belum terhubung · 16 Desember 2026
 
@@ -210,6 +233,12 @@ Unit fungsi dan Storage selesai. KRS memakai penguncian tabel konservatif, valid
 - Riwayat menampilkan semester tagihan, bukan ID tagihan. Alasan: ID tagihan server berupa UUID dan tidak bermakna bagi mahasiswa.
 - Tagihan dan riwayat dimuat lewat FutureProvider tanpa retry otomatis, sama dengan surat dan notifikasi. Alasan: halaman sudah menyediakan Coba lagi.
 - Halaman admin UKT tidak diubah. Alasan: bagian admin dikerjakan di branch stage-4-integration.
+
+
+## Integrasi PR #3-#6
+
+Main menjadi baseline bersama setelah integrasi disetujui. Sinkronkan main, buat feature branch, implementasikan dan uji, commit dan push branch tersebut, ajukan PR ke main, review dan merge, lalu sinkronkan main sebelum fitur baru. Branch rencana: feature/stage4-attendance, feature/stage4-elearning, feature/stage4-payment-gateway, feature/stage4-letters-completion, feature/stage4-notifications-completion, test/stage4-integration, feature/ui-ux-polishing.
+
 ## Stage 4 · E-Learning Supabase · 17 Desember 2026
 
 - Berkas e-learning disimpan langsung oleh klien ke tiga bucket lewat policy Storage per path, didaftarkan lewat RPC register_learning_file dan dibuka lewat signed URL 60 detik. Ini menggantikan keputusan Stage 3 "bucket privat dilayani backend" khusus untuk campus-materials, campus-assignments dan campus-submissions. Avatar, surat dan dokumen terbit tetap backend saja. Alasan: keputusan pengguna; berkas kuliah perlu diunggah dan diunduh tanpa Edge Function.

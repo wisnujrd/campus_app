@@ -7,12 +7,16 @@ class GradeRow {
     this.credits,
     this.semester,
     this.score,
-    this.point,
-  );
+    this.point, {
+    this.publishedPass,
+    this.semesterLabel,
+  });
   final String code, name;
   final int credits, semester;
   final double score, point;
-  bool get passed => FinalGrade.isPassing(score);
+  final bool? publishedPass;
+  final String? semesterLabel;
+  bool get passed => publishedPass ?? FinalGrade.isPassing(score);
   String get letter => !passed
       ? 'E'
       : point >= 4
@@ -41,11 +45,13 @@ class ClassInfo {
     required this.filled,
     required this.isRequired,
     this.prerequisite,
+    this.prerequisites = const [],
   });
   final String classId, code, name, start, end, room, lecturer;
   final int credits, day, capacity, filled;
   final bool isRequired;
   final String? prerequisite;
+  final List<String> prerequisites;
 }
 
 class AcademicData {

@@ -757,3 +757,20 @@ Prodi dalam fakultas.
 - `UNIQUE (code)`
 - `FOREIGN KEY (faculty_id) REFERENCES faculties(id)`
 - `PRIMARY KEY (id)`
+
+## public.academic_policies · Stage 4
+
+Konfigurasi simulasi per semester. FK menggunakan restriksi standar. Akun aktif membaca berdasarkan RLS. Admin mengubah melalui RPC tervalidasi dan audit.
+
+| Kolom | Tipe | NULL | Default atau constraint |
+| --- | --- | --- | --- |
+| semester_id | uuid | Tidak | PK, FK ke semesters.id |
+| max_credits | smallint | Tidak | 9, rentang 1–36 |
+| submission_opens_at | timestamptz | Ya | Awal pengajuan |
+| submission_closes_at | timestamptz | Ya | Setelah atau sama dengan awal |
+| changes_close_at | timestamptz | Ya | Setelah atau sama dengan akhir pengajuan |
+| minimum_pass_score | numeric(5,2) | Tidak | 60, rentang 0–100 |
+| a_score | numeric(5,2) | Tidak | 85, maksimum 100 |
+| a_minus_score | numeric(5,2) | Tidak | 80, rentang 0 sampai a_score |
+
+Stage 4 menambah FK langsung class_enrollments.student_id ke students.id dan class_enrollments.class_id ke course_classes.id untuk embedded query PostgREST. FK majemuk item KRS tetap berlaku.

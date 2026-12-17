@@ -28,6 +28,7 @@ class _GradesPageState extends State<GradesPage> {
       final term = terms.contains(_selected) ? _selected! : terms.reduce(max);
       List<GradeRow> of(int s) =>
           data.grades.where((g) => g.semester == s).toList();
+      String termLabel(int s) => of(s).first.semesterLabel ?? '$s';
       final rows = of(term);
       final credits = data.grades
           .where((g) => g.passed)
@@ -76,7 +77,7 @@ class _GradesPageState extends State<GradesPage> {
                   Row(
                     children: [
                       for (final (label, value) in [
-                        ('${l.ips} · S$term', gpaOf(rows).toStringAsFixed(2)),
+                        ('${l.ips} · ${rows.first.semesterLabel ?? 'S$term'}', gpaOf(rows).toStringAsFixed(2)),
                         (l.totalCredits, '$credits'),
                         (l.classes, '${data.enrolled.length}'),
                       ])
@@ -113,7 +114,7 @@ class _GradesPageState extends State<GradesPage> {
                         children: [
                           SizedBox(
                             width: 96,
-                            child: Text('${l.profileTerm} $s'),
+                            child: Text('${l.profileTerm} ${termLabel(s)}'),
                           ),
                           Expanded(
                             child: LinearProgressIndicator(
@@ -139,7 +140,7 @@ class _GradesPageState extends State<GradesPage> {
                 for (final s in terms.reversed)
                   ChoiceChip(
                     label: Text(
-                      '${l.profileTerm} $s',
+                      '${l.profileTerm} ${termLabel(s)}',
                       style: TextStyle(
                         color: s == term
                             ? Theme.of(context).colorScheme.onPrimary

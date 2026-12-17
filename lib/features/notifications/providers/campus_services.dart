@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 import '../../../core/config/app_config.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../../../shared/providers/mock_database_provider.dart';
@@ -29,8 +28,9 @@ final letterRepositoryProvider = Provider<LetterRepository?>((ref) {
       DemoLetterDocument(),
     );
   }
-  if (ref.watch(authModeProvider) != AuthMode.supabase) return null;
-  return SupabaseLetterRepository(Supabase.instance.client, profile.id, role);
+  final client = ref.watch(supabaseClientProvider);
+  if (client == null) return null;
+  return SupabaseLetterRepository(client, profile.id, role);
 });
 
 /// The visible letter requests, newest first. Pages reload it after a change;
@@ -52,9 +52,10 @@ final notificationRepositoryProvider = Provider<NotificationRepository?>((ref) {
       profile.id,
     );
   }
-  if (ref.watch(authModeProvider) != AuthMode.supabase) return null;
+  final client = ref.watch(supabaseClientProvider);
+  if (client == null) return null;
   return SupabaseNotificationRepository(
-    Supabase.instance.client,
+    client,
     profile.id,
     role,
   );

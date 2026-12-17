@@ -15,6 +15,13 @@ const _email = 'mahasiswa@kampusone.test';
 class _Backend {
   http.Response Function() token = _session;
   Object? profileError;
+  List<Map<String, dynamic>> students = [
+    {
+      'nim': 'NIM-UJI',
+      'entry_year': 2024,
+      'study_programs': {'name': 'Informatika'},
+    },
+  ];
   Object? logoutError;
   List<Map<String, dynamic>> profiles = [
     {
@@ -52,6 +59,8 @@ class _Backend {
       case '/rest/v1/profiles':
         if (profileError case final error?) throw error;
         return _json(profiles, 200);
+      case '/rest/v1/students':
+        return _json(students, 200);
       case '/auth/v1/logout':
         if (logoutError case final error?) throw error;
         return http.Response('', 204);
@@ -127,6 +136,15 @@ void main() {
       expect(backend.client.auth.currentSession, isNotNull);
     });
 
+    test('missing academic identity drops the session', () async {
+      backend.students = [];
+      await expectLater(
+        backend.repository.signIn(_email, 'test-password'),
+        _fails(AuthFailureReason.academicIdentityMissing),
+      );
+      expect(backend.client.auth.currentSession, isNull);
+    });
+
     test('maps each campus role explicitly', () {
       expect(roleFromBackend('student'), UserRole.student);
       expect(roleFromBackend('lecturer'), UserRole.lecturer);
@@ -198,7 +216,7 @@ void main() {
       ];
       await expectLater(
         backend.repository.signIn(_email, 'secret'),
-        _fails(AuthFailureReason.unexpected),
+        _fails(AuthFailureReason.invalidRole),
       );
       expect(backend.client.auth.currentSession, isNull);
     });

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ui.dart';
+import '../../../shared/providers/app_providers.dart';
 import '../../dashboard/providers/dashboard_provider.dart';
 import '../../finance/pages/payment_page.dart';
 import '../../grades/widgets/grade_list.dart';
@@ -17,7 +18,9 @@ class AcademicPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final summary = ref.watch(studentSummaryProvider).asData?.value;
+    final summary = ref.watch(supabaseClientProvider) == null
+        ? ref.watch(studentSummaryProvider).asData?.value
+        : null;
     final l = AppLocalizations.of(context);
     final services = [
       (Icons.fact_check_outlined, l.studyPlan, '/study-plan'),
