@@ -268,3 +268,9 @@ Regresi integrasi PR #3-#6 lulus pada 15 migrasi lokal, 148 tes reguler, seluruh
 PR #7 mengintegrasikan baseline tim. Ditambahkan satu migrasi presensi, repository Supabase, QR server dan proyektor, metadata GPS, rekap, Realtime dengan polling, pesan ID/EN dan tes native/Flutter. Runner native lulus setelah upgrade dan fresh fixture: 16 migrasi, 44 tabel ber-RLS, 42 policies, 42 fungsi, 6 trigger, 6 bucket privat, dan 2 tabel publikasi domain.
 
 Smoke Chrome mendeteksi gate /attendance pada allowlist backend. Setelah perbaikan dan build ulang, rute presensi memakai Supabase lokal dan rute tim tetap lulus. Flutter analyze bersih, 151 reguler dan 16 opt-in lulus, empat build debug lulus, pemindaian artefak bersih. Pengujian fisik menunggu HP terotorisasi.
+
+## 17 Des 2026 · E-Learning backend (T03)
+- Tambah workflow E-Learning Supabase: RPC simpan/hapus item, tandai materi, kumpul tugas dan nilai, plus akses metadata lampiran lewat RLS.
+- Tambah Edge Function `campus-files` untuk signed upload/download bucket privat.
+- Sambungkan halaman E-Learning ke antarmuka async dengan adapter Supabase dan pembungkus demo tetap.
+- Tambah tes integration lokal E-Learning dan skrip penyiapan/pembersihannya.

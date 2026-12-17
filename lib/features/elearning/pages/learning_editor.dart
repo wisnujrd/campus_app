@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/learning.dart';
-import '../repositories/learning_repository.dart';
+import '../repositories/elearning_repository.dart';
 import '../services/learning_storage.dart';
 
 String kindLabel(AppLocalizations l, LearningKind kind) => switch (kind) {
@@ -22,6 +22,24 @@ Future<LearningFile?> chooseLearningFile(LearningStorage storage) async {
   return file == null ? null : storage.stage(file.name, await file.length());
 }
 
+Future<LearningUpload?> chooseLearningUpload(LearningStorage storage) async {
+  final file = await openFile();
+  if (file == null) return null;
+  final name = file.name.trim();
+  if (name.isEmpty) throw LearningIssue.invalid;
+  final bytes = await file.readAsBytes();
+  if (bytes.isEmpty || bytes.length > MockLearningStorage.maxBytes) {
+    throw LearningIssue.invalid;
+  }
+  storage.stage(name, bytes.length);
+  return LearningUpload(
+    name: name,
+    size: bytes.length,
+    bytes: bytes,
+    mediaType: file.mimeType,
+  );
+}
+
 class LearningEditor extends StatefulWidget {
   const LearningEditor(
     this.course,
@@ -33,7 +51,7 @@ class LearningEditor extends StatefulWidget {
   });
   final LearningClass course;
   final LearningKind kind;
-  final LearningRepository repo;
+  final ElearningRepository repo;
   final LearningStorage storage;
   final LearningItem? original;
   @override
@@ -55,8 +73,9 @@ class _LearningEditorState extends State<LearningEditor> {
       widget.repo.now().add(const Duration(days: 7));
   late bool published = widget.original?.published ?? true;
   late MaterialKind format = widget.original?.format ?? MaterialKind.text;
-  late LearningFile? attachment = widget.original?.attachment;
+  LearningUpload? upload;
   bool error = false;
+  bool saving = false;
   @override
   void dispose() {
     for (final c in [title, body, url, maximum]) {
@@ -152,19 +171,30 @@ class _LearningEditorState extends State<LearningEditor> {
               TextButton.icon(
                 icon: const Icon(Icons.attach_file),
                 label: Text(l.learnAttachment),
-                onPressed: () async {
-                  try {
-                    final file = await chooseLearningFile(widget.storage);
-                    if (file != null && mounted) {
-                      setState(() => attachment = file);
-                    }
-                  } catch (_) {
-                    if (mounted) setState(() => error = true);
-                  }
-                },
+                onPressed: saving
+                    ? null
+                    : () async {
+                        try {
+                          final file = await chooseLearningUpload(
+                            widget.storage,
+                          );
+                          if (file != null && mounted) {
+                            setState(() => upload = file);
+                          }
+                        } catch (_) {
+                          if (mounted) setState(() => error = true);
+                        }
+                      },
               ),
-              if (attachment != null)
-                Text(widget.storage.describe(attachment!)),
+              if (upload != null)
+                Text(
+                  widget.storage.describe((
+                    name: upload!.name,
+                    size: upload!.size,
+                  )),
+                )
+              else if (widget.original?.attachment != null)
+                Text(widget.storage.describe(widget.original!.attachment!)),
             ],
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -186,34 +216,56 @@ class _LearningEditorState extends State<LearningEditor> {
           child: Text(l.cancel),
         ),
         FilledButton(
-          onPressed: () {
-            try {
-              final external =
-                  format == MaterialKind.link || format == MaterialKind.video;
-              widget.repo.save(
-                LearningItem(
-                  id: widget.original?.id ?? '',
-                  classId: widget.course.id,
-                  kind: widget.kind,
-                  meeting: meeting,
-                  title: title.text,
-                  body: body.text,
-                  updated: widget.repo.now(),
-                  format: format,
-                  attachment: attachment,
-                  published: published,
-                  url: external ? Uri.tryParse(url.text.trim()) : null,
-                  deadline: widget.kind == LearningKind.assignment
-                      ? deadline
-                      : null,
-                  maximum: double.tryParse(maximum.text) ?? double.nan,
-                ),
-              );
-              Navigator.pop(context, true);
-            } on LearningIssue {
-              setState(() => error = true);
-            }
-          },
+          onPressed: saving
+              ? null
+              : () async {
+                  setState(() {
+                    saving = true;
+                    error = false;
+                  });
+                  try {
+                    final external =
+                        widget.kind == LearningKind.material &&
+                        (format == MaterialKind.link ||
+                            format == MaterialKind.video);
+                    await widget.repo.save(
+                      LearningItem(
+                        id: widget.original?.id ?? '',
+                        classId: widget.course.id,
+                        kind: widget.kind,
+                        meeting: meeting,
+                        title: title.text,
+                        body: body.text,
+                        updated: widget.repo.now(),
+                        format: format,
+                        attachment: widget.original?.attachment,
+                        attachmentId: widget.original?.attachmentId,
+                        published: published,
+                        url: external ? Uri.tryParse(url.text.trim()) : null,
+                        deadline: widget.kind == LearningKind.assignment
+                            ? deadline
+                            : null,
+                        maximum: double.tryParse(maximum.text) ?? double.nan,
+                      ),
+                      upload: upload,
+                    );
+                    if (context.mounted) Navigator.pop(context, true);
+                  } on LearningIssue {
+                    if (mounted) {
+                      setState(() {
+                        saving = false;
+                        error = true;
+                      });
+                    }
+                  } catch (_) {
+                    if (mounted) {
+                      setState(() {
+                        saving = false;
+                        error = true;
+                      });
+                    }
+                  }
+                },
           child: Text(l.save),
         ),
       ],

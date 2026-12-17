@@ -7,6 +7,8 @@ import '../../features/administration/pages/letter_page.dart';
 import '../../features/notifications/pages/notification_page.dart';
 import '../../features/admin/pages/admin_page.dart';
 import '../../features/admin/pages/backend_accounts_page.dart';
+import '../../features/admin/pages/backend_announcements_page.dart';
+import '../../features/admin/pages/backend_billing_page.dart';
 import '../../features/admin/pages/backend_master_page.dart';
 import '../../features/admin/pages/backend_monitor_page.dart';
 import '../../features/admin/pages/backend_plans_page.dart';
@@ -64,6 +66,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   const BackendMasterPage(),
                 '/admin/plans' when backend && role == UserRole.admin =>
                   const BackendPlansPage(),
+                '/admin/billing' when backend && role == UserRole.admin =>
+                  const BackendBillingPage(),
+                '/admin/announcements' when backend && role == UserRole.admin =>
+                  const BackendAnnouncementsPage(),
                 '/admin/monitor' when backend && role == UserRole.admin =>
                   const BackendMonitorPage(),
                 '/dashboard' when backend => const BackendAcademicDashboard(),
@@ -77,6 +83,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                           '/classes',
                           '/grades',
                           '/academic',
+                          '/elearning',
                           '/finance',
                           '/administration',
                           '/notifications',

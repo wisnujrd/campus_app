@@ -1,7 +1,9 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:campus_app/features/administration/models/letter.dart';
 import 'package:campus_app/features/administration/repositories/supabase_letter_repository.dart';
+import 'package:campus_app/features/elearning/models/learning.dart';
 import 'package:campus_app/features/notifications/models/campus_notice.dart';
 import 'package:campus_app/features/notifications/repositories/supabase_notification_repository.dart';
 import 'package:campus_app/shared/models/user_role.dart';
@@ -63,12 +65,25 @@ void main() {
         '  Beasiswa  ',
         'Kantor beasiswa',
         null,
+        upload: LearningUpload(
+          name: 'bukti.pdf',
+          size: 15,
+          bytes: Uint8List.fromList('%PDF-1.4 bukti'.codeUnits),
+          mediaType: 'application/pdf',
+        ),
       );
       expect(draft.status, LetterStatus.draft);
       expect(draft.purpose, 'Beasiswa');
       expect(draft.nim, env['KAMPUSONE_LETTER_A_NIM']);
       expect(draft.name, 'Uji Surat A');
       expect(draft.program, 'Teknik Informatika');
+      expect(draft.attachment?.name, 'bukti.pdf');
+      expect(draft.attachmentId, isNotNull);
+      expect(await a.fileUrl(draft.attachmentId!), isNotNull);
+      await expectLater(
+        b.fileUrl(draft.attachmentId!),
+        throwsA(LetterIssue.access),
+      );
 
       // Another student can neither see nor change it.
       expect(await b.list(), isEmpty);
@@ -138,12 +153,23 @@ void main() {
       await admin.transition(draft.id, LetterStatus.review);
       await admin.transition(draft.id, LetterStatus.approved);
       await expectLater(a.document(draft.id), throwsA(LetterIssue.transition));
-      await admin.transition(draft.id, LetterStatus.issued);
+      await admin.transition(
+        draft.id,
+        LetterStatus.issued,
+        upload: LearningUpload(
+          name: 'surat-terbit.pdf',
+          size: 18,
+          bytes: Uint8List.fromList('%PDF-1.4 surat terbit'.codeUnits),
+          mediaType: 'application/pdf',
+        ),
+      );
       expect(await a.document(draft.id), 'SIM/${draft.id}');
       expect(await admin.document(draft.id), 'SIM/${draft.id}');
 
       final issued = (await a.list()).single;
       expect(issued.status, LetterStatus.issued);
+      expect(issued.issuedAttachmentId, isNotNull);
+      expect(await a.fileUrl(issued.issuedAttachmentId!), isNotNull);
       expect(issued.extra, 'Kantor beasiswa pusat');
       expect(issued.steps.map((s) => s.status), [
         LetterStatus.draft,

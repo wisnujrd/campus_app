@@ -51,7 +51,7 @@ void main() {
         profile('A'),
         DateTime.now,
       );
-      expect(a.transactions, isFalse);
+      expect(a.transactions, isTrue);
 
       final bills = await a.bills();
       expect(bills.map((b) => b.semesterId), ['sm-6', 'sm-5']);
@@ -134,6 +134,45 @@ void main() {
       ).bills()).single;
       expect(again.status, 'unpaid');
       expect(again.totalAmount, 5000000);
+    });
+
+    test('a student starts, checks and cancels own transactions', () async {
+      final a = SupabasePaymentRepository(
+        await signIn('A'),
+        profile('A'),
+        DateTime.now,
+      );
+      final bills = await a.bills();
+      final unpaid = bills.firstWhere((bill) => bill.status == 'unpaid');
+      final paid = bills.firstWhere((bill) => bill.status == 'paid');
+      await expectLater(
+        a.start(paid.id, Method.va),
+        throwsA(PaymentIssue.paid),
+      );
+
+      final created = await a.start(unpaid.id, Method.qris);
+      expect(created.status, PaymentStatus.pending);
+      expect(created.billId, unpaid.id);
+      final same = await a.start(unpaid.id, Method.va);
+      expect(same.id, created.id);
+      expect((await a.check(created.id)).status, PaymentStatus.pending);
+      final cancelled = await a.cancel(created.id);
+      expect(cancelled.status, PaymentStatus.cancelled);
+      // Repeating the action is idempotent and reports the final status.
+      expect((await a.cancel(created.id)).status, PaymentStatus.cancelled);
+
+      final b = SupabasePaymentRepository(
+        await signIn('B'),
+        profile('B'),
+        DateTime.now,
+      );
+      final bBill = (await b.bills()).single;
+      final bPending = (await b.history()).single;
+      await expectLater(
+        a.start(bBill.id, Method.va),
+        throwsA(PaymentIssue.forbidden),
+      );
+      await expectLater(a.cancel(bPending.id), throwsA(PaymentIssue.forbidden));
     });
 
     test('a client without a session reads nothing', () async {

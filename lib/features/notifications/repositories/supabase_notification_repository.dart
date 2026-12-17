@@ -27,6 +27,13 @@ class SupabaseNotificationRepository implements NotificationRepository {
 
   @override
   Future<List<CampusNotice>> list() async {
+    if (role == UserRole.student) {
+      try {
+        await _client.rpc<int>('sync_my_deadline_notices').timeout(_timeout);
+      } catch (_) {
+        // The inbox still works when a deadline sync is unavailable.
+      }
+    }
     final rows = await _client
         .from('notifications')
         .select(_columns)

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../shared/models/user_role.dart';
+import '../../elearning/models/learning.dart';
 import '../models/letter.dart';
 import 'letter_repository.dart';
 
@@ -22,11 +23,13 @@ class SupabaseLetterRepository implements LetterRepository {
   static const _timeout = Duration(seconds: 20);
   static const _columns =
       'id,student_id,type_code,purpose,extra,status,identity_snapshot,'
-      'created_at,updated_at,letter_status_history(status,note,changed_at)';
+      'attachment_id,created_at,updated_at,'
+      'attachment_objects!letter_requests_attachment_id_fkey(filename,size_bytes),'
+      'issued_letters(serial_number,attachment_id,attachment_objects!issued_letters_attachment_id_fkey(filename,size_bytes)),'
+      'letter_status_history(status,note,changed_at)';
 
-  /// Uploads to Storage are a later unit.
   @override
-  bool get attachments => false;
+  bool get attachments => role == UserRole.student;
 
   @override
   Future<String> studentNumber() => _guard(() async {
@@ -71,11 +74,15 @@ class SupabaseLetterRepository implements LetterRepository {
     ({String name, int size})? file, {
     String? id,
     bool submit = false,
+    LearningUpload? upload,
   }) => _guard(() async {
     if (role != UserRole.student) throw LetterIssue.access;
     if (file != null || !validLetterText(purpose) || !validLetterText(extra)) {
       throw LetterIssue.invalid;
     }
+    final attachment = upload == null
+        ? null
+        : await _upload(upload, 'campus-letter-input');
     final saved = await _client
         .rpc<String>(
           'save_letter',
@@ -85,6 +92,7 @@ class SupabaseLetterRepository implements LetterRepository {
             'letter_purpose': purpose.trim(),
             'letter_extra': extra.trim(),
             'submit': submit,
+            'attachment': attachment,
           },
         )
         .timeout(_timeout);
@@ -96,17 +104,28 @@ class SupabaseLetterRepository implements LetterRepository {
     String id,
     LetterStatus target, {
     String note = '',
+    LearningUpload? upload,
   }) => _guard(() async {
     if ((target == LetterStatus.rejected || target == LetterStatus.revision) &&
         note.trim().isEmpty) {
       throw LetterIssue.invalid;
     }
-    await _client
-        .rpc<void>(
-          'transition_letter',
-          params: {'request': id, 'target': target.name, 'note': note.trim()},
-        )
-        .timeout(_timeout);
+    if (target == LetterStatus.issued && upload != null) {
+      final attachment = await _upload(upload, 'campus-issued');
+      await _client
+          .rpc<void>(
+            'issue_letter_with_attachment',
+            params: {'request': id, 'attachment': attachment},
+          )
+          .timeout(_timeout);
+    } else {
+      await _client
+          .rpc<void>(
+            'transition_letter',
+            params: {'request': id, 'target': target.name, 'note': note.trim()},
+          )
+          .timeout(_timeout);
+    }
   });
 
   @override
@@ -121,6 +140,69 @@ class SupabaseLetterRepository implements LetterRepository {
     return row['serial_number'] as String;
   });
 
+  @override
+  Future<String?> fileUrl(String attachmentId) => _guard(() async {
+    final response = await _client.functions
+        .invoke(
+          'campus-files',
+          body: {'operation': 'sign_download', 'attachment_id': attachmentId},
+        )
+        .timeout(_timeout);
+    final data = response.data;
+    final map = data is Map ? data : null;
+    final url = map?['url'];
+    if (url is! String || url.isEmpty) throw LetterIssue.invalid;
+    return url;
+  });
+
+  Future<String> _upload(LearningUpload upload, String bucket) async {
+    if (upload.bytes.isEmpty || upload.bytes.length > 10 * 1024 * 1024) {
+      throw LetterIssue.invalid;
+    }
+    final mediaType = upload.mediaType ?? _mediaType(upload.name);
+    final response = await _client.functions
+        .invoke(
+          'campus-files',
+          body: {
+            'operation': 'prepare_upload',
+            'bucket': bucket,
+            'filename': upload.name,
+            'media_type': mediaType,
+            'size': upload.bytes.length,
+          },
+        )
+        .timeout(_timeout);
+    final data = response.data;
+    final prepared = data is Map ? data : null;
+    final path = prepared?['path'];
+    final token = prepared?['token'];
+    final bucketName = prepared?['bucket'];
+    if (path is! String || token is! String || bucketName is! String) {
+      throw LetterIssue.invalid;
+    }
+    await _client.storage
+        .from(bucketName)
+        .uploadBinaryToSignedUrl(
+          path,
+          token,
+          upload.bytes,
+          FileOptions(contentType: mediaType, cacheControl: '60'),
+        )
+        .timeout(_timeout);
+    return _client
+        .rpc<String>(
+          'register_my_attachment',
+          params: {
+            'target_bucket': bucketName,
+            'target_path': path,
+            'target_filename': upload.name,
+            'target_media_type': mediaType,
+            'target_size': upload.bytes.length,
+          },
+        )
+        .timeout(_timeout);
+  }
+
   /// Turns the server's refusals into the app's letter issues.
   Future<T> _guard<T>(Future<T> Function() run) async {
     try {
@@ -130,6 +212,14 @@ class SupabaseLetterRepository implements LetterRepository {
       rethrow;
     }
   }
+}
+
+String _mediaType(String name) {
+  final lower = name.toLowerCase();
+  if (lower.endsWith('.pdf')) return 'application/pdf';
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+  return 'application/octet-stream';
 }
 
 /// The issue behind a refusal from save_letter or transition_letter.
@@ -152,6 +242,11 @@ LetterRequest? letterFromRow(Map<String, dynamic> row) {
       identity is Map && identity[key] is String ? identity[key] as String : '';
   DateTime time(Object? value) => DateTime.parse(value as String).toLocal();
   final history = row['letter_status_history'];
+  final attachment = row['attachment_objects'];
+  final issued = row['issued_letters'];
+  final issuedRow = issued is List && issued.isNotEmpty && issued.first is Map
+      ? issued.first as Map
+      : null;
   final steps = <LetterStep>[
     if (history is List)
       for (final step in history.whereType<Map<String, dynamic>>())
@@ -185,7 +280,16 @@ LetterRequest? letterFromRow(Map<String, dynamic> row) {
     type,
     row['purpose'] as String,
     row['extra'] as String,
-    null,
+    attachment is Map &&
+            attachment['filename'] is String &&
+            attachment['size_bytes'] is num
+        ? (
+            name: attachment['filename'] as String,
+            size: (attachment['size_bytes'] as num).toInt(),
+          )
+        : null,
     List.unmodifiable(steps),
+    attachmentId: row['attachment_id'] as String?,
+    issuedAttachmentId: issuedRow?['attachment_id'] as String?,
   );
 }

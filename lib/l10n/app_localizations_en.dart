@@ -79,7 +79,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminInactive => 'Inactive';
 
   @override
+  String get adminWithdrawn => 'Withdrawn';
+
+  @override
   String get adminAmount => 'Amount in rupiah';
+
+  @override
+  String get adminBillingNote =>
+      'Settling transactions on this page is an admin simulation. No real payment gateway is connected.';
+
+  @override
+  String get adminMarkPaid => 'Mark paid (simulation)';
+
+  @override
+  String get adminMarkFailed => 'Mark failed';
+
+  @override
+  String get adminMarkCancelled => 'Cancel transaction';
+
+  @override
+  String get adminSettleConfirm => 'Apply this status to the transaction?';
 
   @override
   String get adminConfirm => 'Confirm administrative action';
@@ -345,6 +364,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get learnMockFile => 'Demo mode · Only file metadata is stored.';
 
   @override
+  String get learnOpenAttachment => 'Open attachment';
+
+  @override
+  String get learnStoredFile => 'File is stored in private storage.';
+
+  @override
+  String get learnUploading => 'Uploading…';
+
+  @override
   String get learnError =>
       'Check the fields or class access. Demo files are limited to 10 MiB.';
 
@@ -457,7 +485,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payServer =>
-      'Bills from campus records. Online payment is not connected to the server yet.';
+      'Bills and transactions are processed by the campus server. A real payment gateway is not connected.';
+
+  @override
+  String get payServerHelp =>
+      'The reference is issued by the server. The final status waits for admin verification in the local simulation.';
+
+  @override
+  String get payCreate => 'Create the payment transaction?';
 
   @override
   String get attProject => 'Projector mode';

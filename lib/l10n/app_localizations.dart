@@ -236,11 +236,47 @@ abstract class AppLocalizations {
   /// **'Nonaktif'**
   String get adminInactive;
 
+  /// No description provided for @adminWithdrawn.
+  ///
+  /// In id, this message translates to:
+  /// **'Ditarik'**
+  String get adminWithdrawn;
+
   /// No description provided for @adminAmount.
   ///
   /// In id, this message translates to:
   /// **'Nominal rupiah'**
   String get adminAmount;
+
+  /// No description provided for @adminBillingNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Penyelesaian transaksi di halaman ini adalah simulasi admin. Gateway pembayaran asli belum terhubung.'**
+  String get adminBillingNote;
+
+  /// No description provided for @adminMarkPaid.
+  ///
+  /// In id, this message translates to:
+  /// **'Tandai lunas (simulasi)'**
+  String get adminMarkPaid;
+
+  /// No description provided for @adminMarkFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Tandai gagal'**
+  String get adminMarkFailed;
+
+  /// No description provided for @adminMarkCancelled.
+  ///
+  /// In id, this message translates to:
+  /// **'Batalkan transaksi'**
+  String get adminMarkCancelled;
+
+  /// No description provided for @adminSettleConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Terapkan status ini ke transaksi?'**
+  String get adminSettleConfirm;
 
   /// No description provided for @adminConfirm.
   ///
@@ -764,6 +800,24 @@ abstract class AppLocalizations {
   /// **'Mode demo · Hanya metadata file tersimpan.'**
   String get learnMockFile;
 
+  /// No description provided for @learnOpenAttachment.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka lampiran'**
+  String get learnOpenAttachment;
+
+  /// No description provided for @learnStoredFile.
+  ///
+  /// In id, this message translates to:
+  /// **'File tersimpan di penyimpanan privat.'**
+  String get learnStoredFile;
+
+  /// No description provided for @learnUploading.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengunggah…'**
+  String get learnUploading;
+
   /// No description provided for @learnError.
   ///
   /// In id, this message translates to:
@@ -977,8 +1031,20 @@ abstract class AppLocalizations {
   /// No description provided for @payServer.
   ///
   /// In id, this message translates to:
-  /// **'Tagihan dari data kampus. Pembayaran online belum terhubung ke server.'**
+  /// **'Tagihan dan transaksi diproses server kampus. Gateway pembayaran asli belum terhubung.'**
   String get payServer;
+
+  /// No description provided for @payServerHelp.
+  ///
+  /// In id, this message translates to:
+  /// **'Referensi dibuat server. Status akhir menunggu verifikasi admin pada simulasi lokal.'**
+  String get payServerHelp;
+
+  /// No description provided for @payCreate.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat transaksi pembayaran?'**
+  String get payCreate;
 
   /// No description provided for @attProject.
   ///

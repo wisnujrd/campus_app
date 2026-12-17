@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 enum LearningKind { material, assignment, announcement }
 
 enum MaterialKind { text, document, link, video }
@@ -5,6 +7,20 @@ enum MaterialKind { text, document, link, video }
 enum LearningIssue implements Exception { forbidden, invalid, deadline, graded }
 
 typedef LearningFile = ({String name, int size});
+
+class LearningUpload {
+  const LearningUpload({
+    required this.name,
+    required this.size,
+    required this.bytes,
+    this.mediaType,
+  });
+  final String name;
+  final int size;
+  final Uint8List bytes;
+  final String? mediaType;
+}
+
 typedef LearningClass = ({
   String id,
   String title,
@@ -26,6 +42,7 @@ class LearningItem {
     this.published = true,
     this.format = MaterialKind.text,
     this.attachment,
+    this.attachmentId,
     this.url,
     this.deadline,
     this.maximum = 100,
@@ -37,6 +54,7 @@ class LearningItem {
   final bool published;
   final MaterialKind format;
   final LearningFile? attachment;
+  final String? attachmentId;
   final Uri? url;
   final DateTime? deadline;
   final double maximum;
@@ -50,12 +68,14 @@ class Submission {
     this.time, {
     this.score,
     this.feedback,
+    this.attachmentId,
   });
   final String itemId, enrollmentId;
   final LearningFile file;
   final DateTime time;
   final double? score;
   final String? feedback;
+  final String? attachmentId;
 }
 
 typedef SubmissionRow = ({String id, String name, Submission? submission});

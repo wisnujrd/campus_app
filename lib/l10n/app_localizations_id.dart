@@ -78,7 +78,26 @@ class AppLocalizationsId extends AppLocalizations {
   String get adminInactive => 'Nonaktif';
 
   @override
+  String get adminWithdrawn => 'Ditarik';
+
+  @override
   String get adminAmount => 'Nominal rupiah';
+
+  @override
+  String get adminBillingNote =>
+      'Penyelesaian transaksi di halaman ini adalah simulasi admin. Gateway pembayaran asli belum terhubung.';
+
+  @override
+  String get adminMarkPaid => 'Tandai lunas (simulasi)';
+
+  @override
+  String get adminMarkFailed => 'Tandai gagal';
+
+  @override
+  String get adminMarkCancelled => 'Batalkan transaksi';
+
+  @override
+  String get adminSettleConfirm => 'Terapkan status ini ke transaksi?';
 
   @override
   String get adminConfirm => 'Konfirmasi tindakan administratif';
@@ -343,6 +362,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get learnMockFile => 'Mode demo · Hanya metadata file tersimpan.';
 
   @override
+  String get learnOpenAttachment => 'Buka lampiran';
+
+  @override
+  String get learnStoredFile => 'File tersimpan di penyimpanan privat.';
+
+  @override
+  String get learnUploading => 'Mengunggah…';
+
+  @override
   String get learnError =>
       'Periksa isian atau akses kelas. File demo maksimal 10 MiB.';
 
@@ -455,7 +483,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get payServer =>
-      'Tagihan dari data kampus. Pembayaran online belum terhubung ke server.';
+      'Tagihan dan transaksi diproses server kampus. Gateway pembayaran asli belum terhubung.';
+
+  @override
+  String get payServerHelp =>
+      'Referensi dibuat server. Status akhir menunggu verifikasi admin pada simulasi lokal.';
+
+  @override
+  String get payCreate => 'Buat transaksi pembayaran?';
 
   @override
   String get attProject => 'Mode proyektor';

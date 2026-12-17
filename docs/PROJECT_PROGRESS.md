@@ -293,3 +293,5 @@ Gate integrasi lokal lulus. Enam konflik selesai dan 45 path auto-merge diperiks
 - [ ] Penerimaan fisik HP/laptop bersama pengguna. Commit dan push branch fitur diizinkan setelah pengujian otomatis.
 
 - Smoke Chrome menemukan gate rute presensi dari baseline tim. Allowlist backend diperbarui khusus /attendance; build lokal dan smoke diulang.
+
+- 17 Des 2026 · T03 E-Learning backend: RPC tervalidasi untuk materi/tugas/pengumuman, progres, pengumpulan, penilaian dan hapus; metadata lampiran dengan RLS; Edge Function `campus-files` untuk unggah/unduh bertanda tangan; adapter Supabase dan halaman async. Tes integration lokal 2/2 lulus dan pembersihan 0 baris tersisa.

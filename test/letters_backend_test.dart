@@ -3,6 +3,7 @@ import 'package:campus_app/features/administration/pages/letter_page.dart';
 import 'package:campus_app/features/administration/repositories/letter_repository.dart';
 import 'package:campus_app/features/administration/repositories/supabase_letter_repository.dart';
 import 'package:campus_app/features/auth/repositories/auth_repository.dart';
+import 'package:campus_app/features/elearning/models/learning.dart';
 import 'package:campus_app/features/notifications/providers/campus_services.dart';
 import 'package:campus_app/l10n/app_localizations.dart';
 import 'package:campus_app/shared/models/entities.dart';
@@ -108,6 +109,7 @@ class _FakeLetters implements LetterRepository {
     ({String name, int size})? file, {
     String? id,
     bool submit = false,
+    LearningUpload? upload,
   }) async {
     if (saveError case final error?) throw error;
     saved.add((purpose: purpose, id: id, submit: submit));
@@ -136,7 +138,11 @@ class _FakeLetters implements LetterRepository {
     String id,
     LetterStatus target, {
     String note = '',
+    LearningUpload? upload,
   }) async => moved.add((id, target, note));
+
+  @override
+  Future<String?> fileUrl(String attachmentId) async => null;
 
   @override
   Future<String> document(String id) async => 'SIM/$id';
@@ -233,7 +239,7 @@ void main() {
         _student,
         UserRole.student,
       );
-      expect(student.attachments, isFalse);
+      expect(student.attachments, isTrue);
       await expectLater(
         student.save(LetterType.active, ' ', 'Kantor', null),
         throwsA(LetterIssue.invalid),

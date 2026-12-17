@@ -22,7 +22,13 @@
   "adminDisable": "Nonaktifkan",
   "adminEnable": "Aktifkan",
   "adminInactive": "Nonaktif",
+  "adminWithdrawn": "Ditarik",
   "adminAmount": "Nominal rupiah",
+  "adminBillingNote": "Penyelesaian transaksi di halaman ini adalah simulasi admin. Gateway pembayaran asli belum terhubung.",
+  "adminMarkPaid": "Tandai lunas (simulasi)",
+  "adminMarkFailed": "Tandai gagal",
+  "adminMarkCancelled": "Batalkan transaksi",
+  "adminSettleConfirm": "Terapkan status ini ke transaksi?",
   "adminConfirm": "Konfirmasi tindakan administratif",
   "adminValidation": "Validasi ulang saat persetujuan",
   "adminFilter": "Cari nama, kode atau status",
@@ -110,6 +116,9 @@
   "learnText": "Teks",
   "learnDownload": "Simulasikan unduhan",
   "learnMockFile": "Mode demo · Hanya metadata file tersimpan.",
+  "learnOpenAttachment": "Buka lampiran",
+  "learnStoredFile": "File tersimpan di penyimpanan privat.",
+  "learnUploading": "Mengunggah…",
   "learnError": "Periksa isian atau akses kelas. File demo maksimal 10 MiB.",
   "learnDelete": "Hapus item ini?",
   "learnAll": "Semua kelas",
@@ -145,7 +154,9 @@
   "payQrHelp": "QRIS ini berupa simulasi alur. Jalankan kontrol demo untuk menyelesaikannya.",
   "payError": "Transaksi tidak tersedia atau statusnya sudah berubah.",
   "payNoHistory": "Belum ada transaksi.",
-  "payServer": "Tagihan dari data kampus. Pembayaran online belum terhubung ke server.",
+  "payServer": "Tagihan dan transaksi diproses server kampus. Gateway pembayaran asli belum terhubung.",
+  "payServerHelp": "Referensi dibuat server. Status akhir menunggu verifikasi admin pada simulasi lokal.",
+  "payCreate": "Buat transaksi pembayaran?",
   "attProject": "Mode proyektor",
   "attExitProject": "Keluar dari mode proyektor",
   "attBackend": "Presensi tersinkronisasi melalui Supabase.",
@@ -330,10 +341,9 @@
   "savedOk": "Tersimpan.",
   "publishedOk": "Nilai dipublikasikan.",
   "teachingToday": "Mengajar Hari Ini",
-
-    "authNetworkError":  "Koneksi ke layanan autentikasi gagal. Coba lagi.",
-    "authProfileInvalid":  "Profil akademik tidak tersedia atau akun nonaktif.",
-    "authLocalConfigRequired":  "Konfigurasi Supabase lokal tidak valid. Periksa URL dan key publik.",
+  "authNetworkError": "Koneksi ke layanan autentikasi gagal. Coba lagi.",
+  "authProfileInvalid": "Profil akademik tidak tersedia atau akun nonaktif.",
+  "authLocalConfigRequired": "Konfigurasi Supabase lokal tidak valid. Periksa URL dan key publik.",
   "accountCohort": "Tahun masuk",
   "accountCreate": "Buat akun",
   "accountDuplicate": "Email atau identitas akademik sudah terdaftar.",
@@ -347,7 +357,13 @@
   "accountEnabled": "Aktif",
   "noAcademicRecords": "Belum ada data akademik.",
   "academicField": "{field, select, academic_year_id {Tahun akademik} academic_years {Tahun akademik} active {Aktif} capacity {Kapasitas} class_id {Kelas} class_lecturers {Penugasan dosen} class_schedules {Jadwal} code {Kode} course_classes {Kelas} course_id {Mata kuliah} course_prerequisites {Prasyarat} courses {Mata kuliah} credits {SKS} curricula {Kurikulum} curriculum_courses {Mata kuliah kurikulum} curriculum_id {Kurikulum} ends_at {Jam selesai} ends_on {Tanggal selesai} faculties {Fakultas} faculty_id {Fakultas} label {Label} lecturer_id {Dosen} name {Nama} prerequisite_id {Prasyarat} program_id {Program studi} required {Wajib} room_id {Ruangan} rooms {Ruangan} section {Paralel} semester_id {Semester} semesters {Semester} starts_at {Jam mulai} starts_on {Tanggal mulai} study_programs {Program studi} weekday {Hari (Senin 1 – Minggu 7)} other {{field}}}",
-  "@academicField": {"placeholders":{"field":{"type":"String"}}},
+  "@academicField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
   "loginAcademicIdentityMissing": "Identitas akademik akun belum lengkap. Hubungi admin.",
   "loginInvalidRole": "Peran akun tidak dikenali. Hubungi admin."
 }

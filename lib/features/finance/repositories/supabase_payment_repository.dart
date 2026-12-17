@@ -2,17 +2,16 @@ import 'dart:async';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../core/errors/feature_unavailable.dart';
 import '../../../shared/models/entities.dart';
 import '../models/payment.dart';
 import 'payment_repository.dart';
 
 /// Tuition bills and transactions from public.bills and public.payments.
 ///
-/// Read only: the client may select its own rows through RLS, while creating
-/// and settling transactions is reserved for the server, because only the
-/// gateway may say that a bill was paid. The filters on the student repeat
-/// what RLS already enforces, so the queries stay explicit.
+/// Reads use RLS. Starting, checking and cancelling go through server RPCs;
+/// final settlement still belongs to apply_verified_payment so only the
+/// gateway (or an administrator in the local simulation) can mark a bill paid.
+/// The filters on the student repeat what RLS already enforces.
 class SupabasePaymentRepository implements PaymentRepository {
   SupabasePaymentRepository(this._client, this.profile, this.clock);
   final SupabaseClient _client;
@@ -29,7 +28,7 @@ class SupabasePaymentRepository implements PaymentRepository {
       'bills!inner(student_id)';
 
   @override
-  bool get transactions => false;
+  bool get transactions => true;
 
   @override
   Future<List<Bill>> bills() async {
@@ -62,18 +61,68 @@ class SupabasePaymentRepository implements PaymentRepository {
     ];
   }
 
-  // Transactions need the server-side gateway simulation, a later unit.
-  @override
-  Future<Payment> start(String billId, Method method) =>
-      throw FeatureUnavailable('payment-transactions');
+  Future<Payment> _payment(String id) async {
+    final row = await _client
+        .from('payments')
+        .select(_payments)
+        .eq('id', id)
+        .eq('bills.student_id', profile)
+        .maybeSingle()
+        .timeout(_timeout);
+    final payment = row == null ? null : paymentFromRow(row, clock());
+    if (payment == null) throw PaymentIssue.forbidden;
+    return payment;
+  }
 
   @override
-  Future<Payment> check(String id) =>
-      throw FeatureUnavailable('payment-transactions');
+  Future<Payment> start(String billId, Method method) => _guard(() async {
+    final id = await _client
+        .rpc<String>(
+          'start_my_payment',
+          params: {'target_bill': billId, 'payment_method': method.name},
+        )
+        .timeout(_timeout);
+    return _payment(id);
+  });
 
   @override
-  Future<Payment> cancel(String id) =>
-      throw FeatureUnavailable('payment-transactions');
+  Future<Payment> check(String id) => _guard(() async {
+    await _client
+        .rpc<String>('check_my_payment', params: {'target_payment': id})
+        .timeout(_timeout);
+    return _payment(id);
+  });
+
+  @override
+  Future<Payment> cancel(String id) => _guard(() async {
+    await _client
+        .rpc<String>('cancel_my_payment', params: {'target_payment': id})
+        .timeout(_timeout);
+    return _payment(id);
+  });
+
+  Future<T> _guard<T>(Future<T> Function() run) async {
+    try {
+      return await run();
+    } on PostgrestException catch (error) {
+      if (paymentIssueOf(error) case final issue?) throw issue;
+      rethrow;
+    }
+  }
+}
+
+/// The issue behind a refusal from the tuition RPCs.
+PaymentIssue? paymentIssueOf(PostgrestException error) {
+  final message = error.message.toLowerCase();
+  if (message.contains('bill_paid') ||
+      message.contains('payment_already_final')) {
+    return PaymentIssue.paid;
+  }
+  return switch (error.code) {
+    '42501' => PaymentIssue.forbidden,
+    '22023' || '23514' => PaymentIssue.invalidTransition,
+    _ => null,
+  };
 }
 
 /// A bill row as the app shows it. The semester is kept as its code, the

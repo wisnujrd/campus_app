@@ -164,6 +164,7 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
       _ => null,
     };
     final live = repo.transactions;
+    final demo = simulator != null;
     _tick(live && history.any((p) => p.status == PaymentStatus.pending));
     String semester(String code) => code.replaceFirst('sm-', 'Semester ');
     String billOf(String id) =>
@@ -178,7 +179,7 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
     String method(Method m) => m == Method.va ? l.payVa : l.payQris;
     return CampusPage(
       title: l.finance,
-      subtitle: live ? l.payDemo : l.payServer,
+      subtitle: demo ? l.payDemo : l.payServer,
       children: [
         if (bills.isEmpty) AppCard(child: Text(l.payEmpty)),
         CardGrid(
@@ -236,7 +237,7 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
                             foregroundColor: AppColors.blue,
                           ),
                           onPressed: () => _act(
-                            l.payConfirm,
+                            demo ? l.payConfirm : l.payCreate,
                             () => repo.start(bill.id, _method),
                           ),
                           child: Text(l.pay),
@@ -278,7 +279,13 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
                     Text('${method(p.method)} · ${billOf(p.billId)}'),
                     if (p.finished != null) Text(timestamp.format(p.finished!)),
                     if (live && p.status == PaymentStatus.pending) ...[
-                      Text(p.method == Method.va ? l.payVaHelp : l.payQrHelp),
+                      Text(
+                        demo
+                            ? (p.method == Method.va
+                                  ? l.payVaHelp
+                                  : l.payQrHelp)
+                            : l.payServerHelp,
+                      ),
                       Text(
                         '${l.attSession} · ${p.expires.difference(now).inSeconds.clamp(0, 900) ~/ 60}:${(p.expires.difference(now).inSeconds.clamp(0, 900) % 60).toString().padLeft(2, '0')}',
                       ),

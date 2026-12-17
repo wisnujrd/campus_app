@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/models/user_role.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../../../shared/widgets/app_states.dart';
 import '../../../shared/widgets/ui.dart';
 import '../../elearning/pages/learning_editor.dart';
+import '../../elearning/models/learning.dart';
 import '../../elearning/providers/learning_providers.dart';
 import '../../notifications/providers/campus_services.dart';
 import '../models/letter.dart';
+import '../repositories/supabase_letter_repository.dart';
 
 String letterStatus(AppLocalizations l, LetterStatus status) =>
     switch (status) {
@@ -104,6 +107,7 @@ class _LetterPageState extends ConsumerState<LetterPage> {
       var purpose = old?.purpose ?? '';
       var extra = old?.extra ?? '';
       var attachment = old?.attachment;
+      LearningUpload? attachmentUpload;
       final storage = ref.read(learningStorageProvider);
       await showDialog<void>(
         context: context,
@@ -137,6 +141,7 @@ class _LetterPageState extends ConsumerState<LetterPage> {
                   attachment,
                   id: old?.id,
                   submit: submit,
+                  upload: attachmentUpload,
                 );
                 selected = result.id;
                 if (ctx.mounted) Navigator.pop(ctx);
@@ -169,9 +174,12 @@ class _LetterPageState extends ConsumerState<LetterPage> {
                       TextButton(
                         onPressed: () async {
                           try {
-                            final file = await chooseLearningFile(storage);
+                            final file = await chooseLearningUpload(storage);
                             if (file != null && ctx.mounted) {
-                              refresh(() => attachment = file);
+                              refresh(() {
+                                attachmentUpload = file;
+                                attachment = (name: file.name, size: file.size);
+                              });
                             }
                           } catch (_) {
                             if (mounted) toast(l.letterError);
@@ -205,6 +213,19 @@ class _LetterPageState extends ConsumerState<LetterPage> {
 
     Future<void> transition(LetterRequest row, LetterStatus status) async {
       var note = '';
+      LearningUpload? upload;
+      if (status == LetterStatus.issued && repo is SupabaseLetterRepository) {
+        try {
+          upload = await chooseLearningUpload(
+            ref.read(learningStorageProvider),
+          );
+        } catch (_) {
+          if (mounted) toast(l.letterError);
+          return;
+        }
+        if (!context.mounted) return;
+        if (upload == null) return;
+      }
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -228,7 +249,9 @@ class _LetterPageState extends ConsumerState<LetterPage> {
         ),
       );
       if (ok == true && mounted) {
-        await mutate(() => repo!.transition(row.id, status, note: note));
+        await mutate(
+          () => repo!.transition(row.id, status, note: note, upload: upload),
+        );
       }
     }
 
@@ -302,7 +325,25 @@ class _LetterPageState extends ConsumerState<LetterPage> {
                 Text(current.purpose),
                 Text(current.extra),
                 if (current.attachment != null)
-                  Text('${current.attachment!.name} · ${l.learnMockFile}'),
+                  TextButton.icon(
+                    icon: const Icon(Icons.attach_file),
+                    label: Text(current.attachment!.name),
+                    onPressed: current.attachmentId == null
+                        ? null
+                        : () async {
+                            try {
+                              final url = await repo!.fileUrl(
+                                current.attachmentId!,
+                              );
+                              if (url == null ||
+                                  !await launchUrl(Uri.parse(url))) {
+                                throw StateError('download failed');
+                              }
+                            } catch (_) {
+                              if (context.mounted) toast(l.letterError);
+                            }
+                          },
+                  ),
                 for (final step in current.steps)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -380,6 +421,24 @@ class _LetterPageState extends ConsumerState<LetterPage> {
                           }
                         },
                         child: Text(l.letterDocument),
+                      ),
+                    if (current.issuedAttachmentId != null)
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.picture_as_pdf_outlined),
+                        label: const Text('PDF'),
+                        onPressed: () async {
+                          try {
+                            final url = await repo!.fileUrl(
+                              current.issuedAttachmentId!,
+                            );
+                            if (url == null ||
+                                !await launchUrl(Uri.parse(url))) {
+                              throw StateError('download failed');
+                            }
+                          } catch (_) {
+                            if (context.mounted) toast(l.letterError);
+                          }
+                        },
                       ),
                   ],
                 ),

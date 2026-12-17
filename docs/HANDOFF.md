@@ -441,3 +441,35 @@ Checkpoint otomatis akhir Stage 4C. Perbaikan allowlist ada di lib/core/router/a
 Fixture lokal dibersihkan setelah suite. Database aktif kembali dengan 16 migrasi, 6 akun seed tanpa password, 1 sesi dan 1 record seed. Jalankan skrip set_local_password di panduan sebelum login untuk uji HP.
 
 Checkpoint publikasi: pengguna mengizinkan commit dan push Stage 4C ke feature/stage4-attendance setelah verifikasi otomatis. Penerimaan kamera, GPS, dan proyektor lintas perangkat masih tertunda. Ruang lingkup checkpoint ini adalah review, staging selektif, commit dan push branch fitur.
+
+## Batch 1 + 2 · branch `feature/stage4-backend-completion` · 17 Desember 2026
+
+Pengguna menyetujui Batch 1 + 2 (T01, T02, T03, T04, T05, T06, T07, T08, T13) dan meminta branch baru karena akan di-push nanti. Branch `feature/stage4-backend-completion` dibuat dari `1002f25` (`feature/stage4-attendance`). Tidak ada commit, push, perubahan Supabase remote atau config.json tanpa persetujuan.
+
+### Unit T06 · lampiran surat dan dokumen PDF lokal
+Tujuan: hubungkan lampiran surat mahasiswa dan dokumen PDF surat terbit ke Storage privat melalui kontrak repository Supabase, URL bertanda tangan, dan UI yang jujur; mode demo tetap mempertahankan metadata lampiran serta pratinjau yang ada.
+
+Batas: hanya migrasi maju, Edge Function `campus-files`, repository/model/UI surat, dan tes lokal terkait. Tidak mengubah Supabase remote, `config.json`, seed aturan kampus, commit, atau push. PDF yang diterbitkan tetap dokumen simulasi KampusOne, bukan tanda tangan atau dokumen resmi kampus.
+
+Kriteria selesai: mahasiswa hanya dapat unggah/baca lampiran pada surat miliknya; admin dapat membaca lampiran untuk surat yang ditinjau; PDF hanya tersedia setelah surat berstatus issued; akses lintas mahasiswa ditolak; UI memuat, galat, dan tautan unduh ditangani; demo tetap utuh; analyzer dan test terarah lulus.
+
+### Unit T01 · kebersihan build
+Tujuan: membuat konfigurasi Gradle/Android tidak bergantung pada mesin ini dan tidak meminta heap berlebihan, serta menjaga line ending file skrip/konfigurasi tetap konsisten.
+Batas: hanya `android/gradle.properties`, `.gitattributes`, dan dokumentasi terkait; tidak mengubah config.json, aplikasi, migrasi, atau database.
+Kriteria selesai: heap Gradle wajar untuk laptop 8 GB, path JDK lokal tidak di-hardcode, file teks/line ending konsisten, `flutter analyze` dan `flutter test` relevan tetap lulus. Build Android dicoba setelah konfigurasi memungkinkan.
+
+### Unit T03 · backend E-Learning
+Tujuan: menyambungkan E-Learning (materi, tugas, pengumuman kelas, progres, pengumpulan, nilai/feedback, lampiran) ke Supabase lokal melalui UI → Riverpod → antarmuka repository → adapter Supabase. Mode demo tetap utuh.
+Batas: migrasi maju untuk tabel E-Learning yang sudah ada, RPC tervalidasi, Edge Function penyiapan unggah/unduh bertanda tangan untuk bucket privat, adapter async baru, provider dan halaman E-Learning. Tidak mengubah seed demo sebagai aturan kampus, tidak menyentuh remote, config.json, atau commit/push.
+Kriteria selesai: dosen hanya bisa mengelola kelas yang diampu; mahasiswa hanya membaca materi/tugas terbit dan datanya sendiri; draft, tenggat, revisi pengumpulan, penilaian, feedback, penguncian setelah dinilai, progres, penghapusan dan notifikasi bekerja di server; lampiran memakai bucket privat melalui URL bertanda tangan; unit test/analyze lulus; tes SQL/HTTP lokal dan smoke adapter lulus; regresi demo tetap lulus.
+Hasil T03: adapter `SupabaseElearningRepository`, antarmuka async `ElearningRepository` dengan pembungkus demo, provider, halaman E-Learning async, migrasi `20261217000002_elearning_workflows.sql`, Edge Function `campus-files`, tes integration `supabase_elearning_local_test.dart` dan skrip `supabase/tests/elearning_local.ps1` dibuat. Verifikasi lokal: 2 tes integration lulus (materi, progres, berkas privat, notifikasi; pengumpulan, revisi, penilaian, tenggat, feedback), `test/contribution_test.dart` lulus, `flutter analyze` sempat bersih. Sisa: jalankan analyze/tes penuh setelah unit berikutnya dan uji UI backend di browser.
+
+### Unit T04 · transaksi UKT di server
+Tujuan: memindahkan mulai/periksa/batal transaksi UKT mahasiswa ke RPC server yang tervalidasi, memakai tabel bills/payments yang ada dan finalisasi gateway terpercaya.
+Batas: migrasi maju, adapter Supabase dan halaman UKT; gateway asli tidak diklaim; tidak mengubah config.json/remote.
+Kriteria selesai: mahasiswa hanya dapat membuat transaksi untuk tagihannya sendiri, tagihan lunas ditolak, transaksi pending kedaluwarsa diselesaikan sebagai expired, batal hanya untuk pending, status akhir tetap lewat apply_verified_payment; tes SQL/adapter lokal dan regresi demo lulus.
+
+### Unit T05 · admin billing
+Tujuan: menyediakan halaman admin backend untuk membaca tagihan/transaksi, membuat atau memperbarui tagihan dengan aturan aman, dan menyelesaikan transaksi simulasi lewat RPC khusus admin.
+Batas: RPC admin tervalidasi, repository/provider dan halaman admin billing; tidak mengubah gateway asli atau data remote.
+Kriteria selesai: hanya admin aktif dapat menulis, duplikasi mahasiswa-semester ditolak, tagihan yang sudah lunas/bertransaksi tidak dapat diubah nominalnya, penyelesaian transaksi tercatat dan memberi notifikasi, tampilan memuat/menampilkan galat dengan benar, analyze/tes lulus.
