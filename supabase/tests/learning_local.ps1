@@ -8,14 +8,18 @@
 # the Auth users. Seed data is not touched.
 #   powershell -File supabase/tests/learning_local.ps1
 $ErrorActionPreference = 'Stop'
+# A new shell may not see a CLI installed later (for example through scoop).
 $env:Path = [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine')
-$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$root = if ($PSScriptRoot) { Split-Path -Parent (Split-Path -Parent $PSScriptRoot) } else { (Get-Location).Path }
 $container = 'supabase_db_kampusone-local'
 $status = @{}
 # The CLI may print telemetry warnings on stderr; they must not stop the script.
 $ErrorActionPreference = 'Continue'
 Push-Location $root
-supabase status -o env 2>$null | ForEach-Object { if ($_ -match '^([A-Z_]+)="?(.*?)"?$') { $status[$Matches[1]] = $Matches[2] } }
+# The Supabase CLI on PATH (for example from scoop), else the project's npm copy.
+if (Get-Command supabase -ErrorAction SilentlyContinue) { $lines = supabase status -o env 2>$null }
+else { $lines = npx.cmd --no-install supabase status -o env 2>$null }
+$lines | ForEach-Object { if ($_ -match '^([A-Z_]+)="?(.*?)"?$') { $status[$Matches[1]] = $Matches[2] } }
 Pop-Location
 $ErrorActionPreference = 'Stop'
 $api = $status['API_URL']; $publishable = $status['PUBLISHABLE_KEY']; $service = $status['SERVICE_ROLE_KEY']
@@ -23,7 +27,8 @@ if (-not $api) { throw 'Local Supabase is not running. Run `supabase start` firs
 if ($api -notmatch '^http://127\.0\.0\.1:') { throw "Refusing to run against non-local API: $api" }
 
 # Flutter is often missing from PATH in PowerShell; fall back to the SDK named by Android.
-$flutter = (Get-Command flutter -ErrorAction SilentlyContinue).Source
+$flutter = $env:KAMPUSONE_TEST_FLUTTER
+if (-not $flutter) { $flutter = (Get-Command flutter -ErrorAction SilentlyContinue).Source }
 if (-not $flutter) {
   $sdk = (Get-Content "$root\android\local.properties" | Where-Object { $_ -match '^flutter\.sdk=' }) -replace '^flutter\.sdk=', '' -replace '\\\\', '\'
   $flutter = Join-Path $sdk 'bin\flutter.bat'

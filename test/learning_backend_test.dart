@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:campus_app/core/errors/error_cause.dart';
+import 'package:campus_app/core/router/app_router.dart';
 import 'package:campus_app/core/errors/feature_unavailable.dart';
 import 'package:campus_app/features/auth/repositories/auth_repository.dart';
 import 'package:campus_app/features/elearning/models/learning.dart';
@@ -15,6 +16,7 @@ import 'package:campus_app/l10n/app_localizations.dart';
 import 'package:campus_app/shared/models/entities.dart';
 import 'package:campus_app/shared/models/user_role.dart';
 import 'package:campus_app/shared/providers/app_providers.dart';
+import 'package:campus_app/shared/widgets/app_states.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -220,6 +222,14 @@ class _FakeLearning implements LearningRepository {
     'http://127.0.0.1:54321/storage/v1/object/sign/${file.bucket}/${file.path}'
     '?token=t&download=${Uri.encodeQueryComponent(file.name)}',
   );
+}
+
+/// A signed-in role without an Auth session behind it.
+class _FixedSession extends SessionNotifier {
+  _FixedSession(this.role);
+  final UserRole role;
+  @override
+  UserRole? build() => role;
 }
 
 class _Account implements AuthRepository {
@@ -991,6 +1001,38 @@ void main() {
       );
     });
 
+    test('backend uses the injected client for members only', () async {
+      final client = _Server().client;
+      ProviderContainer backend(UserRole role) {
+        final container = ProviderContainer(
+          overrides: [
+            supabaseClientProvider.overrideWithValue(client),
+            learningDemoProvider.overrideWithValue(false),
+            sessionProvider.overrideWith(() => _FixedSession(role)),
+            currentProfileProvider.overrideWithValue(
+              const Profile(_student, 'Akun Uji', 'uji@x.test'),
+            ),
+          ],
+          retry: (_, _) => null,
+        );
+        addTearDown(container.dispose);
+        return container;
+      }
+
+      for (final role in [UserRole.student, UserRole.lecturer]) {
+        final repo = backend(role).read(learningRepositoryProvider);
+        expect(repo, isA<SupabaseLearningRepository>());
+        expect(repo.teacher, role == UserRole.lecturer);
+      }
+      Object? error;
+      try {
+        backend(UserRole.admin).read(learningRepositoryProvider);
+      } catch (e) {
+        error = e;
+      }
+      expect(causedBy<LearningIssue>(error!), isTrue);
+    });
+
     test('demo mode keeps the mock store for students and lecturers', () async {
       for (final role in [UserRole.student, UserRole.lecturer]) {
         final container = await signedIn(role, demo: true);
@@ -1009,6 +1051,42 @@ void main() {
       expect(causedBy<LearningIssue>(error!), isTrue);
     });
   });
+
+  for (final role in [UserRole.student, UserRole.lecturer]) {
+    testWidgets('backend ${role.name} route opens e-learning', (tester) async {
+      final fake = _FakeLearning(
+        teacher: role == UserRole.lecturer,
+        current: const LearningBoard(classes: [_course], items: []),
+      );
+      final container = ProviderContainer(
+        overrides: [
+          supabaseClientProvider.overrideWithValue(_Server().client),
+          sessionProvider.overrideWith(() => _FixedSession(role)),
+          learningRepositoryProvider.overrideWithValue(fake),
+        ],
+        retry: (_, _) => null,
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: Consumer(
+            builder: (context, ref, _) => MaterialApp.router(
+              routerConfig: ref.watch(routerProvider),
+              locale: const Locale('id'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+            ),
+          ),
+        ),
+      );
+      container.read(routerProvider).go('/elearning');
+      await tester.pumpAndSettle();
+      expect(find.byType(ElearningPage), findsOneWidget);
+      expect(find.byType(NotConnectedView), findsNothing);
+      expect(find.textContaining('Pemrograman Mobile'), findsWidgets);
+    });
+  }
 
   group('backend pages', () {
     testWidgets('lecturer publishes a material with a file', (tester) async {

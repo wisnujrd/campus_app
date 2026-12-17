@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/config/app_config.dart';
@@ -55,11 +54,9 @@ final learningRepositoryProvider = Provider<LearningRepository>((ref) {
       changed: () => db.learningRevision.value++,
     );
   }
-  if (ref.watch(authModeProvider) != AuthMode.supabase) {
-    throw FeatureUnavailable('elearning');
-  }
+  final client = ref.watch(supabaseClientProvider);
+  if (client == null) throw FeatureUnavailable('elearning');
   if (profile == null || !member) throw LearningIssue.forbidden;
-  final client = Supabase.instance.client;
   return SupabaseLearningRepository(
     client,
     profile.id,
