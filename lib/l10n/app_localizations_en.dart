@@ -9,6 +9,44 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get plannerSearch => 'Search classes';
+
+  @override
+  String get attNotPresent => 'Not yet present';
+
+  @override
+  String get plannerKrsReady => 'Lecturer accepted ? KRS rules apply';
+
+  @override
+  String get plannerKrsWaiting => 'Awaiting lecturer for course selection';
+
+  @override
+  String get plannerClass => 'Class information';
+
+  @override
+  String get plannerCreate => 'Create class';
+
+  @override
+  String get plannerReview => 'Review and save';
+
+  @override
+  String get plannerRequired => 'Required';
+
+  @override
+  String get plannerContinue => 'Continue';
+
+  @override
+  String get plannerSemesterError => 'A meeting date is outside the semester.';
+
+  @override
+  String get plannerDuplicate =>
+      'This section already exists for the course and term.';
+
+  @override
+  String get plannerAfterSave =>
+      'After saving the class, propose a teaching assignment.';
+
+  @override
   String get attUnplanned => 'An administrator has not scheduled this meeting.';
 
   @override

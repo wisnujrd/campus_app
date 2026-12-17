@@ -149,10 +149,10 @@ async function main() {
       academic.cls = await rpc(admin,'create_planned_class',{
         details:{course_id:academic.course,semester_id:fixture(13),section:unique,capacity:1},
         room:academic.room,first_on:'2026-12-14',day_of_week:5,begins:'10:00',finishes:'11:00',
-        agendas:[{topic:'First'},{topic:'Second'}],
+        agendas:[{topic:'First'},{topic:'Second',meeting_date:'2026-12-24'}],
       });
       let meetings = await get(admin,'class_meetings?class_id=eq.'+academic.cls+'&order=number');
-      assert.deepEqual(meetings.map(x=>x.meeting_date),['2026-12-18','2026-12-25']);
+      assert.deepEqual(meetings.map(x=>x.meeting_date),['2026-12-18','2026-12-24']);
       const changed = {target:meetings[1].id,scheduled_on:'2026-12-26',title:'Updated',summary:'Agenda'};
       await rpc(lecturer,'update_class_meeting',changed,403);
       await rpc(admin,'update_class_meeting',changed,204);
@@ -175,6 +175,9 @@ async function main() {
         room:fixture(16),first_on:'2026-12-18',day_of_week:5,begins:'10:00',finishes:'11:00',
         agendas:[{}],
       });
+      await rpc(lecturer,'lecturer_assignment_candidates',{target:academic.conflict},403);
+      const candidates = await rpc(admin,'lecturer_assignment_candidates',{target:academic.conflict});
+      assert.equal(candidates.find(c => c.id === lecturerId).conflict,true);
       const conflicting = await http('/rest/v1/rpc/change_lecturer_assignment',admin.access_token,'POST',
         {...proposal,target:academic.conflict});
       assert.equal((await conflicting.json()).message,'lecturer_schedule_conflict');
@@ -251,10 +254,14 @@ async function main() {
           KAMPUSONE_TEST_ANON: anon,
         });
         const { runBrowser } = require('./stage4_browser.cjs');
-        await runBrowser();
-        if (process.env.KAMPUSONE_TEST_ASSIGNMENTS === '1') {
-          await runBrowser(1);
+        if (process.env.KAMPUSONE_TEST_BROWSER_ADMIN_ONLY === '1') {
           await runBrowser(2);
+        } else {
+          await runBrowser();
+          if (process.env.KAMPUSONE_TEST_ASSIGNMENTS === '1') {
+            await runBrowser(1);
+            await runBrowser(2);
+          }
         }
       }
     }

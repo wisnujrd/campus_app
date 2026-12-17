@@ -306,3 +306,18 @@ Gate integrasi lokal lulus. Enam konflik selesai dan 45 path auto-merge diperiks
 - [ ] Penerimaan fisik kamera, GPS dan proyektor lintas perangkat bersama pengguna.
 
 - Publikasi Stage 4C-R di branch fitur diizinkan pengguna sebelum penerimaan fisik.
+
+## Stage 4C-R Completion
+- C1 selesai: audit sumber aktual dan aturan AGENTS diperbarui.
+- C2: wizard backend dan override tanggal atomik ditulis; verifikasi menyusul.
+
+- C3: direktori kelas terhubung ke detail pertemuan, roster dan penugasan. Endpoint kandidat memeriksa konflik sebelum pemilihan.
+
+- C4: rekap hadir/belum hadir diperjelas. C5 verifikasi sedang berjalan.
+
+- C5 otomatis: analyzer, 154 reguler, 16 opt-in, native upgrade/fresh fixture dan pengujian HTTP lulus. Penerimaan fisik dan UX pengguna masih terbuka.
+
+- Pemeriksaan visual Chrome awal pada desktop dan mobile memicu koreksi label pencarian dan pemisahan wizard dari navigasi utama. Build dan screenshot final diulang.
+
+- [x] C5: verifikasi Chrome dan empat build final, scan paket serta Git diff lulus.
+- [ ] Penerimaan fisik dan UX pengguna. Stage 4D menunggu persetujuan checkpoint Git.

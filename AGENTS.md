@@ -7,4 +7,4 @@
 5. Catat perubahan terverifikasi di CHANGELOG dan keputusan beserta alasannya di DECISIONS. Bedakan simulasi, implementasi, pengujian dan penerimaan. Tombol, route dan build sukses saja tidak membuktikan alur berfungsi.
 6. Jalankan flutter analyze, flutter test dan uji terarah sesuai dampak. Periksa build, ukuran layar, bahasa dan lintas peran bila relevan. Tinjau git diff dan git status sebelum menyerahkan.
 7. Jangan mencatat kredensial atau secret key di kode, dokumen, log maupun Git. Jaga config.json tetap lokal. Jangan commit, push atau mengubah database remote tanpa persetujuan pengguna.
-8. Ikuti ruang lingkup sesi. Stage 2D dan perbaikan aplikasi menunggu persetujuan pengguna sesuai handoff terakhir.
+8. Ikuti ruang lingkup sesi. Periksa batas tahap dan operasi Git pada handoff terkini; ikuti persetujuan pengguna untuk checkpoint, perpindahan branch, dan tahap selanjutnya.

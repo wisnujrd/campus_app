@@ -146,3 +146,6 @@ Baseline PR #7 mempertahankan auth dan akademik, adapter notifikasi/surat/UKT, 1
 
 ## Stage 4C-R
 Penyebab awal: AttendancePage memilih nomor berikutnya dari laporan terakhir dan open_attendance membuat class_meetings saat sesi dibuka. Riwayat lama yang tidak memiliki tanggal akademik dipertahankan tanpa imputasi. Akses mutasi kelas melalui class_lecturers berpindah ke workflow penerimaan. Template mingguan legacy dipertahankan untuk kelas tanpa tanggal aktual. Uji GPS fisik tetap terpisah.
+
+## Stage 4C-R Completion
+Alur master lama mencampur field akademik dan waktu, lalu menutup form sebelum agenda selesai. Konteks kelas hilang saat memilih dosen. Aturan backend presensi dan KRS dari e02e1fd tetap menjadi baseline.

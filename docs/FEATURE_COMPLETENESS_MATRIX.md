@@ -92,3 +92,6 @@ Notifikasi: backend list, unread, mark one/all, filter dan navigasi. Realtime da
 | Arsip legacy | ID dan histori tetap ada. Tanggal yang tidak diketahui tetap kosong. |
 | E-Learning | Referensi pertemuan materi menjadi opsional, FK kelas tetap berlaku. Pekerjaan fitur menunggu Stage 4D. |
 | Uji fisik | Menunggu perangkat. |
+
+## Stage 4C-R Completion
+Wizard dan direktori kelas tersedia pada mode lokal Supabase. Demo mempertahankan alurnya yang sudah ada. Penerimaan UX oleh pengguna dan pengujian kamera/GPS fisik masih tertunda.

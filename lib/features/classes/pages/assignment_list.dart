@@ -19,7 +19,8 @@ String assignmentStatus(AppLocalizations l, Object? status) => switch (status) {
 };
 
 class AssignmentList extends ConsumerWidget {
-  const AssignmentList({super.key, this.admin = false});
+  const AssignmentList({super.key, this.admin = false, this.classId});
+  final String? classId;
   final bool admin;
 
   Future<void> _change(
@@ -111,7 +112,9 @@ class AssignmentList extends ConsumerWidget {
               data: (rows) => Column(
                 children: [
                   if (rows.isEmpty) Text(l.noAcademicRecords),
-                  for (final row in rows)
+                  for (final row in rows.where(
+                    (row) => classId == null || row['class_id'] == classId,
+                  ))
                     AppCard(
                       child: ExpansionTile(
                         title: Text("${row['course']} - ${row['section']}"),

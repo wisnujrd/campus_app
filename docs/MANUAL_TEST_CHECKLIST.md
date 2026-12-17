@@ -66,3 +66,6 @@ Gunakan [panduan Web, Android dan checklist perangkat fisik](architecture/STAGE4
 
 ## Stage 4C-R
 Jalankan uji mulai dari kelas baru dan preview pertemuan, lalu pengajuan, penolakan, konfirmasi ulang, KRS dan enrollment. Pilih pertemuan dari jadwal dosen, proyeksikan QR, pindai dengan HP, tutup dan buka kembali pertemuan yang sama. Periksa QR lama ditolak, roster tetap berisi mahasiswa terdahulu, dan nomor pertemuan tidak bertambah.
+
+## Uji Completion
+Uji kembali dari Rencana pertemuan ke Jadwal, ubah jumlah atau jam, lalu periksa topik tetap tersimpan. Uji tanggal override, error semester, dan kandidat konflik yang dinonaktifkan. Setelah simpan, ajukan dari pesan berhasil atau dari kartu kelas.

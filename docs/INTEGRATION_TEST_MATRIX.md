@@ -127,3 +127,8 @@ Regresi akhir: Flutter 151/151 reguler, 16/16 opt-in via runner lokal, analyzer 
 | Fisik | Belum dijalankan. |
 
 Chrome headless lulus untuk mahasiswa, dosen dan admin, termasuk API presensi atau pengajuan sesuai peran. Regresi konflik dosen dan persaingan pengajuan lulus. Empat build debug lulus, scan artefak menolak nilai privileged; paket lokal hanya memakai konfigurasi publik. ADB belum menemukan perangkat terotorisasi.
+
+## Stage 4C-R Completion
+Upgrade lokal dan fresh fixture lulus pada 22 migrasi, 46 tabel ber-RLS, 44 policies, 57 fungsi, 8 trigger, 6 bucket privat dan 2 tabel publikasi. Native SQL/HTTP/Storage/Realtime serta contention lulus. Uji Stage 4 mencakup override tanggal saat create, kandidat konflik admin-only, proposal paralel, penolakan, konfirmasi ulang dan KRS. Flutter 154 reguler dan 16 opt-in lulus termasuk tes widget wizard pada viewport 390 x 844.
+
+Chrome headless smoke mahasiswa, dosen dan admin berhasil dengan akun independen; wizard admin dibuka melalui klik pada build lokal final. Screenshot 1366 x 900 dan 390 x 844 diperiksa. Setelah memakai navigator root, shell aplikasi tidak muncul pada wizard. Ini verifikasi Web, bukan uji HP fisik.

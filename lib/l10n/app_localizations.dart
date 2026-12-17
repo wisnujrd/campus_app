@@ -98,6 +98,78 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @plannerSearch.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari kelas'**
+  String get plannerSearch;
+
+  /// No description provided for @attNotPresent.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum hadir'**
+  String get attNotPresent;
+
+  /// No description provided for @plannerKrsReady.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengampu diterima ? cek syarat KRS'**
+  String get plannerKrsReady;
+
+  /// No description provided for @plannerKrsWaiting.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu pengampu untuk KRS'**
+  String get plannerKrsWaiting;
+
+  /// No description provided for @plannerClass.
+  ///
+  /// In id, this message translates to:
+  /// **'Informasi kelas'**
+  String get plannerClass;
+
+  /// No description provided for @plannerCreate.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat kelas'**
+  String get plannerCreate;
+
+  /// No description provided for @plannerReview.
+  ///
+  /// In id, this message translates to:
+  /// **'Tinjau dan simpan'**
+  String get plannerReview;
+
+  /// No description provided for @plannerRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Wajib diisi'**
+  String get plannerRequired;
+
+  /// No description provided for @plannerContinue.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjut'**
+  String get plannerContinue;
+
+  /// No description provided for @plannerSemesterError.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal pertemuan berada di luar semester.'**
+  String get plannerSemesterError;
+
+  /// No description provided for @plannerDuplicate.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode kelas sudah digunakan untuk mata kuliah dan semester ini.'**
+  String get plannerDuplicate;
+
+  /// No description provided for @plannerAfterSave.
+  ///
+  /// In id, this message translates to:
+  /// **'Setelah kelas disimpan, ajukan penugasan dosen.'**
+  String get plannerAfterSave;
+
   /// No description provided for @attUnplanned.
   ///
   /// In id, this message translates to:

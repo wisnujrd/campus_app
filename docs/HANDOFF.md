@@ -456,3 +456,21 @@ Checkpoint verifikasi R4: upgrade 20 migrasi pada stack utama. Pengguna sudah me
 Checkpoint akhir Stage 4C-R: flutter pub get offline, gen-l10n, analyze, 153 reguler, 16 opt-in, 4 build debug dan scan paket lulus. Chrome admin/dosen/mahasiswa membaca API lokal, sesi pulih, guard dan recovery lulus. Pengajuan paralel dan bentrok tanggal aktual lulus pada runner Stage 4. Native upgrade dan fresh fixture 20 migrasi, 46 tabel ber-RLS, 44 policies, 56 fungsi, 8 trigger dan 6 bucket privat. Fixture Docker terpisah dihentikan; stack utama tidak direset. ADB 0 HP terotorisasi. Lihat panduan STAGE4C_ATTENDANCE_LOCAL untuk uji fisik dan provisioning. Perubahan masih di working tree branch feature/stage4-attendance, HEAD 1002f25, stash tiga README utuh.
 
 Checkpoint publikasi Stage 4C-R: pengguna mengizinkan commit dan push ke feature/stage4-attendance. Review dan stage hanya berkas terkait. Pengujian otomatis lulus dan penerimaan fisik masih tertunda.
+
+## Stage 4C-R Completion
+C1: baseline e02e1fd, stash tiga README dan perbedaan akhir baris campus_services tetap dibiarkan. Audit: RPC/RLS planning, KRS, assignment dan presensi telah tersedia. Keluhan utama sesuai sumber: form generik lalu dialog preview terpisah, widget penugasan global, daftar pertemuan terpisah. E-Learning backend masih memiliki gate; Stage 4D menunggu checkpoint Git yang disetujui.
+C2: fokus pada alur pembuatan kelas backend, editor pertemuan, review, dan jalur langsung ke penugasan. Kriteria: draft dipertahankan ketika berpindah langkah, field tervalidasi, tanggal per pertemuan disimpan atomik, dan kesalahan dapat diperbaiki tanpa membuka ulang form.
+
+Checkpoint C2: wizard kelas menjaga input antar langkah; tanggal individual ditulis melalui migrasi 00006. C3: kelas sebagai konteks utama pengelolaan, filter, status KRS dan penugasan, serta pemilihan dosen yang menampilkan bentrok. Kriteria: listing dan agenda terhubung, kandidat bentrok tidak dapat dipilih dan RPC tetap memvalidasi ulang.
+
+Checkpoint C3: katalog kelas dengan pencarian dan filter belum ditugaskan, status pengampu/KRS, agenda serta roster per kelas. Kandidat bentrok dinonaktifkan setelah pemeriksaan server. C4: tampilkan kehadiran dan konteks pertemuan dengan jelas; pertahankan lifecycle serta validasi QR/GPS. Kriteria: data yang sama dari Jadwal dan Presensi, rekap hadir/belum hadir yang terbaca.
+
+Checkpoint C4: rekap dosen menampilkan jumlah belum hadir; jalur Jadwal dan lifecycle existing dipertahankan. C5: verifikasi analyzer, tes, migrasi lokal, build dan smoke Chrome. Kriteria: bedakan uji otomatis, runtime dan fisik; kemudian minta satu persetujuan sebelum checkpoint Git.
+
+C5 antara: upgrade 20 ke 22 migrasi pada stack utama berhasil. Instalasi baru di fixture terisolasi berhasil. Runner Stage 4 lokal memverifikasi tanggal individual dan kandidat konflik serta penolakan akses kandidat oleh dosen. Analyzer bersih. Regresi Flutter lengkap, build empat varian dan pemeriksaan UI Chrome masih berlangsung. Stage 4D belum dimulai.
+
+C5 temuan visual: wizard pada viewport 390 px masih mewarisi nav shell dan menyorot Profil; label pencarian admin memakai Kelas Saya. Unit koreksi: route wizard di navigator root dan label Cari kelas. Kriteria: wizard fokus pada langkah dan aksi, tanpa nav tab yang tidak sesuai.
+
+C5 runtime: Chrome port 3010 menghindari server pengguna pada 3000. Rute tiga peran memakai API lokal. Screenshot final direktori dan wizard tersimpan di build/stage4crc-screenshots dan sudah ditinjau. Analyzer bersih dan tiga tes terarah lulus lagi setelah koreksi navigasi.
+
+Checkpoint akhir C5: empat build final debug lulus setelah koreksi navigasi. Scan Web/APK demo dan lokal lulus. Chrome mengulang wizard admin dan layout akhir desktop/mobile terlihat tanpa shell. Pengujian fisik dan penerimaan UX pengguna tertunda; ADB 0 perangkat terotorisasi. Branch aktif feature/stage4-attendance di e02e1fd; perubahan Completion belum di-stage/commit/push, stash utuh. Tahap berikutnya menunggu satu persetujuan checkpoint Git dan pembuatan/pindah ke feature/stage4-elearning dari commit Completion.

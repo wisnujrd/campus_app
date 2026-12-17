@@ -251,12 +251,16 @@ class _Report extends StatelessWidget {
             .trim();
     final status = active ? l.active : l.attEnded;
     if (teacher) {
+      final remaining = (size - report.present.length).clamp(0, size);
       return ExpansionTile(
         key: PageStorageKey(report.meeting.id),
         tilePadding: EdgeInsets.zero,
         title: Text('$title · ${report.present.length}/$size'),
         subtitle: Text('$status · ${date.format(report.latest.start)}'),
         children: [
+          Text(
+            '${l.attPresent}: ${report.present.length} ? ${l.attNotPresent}: $remaining',
+          ),
           if (report.present.isEmpty) Text(l.attNone),
           for (final p in report.present)
             ListTile(

@@ -774,3 +774,6 @@ Konfigurasi simulasi per semester. FK menggunakan restriksi standar. Akun aktif 
 | a_minus_score | numeric(5,2) | Tidak | 80, rentang 0 sampai a_score |
 
 Stage 4 menambah FK langsung class_enrollments.student_id ke students.id dan class_enrollments.class_id ke course_classes.id untuk embedded query PostgREST. FK majemuk item KRS tetap berlaku.
+
+## Stage 4C-R Completion
+create_planned_class menerima meeting_date opsional di setiap elemen agendas, tanpa kolom atau tabel baru. lecturer_assignment_candidates hanya dapat dipanggil admin dan mengembalikan kandidat, status aktif, indikasi konflik, serta ringkasan jadwal mengajar semester terkait.

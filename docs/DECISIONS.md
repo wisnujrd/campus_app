@@ -253,3 +253,12 @@ Pengajuan aktif mereservasi jadwal sampai ditolak secara final atau diterima. Ke
 KRS memakai jadwal aktual; template legacy hanya diproyeksikan saat kelas belum memiliki tanggal. Presensi memeriksa tanggal kalender Asia/Jakarta dan hanya memakai identitas pertemuan yang telah disimpan. Riwayat tanpa tanggal tetap terlihat; pembukaan baru perlu pertemuan yang memiliki tanggal. Edit tanggal diblokir setelah ada sesi. RLS dan FK E-Learning dipertahankan saat referensi pertemuan menjadi opsional. Fixture verifikasi dipisahkan karena stack utama berisi data pengujian pengguna.
 
 Untuk kelas baru, satu sesi aktif per kelas dipertahankan dari Stage 4C. Jumlah dipilih saat generate dan tidak tersedia tombol untuk mengurangi daftar pertemuan yang sudah tersimpan. Riwayat presensi mengagregasi kehadiran per pertemuan dan menampilkan status sesi terbaru; setiap pembukaan tetap tersimpan di attendance_sessions. Indikator GPS perangkat tetap punya batas terhadap spoofing.
+
+## Stage 4C-R Completion
+Edit agenda sebelum simpan menggunakan nomor pertemuan sebagai identitas lokal. Pengurangan jumlah menahan agenda yang tersembunyi selama wizard terbuka, sehingga kembali menaikkan jumlah memulihkannya. Tanggal override divalidasi bersama pembuatan kelas dalam satu transaksi.
+
+Pemeriksaan kandidat adalah pratinjau. RPC proposal tetap menjadi otoritas untuk perubahan jadwal dan race antarsesi.
+
+Rekap menghitung belum hadir dari roster resmi dikurangi record unik per pertemuan.
+
+Wizard memakai navigator root untuk mencegah tab shell mobile dari menampilkan konteks yang tidak sesuai saat admin mengisi rencana.

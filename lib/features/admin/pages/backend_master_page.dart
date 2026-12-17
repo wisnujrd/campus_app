@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'meeting_preview.dart';
+import 'class_planner_page.dart';
+import 'admin_class_directory.dart';
 import '../../classes/pages/assignment_list.dart';
 import '../../classes/repositories/assignment_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -87,6 +88,7 @@ class _BackendMasterPageState extends ConsumerState<BackendMasterPage> {
       if (mounted) {
         ref.invalidate(academicAdminRowsProvider(entity));
         ref.invalidate(academicAdminOverviewProvider);
+        ref.invalidate(classDirectoryProvider);
       }
     } catch (error) {
       if (mounted) {
@@ -117,19 +119,13 @@ class _BackendMasterPageState extends ConsumerState<BackendMasterPage> {
       await _editMeeting(row);
       return;
     }
-    final planning = entity == 'course_classes' && row == null;
-    final keys = planning
-        ? [
-            ..._fields[entity]!,
-            'room_id',
-            'starts_on',
-            'weekday',
-            'starts_at',
-            'ends_at',
-            'meeting_count',
-          ]
-        : _fields[entity] ??
-              _relations[entity]!.map((entry) => entry.$1).toList();
+    if (entity == 'course_classes' && row == null) {
+      await _createClass();
+      return;
+    }
+    final keys =
+        _fields[entity] ??
+        _relations[entity]!.map((entry) => entry.$1).toList();
     Map<String, List<AcademicRow>> options;
     try {
       options = Map.fromEntries(
@@ -236,34 +232,14 @@ class _BackendMasterPageState extends ConsumerState<BackendMasterPage> {
           FilledButton(
             onPressed: () {
               if (!form.currentState!.validate()) return;
-              if (planning && !_validPlan(values)) {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(l.meetingInvalid)));
-                return;
-              }
               Navigator.pop(dialog, true);
             },
-            child: Text(planning ? l.meetingPreview : l.accountSave),
+            child: Text(l.accountSave),
           ),
         ],
       ),
     );
     if (save != true || !mounted) return;
-    if (planning) {
-      final agendas = await previewMeetings(
-        context,
-        weeklyMeetings(
-          DateTime.parse(values['starts_on'] as String),
-          int.parse(values['weekday'] as String),
-          int.parse(values['meeting_count'] as String),
-        ),
-        "${values['starts_at']} - ${values['ends_at']}",
-      );
-      if (agendas == null || !mounted) return;
-      await _mutate(entity, () => repo.createPlannedClass(values, agendas));
-      return;
-    }
     final relation = _relations[entity];
     await _mutate(entity, () {
       if (relation != null) {
@@ -283,15 +259,58 @@ class _BackendMasterPageState extends ConsumerState<BackendMasterPage> {
     });
   }
 
+  Future<void> _createClass() async {
+    final repo = ref.read(academicAdminRepositoryProvider);
+    final l = AppLocalizations.of(context);
+    final options = <String, List<AcademicRow>>{};
+    setState(() => _busy = true);
+    try {
+      for (final (key, table) in [
+        ('semester_id', 'semesters'),
+        ('course_id', 'courses'),
+        ('room_id', 'rooms'),
+      ]) {
+        options[key] = await ref.read(academicAdminRowsProvider(table).future);
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.adminError)));
+      }
+      return;
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+    if (!mounted) return;
+    final id = await Navigator.of(context, rootNavigator: true).push<String>(
+      MaterialPageRoute(
+        builder: (_) =>
+            ClassPlannerPage(options: options, save: repo.createPlannedClass),
+      ),
+    );
+    if (!mounted || id == null) return;
+    ref.invalidate(academicAdminRowsProvider('course_classes'));
+    ref.invalidate(academicAdminRowsProvider('class_meetings'));
+    ref.invalidate(academicAdminOverviewProvider);
+    ref.invalidate(classDirectoryProvider);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l.plannerAfterSave),
+        action: SnackBarAction(
+          label: l.assignmentTitle,
+          onPressed: () => _assign({'id': id}),
+        ),
+      ),
+    );
+  }
+
   Future<void> _assign(AcademicRow row) async {
     final l = AppLocalizations.of(context);
     final repo = ref.read(academicAdminRepositoryProvider);
     List<AcademicRow> lecturers;
     try {
-      lecturers = await repo.rows(
-        'lecturers',
-        'id,nidn,profiles!lecturers_id_fkey(full_name,active)',
-      );
+      lecturers = await repo.assignmentCandidates(row['id'] as String);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -308,15 +327,25 @@ class _BackendMasterPageState extends ConsumerState<BackendMasterPage> {
         children: [
           for (final lecturer in lecturers)
             ListTile(
-              enabled: lecturer['profiles']?['active'] == true,
+              enabled:
+                  lecturer['active'] == true && lecturer['conflict'] != true,
               title: Text(
-                lecturer['profiles']?['full_name']?.toString() ??
-                    _label(lecturer),
+                lecturer['full_name']?.toString() ?? _label(lecturer),
               ),
-              subtitle: Text(
-                "${lecturer['nidn']} ? ${lecturer['profiles']?['active'] == true ? l.accountEnabled : l.accountDisabled}",
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "${lecturer['nidn']} · ${lecturer['active'] == true ? l.accountEnabled : l.accountDisabled}",
+                  ),
+                  if (lecturer['conflict'] == true) Text(l.assignmentConflict),
+                  for (final item in lecturer['teaching'] as List)
+                    Text(
+                      "${item['course']} ${item['section']} · ${item['start']}–${item['end']}",
+                    ),
+                ],
               ),
-              onTap: lecturer['profiles']?['active'] == true
+              onTap: lecturer['active'] == true && lecturer['conflict'] != true
                   ? () => Navigator.pop(dialog, lecturer['id'] as String)
                   : null,
             ),
@@ -378,25 +407,6 @@ class _BackendMasterPageState extends ConsumerState<BackendMasterPage> {
       'class_meetings',
       () => ref.read(academicAdminRepositoryProvider).updateMeeting(values),
     );
-  }
-
-  bool _validPlan(AcademicRow fields) {
-    final date = fields['starts_on'] as String;
-    final parsed = DateTime.tryParse(date);
-    final weekday = int.tryParse(fields['weekday'] as String) ?? 0;
-    final count = int.tryParse(fields['meeting_count'] as String) ?? 0;
-    final begin = fields['starts_at'] as String;
-    final end = fields['ends_at'] as String;
-    final time = RegExp(r'^([01][0-9]|2[0-3]):[0-5][0-9]$');
-    return parsed != null &&
-        parsed.toIso8601String().split('T').first == date &&
-        weekday >= 1 &&
-        weekday <= 7 &&
-        count >= 1 &&
-        count <= 52 &&
-        time.hasMatch(begin) &&
-        time.hasMatch(end) &&
-        begin.compareTo(end) < 0;
   }
 
   Future<void> _delete(String entity, AcademicRow row) async {
@@ -468,81 +478,92 @@ class _BackendMasterPageState extends ConsumerState<BackendMasterPage> {
           ],
           onChanged: _busy ? null : (value) => setState(() => _entity = value!),
         ),
-        if (entity != 'class_meetings')
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: _busy ? null : () => _edit(entity),
-              icon: const Icon(Icons.add),
-              label: Text(l.add),
+        if (entity == 'course_classes')
+          AdminClassDirectory(
+            create: _busy ? null : _createClass,
+            edit: (row) => _edit(entity, row),
+            assign: _assign,
+            editMeeting: _editMeeting,
+            remove: (row) => _delete(entity, row),
+          )
+        else ...[
+          if (entity != 'class_meetings')
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: _busy ? null : () => _edit(entity),
+                icon: const Icon(Icons.add),
+                label: Text(l.add),
+              ),
             ),
-          ),
-        ...ref
-            .watch(academicAdminRowsProvider(entity))
-            .when(
-              loading: () => [const LoadingView()],
-              error: (_, __) => [
-                MessageView(
-                  icon: Icons.error_outline,
-                  message: l.adminError,
-                  action: TextButton(
-                    onPressed: () =>
-                        ref.invalidate(academicAdminRowsProvider(entity)),
-                    child: Text(l.accountRefresh),
-                  ),
-                ),
-              ],
-              data: (rows) => [
-                if (rows.isEmpty) Text(l.noAcademicRecords),
-                for (final row in rows)
-                  AppCard(
-                    child: ListTile(
-                      title: Text(
-                        _fields.containsKey(entity) &&
-                                entity != 'class_schedules'
-                            ? (entity == 'class_meetings'
-                                  ? '${l.attMeeting} ${row['number']}'
-                                  : _label(row))
-                            : (refData.values.firstOrNull?[row[refData
-                                      .keys
-                                      .firstOrNull]] ??
-                                  l.academicField(entity)),
-                      ),
-                      subtitle: Text(
-                        ((_fields[entity] ??
-                                    _relations[entity]!
-                                        .map((v) => v.$1)
-                                        .toList())
-                                .where((key) => row[key] != null)
-                                .map(
-                                  (key) =>
-                                      '${l.academicField(key)} · ${refData[key]?[row[key]] ?? row[key]}',
-                                ))
-                            .join('\n'),
-                      ),
-                      onTap: _busy || _relations.containsKey(entity)
-                          ? null
-                          : () => _edit(entity, row),
-                      trailing: entity == 'class_meetings'
-                          ? null
-                          : entity == 'course_classes'
-                          ? IconButton(
-                              tooltip: l.assignmentTitle,
-                              onPressed: _busy ? null : () => _assign(row),
-                              icon: const Icon(Icons.person_add_alt),
-                            )
-                          : IconButton(
-                              onPressed: _busy
-                                  ? null
-                                  : () => _delete(entity, row),
-                              icon: const Icon(Icons.delete_outline),
-                              tooltip: l.remove,
-                            ),
+          ...ref
+              .watch(academicAdminRowsProvider(entity))
+              .when(
+                loading: () => [const LoadingView()],
+                error: (_, __) => [
+                  MessageView(
+                    icon: Icons.error_outline,
+                    message: l.adminError,
+                    action: TextButton(
+                      onPressed: () =>
+                          ref.invalidate(academicAdminRowsProvider(entity)),
+                      child: Text(l.accountRefresh),
                     ),
                   ),
-              ],
-            ),
-        if (entity == 'course_classes') const AssignmentList(admin: true),
+                ],
+                data: (rows) => [
+                  if (rows.isEmpty) Text(l.noAcademicRecords),
+                  for (final row in rows)
+                    AppCard(
+                      child: ListTile(
+                        title: Text(
+                          _fields.containsKey(entity) &&
+                                  entity != 'class_schedules'
+                              ? (entity == 'class_meetings'
+                                    ? '${l.attMeeting} ${row['number']}'
+                                    : _label(row))
+                              : (refData.values.firstOrNull?[row[refData
+                                        .keys
+                                        .firstOrNull]] ??
+                                    l.academicField(entity)),
+                        ),
+                        subtitle: Text(
+                          ((_fields[entity] ??
+                                      _relations[entity]!
+                                          .map((v) => v.$1)
+                                          .toList())
+                                  .where((key) => row[key] != null)
+                                  .map(
+                                    (key) =>
+                                        '${l.academicField(key)} · ${refData[key]?[row[key]] ?? row[key]}',
+                                  ))
+                              .join('\n'),
+                        ),
+                        onTap: _busy || _relations.containsKey(entity)
+                            ? null
+                            : () => _edit(entity, row),
+                        trailing: entity == 'class_meetings'
+                            ? null
+                            : entity == 'course_classes'
+                            ? IconButton(
+                                tooltip: l.assignmentTitle,
+                                onPressed: _busy ? null : () => _assign(row),
+                                icon: const Icon(Icons.person_add_alt),
+                              )
+                            : IconButton(
+                                onPressed: _busy
+                                    ? null
+                                    : () => _delete(entity, row),
+                                icon: const Icon(Icons.delete_outline),
+                                tooltip: l.remove,
+                              ),
+                      ),
+                    ),
+                ],
+              ),
+        ],
+        if (entity == 'course_classes' && widget.assignments)
+          const AssignmentList(admin: true),
       ],
     );
   }

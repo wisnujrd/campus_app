@@ -9,6 +9,45 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get plannerSearch => 'Cari kelas';
+
+  @override
+  String get attNotPresent => 'Belum hadir';
+
+  @override
+  String get plannerKrsReady => 'Pengampu diterima ? cek syarat KRS';
+
+  @override
+  String get plannerKrsWaiting => 'Menunggu pengampu untuk KRS';
+
+  @override
+  String get plannerClass => 'Informasi kelas';
+
+  @override
+  String get plannerCreate => 'Buat kelas';
+
+  @override
+  String get plannerReview => 'Tinjau dan simpan';
+
+  @override
+  String get plannerRequired => 'Wajib diisi';
+
+  @override
+  String get plannerContinue => 'Lanjut';
+
+  @override
+  String get plannerSemesterError =>
+      'Tanggal pertemuan berada di luar semester.';
+
+  @override
+  String get plannerDuplicate =>
+      'Kode kelas sudah digunakan untuk mata kuliah dan semester ini.';
+
+  @override
+  String get plannerAfterSave =>
+      'Setelah kelas disimpan, ajukan penugasan dosen.';
+
+  @override
   String get attUnplanned => 'Jadwal pertemuan belum ditetapkan admin.';
 
   @override

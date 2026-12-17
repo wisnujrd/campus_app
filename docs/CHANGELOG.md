@@ -273,3 +273,14 @@ Smoke Chrome mendeteksi gate /attendance pada allowlist backend. Setelah perbaik
 Menambahkan planning kelas dan pertemuan, state machine penugasan dengan histori, jadwal aktual, gate KRS dan presensi per pertemuan. Empat migrasi maju diterapkan pada stack lokal. Catatan verifikasi dan langkah perangkat fisik berada di HANDOFF serta matriks integrasi.
 
 Verifikasi R4 lulus: native, Chrome tiga peran, Flutter 153 reguler dan 16 opt-in, Web/Android debug pada dua mode serta scan paket. Penerimaan fisik tetap terbuka.
+
+## Stage 4C-R Completion
+Wizard kelas backend menggantikan form generik dan preview terpisah. Verifikasi unit dicatat di handoff.
+
+Direktori kelas menampilkan kapasitas, jumlah pertemuan, penugasan dan jalur edit agenda. Pemilih dosen memakai pemeriksaan bentrok backend sebelum proposal.
+
+Rekap presensi menampilkan hadir dan belum hadir secara eksplisit.
+
+Koreksi hasil screenshot Chrome: wizard membuka layar mandiri dan pencarian direktori diberi label sesuai konteks admin.
+
+Empat build final lulus dan pemindaian paket tidak menemukan kredensial privileged. Pengujian fisik tertunda.

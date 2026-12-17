@@ -6,7 +6,8 @@ const os = require('node:os');
 const path = require('node:path');
 
 const build = path.resolve('build/web_supabase_local');
-const app = 'http://127.0.0.1:3000';
+const port = Number(process.env.KAMPUSONE_TEST_BROWSER_PORT || 3000);
+const app = 'http://127.0.0.1:' + port;
 const api = 'http://127.0.0.1:54321';
 const chrome = process.env.KAMPUSONE_CHROME ||
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -49,7 +50,7 @@ async function runBrowser(roleIndex = 0) {
     res.setHeader('Content-Type',mime[path.extname(file)] ?? 'application/octet-stream');
     fs.createReadStream(file).pipe(res);
   });
-  await new Promise((resolve,reject) => server.listen(3000,'127.0.0.1',resolve).once('error',reject));
+  await new Promise((resolve,reject) => server.listen(port,'127.0.0.1',resolve).once('error',reject));
   const temp = fs.realpathSync(os.tmpdir());
   const profile = fs.mkdtempSync(path.join(temp,'kampusone-browser-'));
   const browser = spawn(chrome, [
@@ -159,6 +160,45 @@ async function runBrowser(roleIndex = 0) {
       await until(() => traffic.some(({path,status}) =>
         path === '/rest/v1/rpc/lecturer_assignment_overview' && status === 200), 'assignment overview for ' + account[2]);
       console.log('PASS Chrome assignment route for ' + account[2]);
+      if (roleIndex === 2 && process.env.KAMPUSONE_TEST_CLASS_PLANNER === '1') {
+        await until(() => traffic.some(({path,status}) =>
+          path === '/rest/v1/course_classes' && status === 200), 'admin class directory');
+        await call('Emulation.setDeviceMetricsOverride',{width:1366,height:900,deviceScaleFactor:1,mobile:false});
+        await fs.promises.mkdir(path.resolve('build/stage4crc-screenshots'), {recursive:true});
+        await new Promise(resolve => setTimeout(resolve,400));
+        const directoryCapture = await call('Page.captureScreenshot',{format:'png'});
+        fs.writeFileSync(path.resolve('build/stage4crc-screenshots/class-directory.png'), Buffer.from(directoryCapture.data,'base64'));
+        const click = async (labels) => evaluate(`(() => {
+          const all = root => [...root.querySelectorAll('*')].flatMap(
+            node => node.shadowRoot ? [node,...all(node.shadowRoot)] : [node]);
+          const tree = all(document);
+          const placeholder = tree.find(node => node.localName === 'flt-semantics-placeholder');
+          if (placeholder) placeholder.click();
+          const target = tree.find(
+            (node) => ${JSON.stringify(labels)}.includes(node.getAttribute('aria-label')));
+          if (!target) return false;
+          target.click();
+          return true;
+        })()`);
+        if (process.env.KAMPUSONE_TEST_PLANNER_CLICK) {
+          const [x,y] = process.env.KAMPUSONE_TEST_PLANNER_CLICK.split(',').map(Number);
+          await call('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1});
+          await call('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1});
+          await new Promise(resolve => setTimeout(resolve,500));
+        } else if (process.env.KAMPUSONE_TEST_PLANNER_DIRECTORY_ONLY !== '1') {
+          await until(() => click(['Buat kelas','Create class']), 'admin opens planner');
+        }
+        if (process.env.KAMPUSONE_TEST_PLANNER_DIRECTORY_ONLY !== '1') {
+          for (const [name,width,height] of [['desktop',1366,900],['mobile',390,844]]) {
+            await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+            await new Promise(resolve => setTimeout(resolve,350));
+            const capture = await call('Page.captureScreenshot',{format:'png'});
+            fs.writeFileSync(path.resolve('build/stage4crc-screenshots/planner-'+name+'.png'), Buffer.from(capture.data,'base64'));
+          }
+        }
+        await call('Emulation.clearDeviceMetricsOverride');
+        console.log('PASS Chrome captured admin class workflow layout');
+      }
     }
     const forbidden = roleIndex === 2 ? '/classes' : '/admin/users';
     await evaluate('location.hash=' + JSON.stringify(forbidden) + '; true','role guard navigation');

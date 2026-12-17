@@ -89,3 +89,6 @@ Migrasi 20261217000001 menambah kebijakan akurasi pada attendance_sessions, kunc
 
 ## Stage 4C-R
 Migrasi 20261217000002-00005 memperluas class_meetings dengan tanggal, jam, ruangan dan agenda; menambah dua tabel penugasan dengan RLS; membatasi pembukaan presensi pada pertemuan tersimpan; dan menjaga jalur master lama. class_lecturers dipertahankan untuk otorisasi yang sudah mapan, dengan backfill penugasan accepted legacy. Upaya pengajuan dan edit jadwal memakai urutan penguncian seragam dengan perubahan akademik.
+
+## Stage 4C-R Completion
+Migrasi 20261217000006 memakai validasi planning existing untuk tanggal override saat pembuatan kelas. Migrasi 20261217000007 menambah RPC pratinjau admin-only untuk jadwal dan konflik dosen. Hak baca dan mutasi pengajuan tetap memakai RLS dan RPC yang ada.

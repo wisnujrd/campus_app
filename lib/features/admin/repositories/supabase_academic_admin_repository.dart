@@ -51,12 +51,12 @@ class SupabaseAcademicAdminRepository {
         .timeout(timeout);
   }
 
-  Future<void> createPlannedClass(
+  Future<String> createPlannedClass(
     AcademicRow fields,
     List<AcademicRow> agendas,
   ) async {
-    await client
-        .rpc(
+    return await client
+        .rpc<String>(
           'create_planned_class',
           params: {
             'details': {
@@ -80,6 +80,21 @@ class SupabaseAcademicAdminRepository {
         .timeout(timeout);
   }
 
+  Future<List<AcademicRow>> assignmentCandidates(String id) async =>
+      (await client
+                  .rpc('lecturer_assignment_candidates', params: {'target': id})
+                  .timeout(timeout)
+              as List)
+          .cast<AcademicRow>();
+  Future<List<AcademicRow>> classDirectory() => rows(
+    'course_classes',
+    '*,courses(code,name),semesters(code,active),class_schedules(weekday,starts_at,ends_at,rooms(name)),class_meetings(id,number,meeting_date,topic,description),class_enrollments(count)',
+  );
+  Future<List<AcademicRow>> classRoster(String id) async => client
+      .from('class_enrollments')
+      .select('students(nim,profiles!students_id_fkey(full_name))')
+      .eq('class_id', id)
+      .timeout(timeout);
   Future<void> updateMeeting(AcademicRow values) async {
     await client
         .rpc(
@@ -159,3 +174,11 @@ final academicAdminRowsProvider = FutureProvider.autoDispose
       ref.watch(sessionProvider);
       return ref.watch(academicAdminRepositoryProvider).rows(table);
     });
+
+final classDirectoryProvider = FutureProvider.autoDispose<List<AcademicRow>>(
+  (ref) => ref.watch(academicAdminRepositoryProvider).classDirectory(),
+);
+final adminClassRosterProvider = FutureProvider.autoDispose
+    .family<List<AcademicRow>, String>(
+      (ref, id) => ref.watch(academicAdminRepositoryProvider).classRoster(id),
+    );

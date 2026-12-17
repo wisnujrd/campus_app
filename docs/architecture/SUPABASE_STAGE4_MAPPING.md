@@ -25,3 +25,5 @@ Rincian adapter dan command yang sudah digunakan Stage 4A/4B tersedia di [integr
 
 ## Stage 4C-R
 MeetingRepository membaca class_meetings yang sama di Jadwal, Kelas dan Presensi. AssignmentRepository memakai lecturer_assignment_overview dan change_lecturer_assignment. Admin membuat rencana atomik dengan create_planned_class serta update_class_meeting untuk agenda dan tanggal individual. AttendanceRepository mempertahankan open_attendance dengan validasi pertemuan serta tanggal server.
+
+BackendMasterPage memakai ClassPlannerPage dan direktori kelas. Metode createPlannedClass mengembalikan ID kelas untuk langkah pengajuan. Pratinjau kandidat melalui lecturer_assignment_candidates; mutasi tetap melalui change_lecturer_assignment.
