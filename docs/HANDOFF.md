@@ -337,3 +337,71 @@ Temuan:
 Berkas berubah: lib/features/finance/{repositories/payment_repository,providers/payment_providers,pages/payment_page}.dart, baru lib/features/finance/repositories/supabase_payment_repository.dart, lib/l10n/{app_id,app_en}.arb dan tiga file hasil gen-l10n (kunci payServer), test/{payment_test,payment_receipt_test,admin_stage_test,campus_services_test,cross_role_integration_test}.dart, baru test/payments_backend_test.dart, test/integration/supabase_payments_local_test.dart dan supabase/tests/payments_local.ps1, serta docs/{HANDOFF,PROJECT_PROGRESS,CHANGELOG,DECISIONS}.md. Tidak ada perubahan migrasi, seed, config.json, Supabase remote, commit atau push untuk unit ini.
 
 Belum diuji: perangkat Android dan lebih dari 100 tagihan atau transaksi. Berikutnya: commit unit ini atas persetujuan pengguna, lalu UKT tahap transaksi lewat fungsi server simulasi (Edge Function) yang membuat, memeriksa dan membatalkan transaksi tanpa memberi klien izin menulis.
+
+## Unit Stage 4 · UKT tahap transaksi · 17 Desember 2026
+
+Disetujui pengguna. Branch feature/stage4-payments-txn dipotong dari feature/stage4-payments 10001cc, yang isinya identik dengan origin/main f79cdbe setelah PR #6. Unit ini berjalan paralel dengan presensi dan e-learning di worktree lain. Ketiganya berbagi stack Supabase lokal kampusone-local.
+
+Tujuan: di mode backend, mahasiswa aktif memulai, memeriksa dan membatalkan transaksi UKT (VA atau QRIS) lewat Edge Function baru payments yang memegang service role. Fungsi mengambil pengguna dari JWT, memastikan profilnya mahasiswa aktif dan tagihannya milik dia, lalu mengambil nominal dari tagihan. Kunci idempotensi checkout_key dikirim klien. Transaksi pending yang masih hidup dipakai ulang dan tagihan lunas ditolak. Transaksi baru mendapat expires_at 15 menit dan gateway_reference simulasi yang unik. check mencatat transaksi pending yang lewat batas sebagai expired, sedangkan cancel mencatat cancelled. Keduanya lewat apply_verified_payment. simulate (success atau failed) hanya diterima bila env PAYMENT_SANDBOX=true, selain itu ditolak 403. Setiap respons menyebut apakah sandbox aktif. Di Flutter, SupabasePaymentRepository memanggil fungsi lewat functions.invoke dan transactions menjadi true. Galat HTTP dipetakan ke PaymentIssue tanpa isi pesan backend. Halaman UKT di mode backend kembali menampilkan form bayar, hitung mundur dari expires_at server, serta tombol periksa dan batal. Tombol simulasi sandbox berlabel jelas dan hanya muncul bila server menyatakan sandbox aktif. Mode demo tidak berubah.
+
+Batas: klien tetap tanpa hak tulis pada bills dan payments. Fungsi memakai grant service role yang sudah ada, yaitu insert kolom tertentu pada payments dan apply_verified_payment. Migrasi baru hanya bila ternyata dibutuhkan, dengan timestamp 20261217120000, dipasang lewat psql di kontainer dan dicatat di schema_migrations. Tanpa perubahan supabase/config.toml, seed, config.json atau Supabase remote. Tanpa db reset, supabase stop atau menghentikan kontainer stack. Edge runtime lokal dilayani dari worktree ini lewat supabase functions serve. Berkas env-nya hanya berisi flag sandbox dan berada di path yang diabaikan Git. Halaman admin UKT (lib/features/admin) dan area milik stage-4-integration tidak disentuh. Webhook gateway nyata, rekonsiliasi terjadwal dan cicilan di luar unit. Tanpa commit, push atau merge.
+
+Kriteria selesai:
+- flutter analyze bersih. Semua tes lulus (baseline 144 lulus, 14 dilewati).
+- Tes baru mencakup pemetaan respons dan galat fungsi, repository dengan klien HTTP palsu, dan halaman mode backend. Halaman diuji untuk bayar, pending dengan hitung mundur, sandbox berhasil/gagal yang hanya tampil bila diizinkan, batal, kedaluwarsa dan bahasa Inggris.
+- supabase/tests/payments_txn_local.ps1 menjalankan test/integration/supabase_payments_txn_local_test.dart dengan dua mahasiswa sementara berawalan paytx-<tag>- di kampusone.invalid. Tes membuktikan nominal dari tagihan, idempotensi checkout_key, pemakaian ulang pending, penolakan tagihan mahasiswa lain, pembatalan dan kedaluwarsa yang dicatat server. Tes juga membuktikan sandbox berhasil mengisi paid_at dan membuat notifikasi payment, sandbox gagal tercatat, tagihan lunas menolak checkout baru, tulis langsung dari klien ditolak dan panggilan tanpa sesi ditolak. Bila memungkinkan, simulate ditolak saat flag mati. Sisa data uji 0.
+- Uji browser ID/EN di port 8613: alur VA sampai Lunas dan bukti bayar, alur QRIS sampai batal, lalu label bahasa Inggris.
+- Proses serve milik sesi ini dihentikan di akhir dan status edge runtime dicatat.
+
+Hasil: selesai. Edge Function baru supabase/functions/payments/index.ts menerima POST dengan action info, start, check, cancel atau simulate. JWT wajib (verify_jwt bawaan, config.toml tidak diubah). Fungsi memastikan sesi lewat Auth /auth/v1/user, lalu menuntut profil student yang aktif beserta baris students. Kunci service role hanya ada di runtime fungsi. Fungsi menulis hanya lewat grant migrasi 20261216000005, yaitu insert kolom tertentu pada payments dan apply_verified_payment untuk setiap hasil final. Tidak ada migrasi baru, dan timestamp cadangan 20261217120000 tidak dipakai.
+- start mengambil jumlah dari tagihan dan mengabaikan jumlah di permintaan. checkout_key dari klien (UUID v4 per checkout) membuat permintaan ulang mengembalikan transaksi yang sama (200). Kunci yang sama untuk tagihan atau metode lain ditolak 409 idempotency_conflict. Transaksi menunggu yang masih hidup dipakai ulang (200) dan tagihan lunas ditolak 409 bill_paid. Transaksi baru (201) berlaku 15 menit dengan gateway_reference unik berbentuk SIM-VA- atau SIM-QRIS- diikuti 20 digit.
+- check mencatat transaksi menunggu yang lewat expires_at sebagai expired lewat apply_verified_payment (kunci event expire:<id>). start, cancel dan simulate melakukan hal yang sama sebelum bertindak.
+- cancel mencatat transaksi menunggu yang belum lewat batas waktu sebagai cancelled (cancel:<id>). Transaksi yang sudah lewat batas dicatat expired lalu ditolak 409 payment_expired.
+- simulate mencatat success atau failed (sandbox:<id>:<hasil>) hanya bila env PAYMENT_SANDBOX=true. Tanpa itu jawabannya 403 sandbox_disabled.
+- Tagihan atau transaksi mahasiswa lain dijawab 404 not_found tanpa membuka keberadaannya. Setiap balasan memuat flag sandbox. Galat hanya berupa kode stabil, tidak pernah teks database.
+
+Sisi Flutter: SupabasePaymentRepository memanggil fungsi lewat functions.invoke untuk start, check, cancel, settle (simulate) dan sandbox (info), dengan transactions true. Hanya start yang dikirim ulang, sekali dan dengan kunci yang sama, bila permintaan tidak mendapat balasan. Galat HTTP dipetakan ke PaymentIssue (forbidden, paid, invalidTransition, expired, sandboxOff, unavailable) tanpa teks backend. paymentSandboxProvider baru membaca flag sandbox dari server. Di mode backend, halaman UKT kembali menampilkan form bayar, referensi gateway, hitung mundur dari expires_at server, serta tombol Periksa status dan Batalkan transaksi. Catatan sandbox dan tombol Sandbox: bayar berhasil/gagal hanya muncul bila server menyatakan sandbox aktif. Bila hitung mundur habis, atau halaman dibuka dengan transaksi yang sudah lewat batas, halaman meminta server mencatatnya. Mode demo tetap sama: settle memanggil simulate mock. Halaman admin UKT tidak disentuh. Tujuh kunci l10n baru ditempatkan setelah payServer di app_id.arb dan app_en.arb, lalu flutter gen-l10n dijalankan.
+
+Menjalankan fungsi lokal: dari root worktree, `supabase functions serve --env-file supabase/functions/.env.local`. Berkas itu di-ignore Git (pola .env.*) dan hanya berisi PAYMENT_SANDBOX=true. supabase/functions/.env.sandbox-off, juga di-ignore, hanya berisi PAYMENT_SANDBOX=false untuk uji penolakan dengan `payments_txn_local.ps1 -Sandbox off`.
+
+Verifikasi:
+- flutter analyze bersih. flutter test 163 lulus dan 22 dilewati (baseline 144 dan 14; 8 tes integrasi baru hanya berjalan lewat skrip). dart format dan git diff --check bersih.
+- test/payments_txn_test.dart (19 tes) mencakup pemetaan status dan kode galat, referensi, checkout_key dan repository dengan klien HTTP palsu. Untuk repository diuji isi permintaan tanpa jumlah, kirim ulang start dengan kunci sama, check yang tidak dikirim ulang, validasi settle, balasan tak terbaca dan sandbox_disabled. Untuk halaman mode backend diuji bayar, pending dengan hitung mundur 15:00 lalu 13:59, periksa, sandbox berhasil sampai Lunas dan bukti, sandbox gagal, tanpa kontrol sandbox bila server mematikannya, QRIS batal dengan konfirmasi, kedaluwarsa dicatat lewat check, snackbar galat dan bahasa Inggris. test/payments_backend_test.dart disesuaikan karena repository server kini bertransaksi lewat fungsi.
+- supabase/tests/payments_txn_local.ps1 dengan sandbox aktif: 7 lulus, 1 dilewati (kasus sandbox mati), 8 transaksi dibuat lalu dihapus, sisa 0. Dengan -Sandbox off dan serve memakai .env.sandbox-off: 7 lulus, 1 dilewati, 7 transaksi, sisa 0. Skrip memakai tiga mahasiswa sementara paytx-<tag>-a/b/c@kampusone.invalid (c nonaktif) dan menolak API selain 127.0.0.1. Password acaknya tidak dicetak.
+- Tes integrasi membuktikan:
+  - jumlah diambil dari tagihan (jumlah palsu 1 diabaikan);
+  - idempotensi checkout_key, termasuk 409 untuk metode lain, dan pakai ulang transaksi menunggu;
+  - tagihan dan transaksi mahasiswa lain ditolak;
+  - batal dan batal ulang;
+  - kedaluwarsa dicatat server lewat check, start dan cancel;
+  - sandbox berhasil mengisi paid_at dan membuat satu notifikasi payment, sedangkan sandbox gagal tetap tercatat;
+  - tagihan lunas menolak checkout baru dan transisi lain ditolak;
+  - insert/update langsung dan apply_verified_payment dari klien ditolak;
+  - panggilan tanpa sesi ditolak 401, mahasiswa nonaktif ditolak 403, dan simulate ditolak 403 saat sandbox mati.
+- Uji browser di http://127.0.0.1:8613 memakai build Web release dengan config.json lokal. Server statis berjalan lewat .claude/launch.json sementara yang sudah dihapus lagi.
+  - Alur VA: mahasiswa sementara paytx-<tag>-web membayar Semester 5. Referensi SIM-VA-... tampil, hitung mundur 14:57 berjalan, dan Periksa status tetap menunggu. Sandbox: bayar berhasil menjadikan tagihan Lunas dengan bukti pembayaran.
+  - Alur QRIS: Semester 6 dibayar lewat QRIS lalu dibatalkan, dan form bayar muncul lagi.
+  - Setelah bahasa diganti ke English, label pending dan sandbox serta status Cancelled, Successful dan Failed tampil dalam bahasa Inggris. Sandbox gagal tercatat Failed.
+  - Tata letak 375 px tidak terpotong. Halaman Notifications menampilkan tiga notifikasi Payment status updated, dan console tanpa galat.
+  - Data uji dihapus (4 transaksi, sisa 0). Stack kembali ke 2 tagihan, 1 transaksi, 6 profil dan 0 akun paytx-.
+
+Status edge runtime: proses supabase functions serve milik sesi ini (PID 27496, 20824 dan 11944, berurutan) sudah dihentikan. Kontainer supabase_edge_runtime_kampusone-local (edge-runtime v1.81.0) tetap berjalan sejak 2026-12-17 03:31:06Z. Kontainer itu masih melayani payments dari worktree ini dengan PAYMENT_SANDBOX=true, karena CLI tidak membuang kontainernya saat prosesnya dihentikan. Sebelum unit ini, kontainer tidak melayani fungsi apa pun. Kontainer tidak dihentikan karena aturan bersama melarang menghentikan kontainer stack. Serve berikutnya dari worktree mana pun akan menggantinya. Mengembalikannya ke keadaan awal butuh restart stack atas keputusan pengguna. Bila worktree ini dihapus, fungsi ikut hilang dari kontainer.
+
+Temuan:
+- Kontainer edge runtime tetap melayani payments dengan sandbox aktif setelah proses serve dihentikan (lihat status di atas).
+- Tanpa sesi, gateway meneruskan publishable key ke fungsi, dan fungsi menolak dengan 401 unauthorized. Balasan itu tetap memuat flag sandbox sesuai syarat setiap respons, jadi flag terlihat tanpa login.
+- Kedaluwarsa dicatat saat ada start, check, cancel, simulate atau saat halaman melihatnya. Transaksi yang tidak pernah dibuka tetap pending di database sampai saat itu. Rekonsiliasi penuh butuh scheduler atau webhook gateway sungguhan.
+- RLS menyembunyikan semua data dari profil nonaktif (campus_private.actor()). Ini sejalan dengan syarat mahasiswa aktif di fungsi.
+- Label bahasa Inggris lama untuk metode dan konfirmasi masih memakai kata demo (Demo virtual account, Create a demo transaction?), sedangkan versi Indonesia memakai simulasi. Label ini tidak diubah di unit ini.
+
+Berkas berubah: lib/features/finance/{models/payment,pages/payment_page,providers/payment_providers,repositories/payment_repository,repositories/supabase_payment_repository}.dart, lib/l10n/{app_id,app_en}.arb dan tiga file hasil gen-l10n, serta test/payments_backend_test.dart. Berkas baru: supabase/functions/payments/index.ts, supabase/tests/payments_txn_local.ps1, test/payments_txn_test.dart dan test/integration/supabase_payments_txn_local_test.dart. Dokumen yang diperbarui: docs/{HANDOFF,PROJECT_PROGRESS,CHANGELOG,DECISIONS}.md. Berkas lokal yang di-ignore Git: supabase/functions/.env.local dan .env.sandbox-off. Tidak ada perubahan migrasi, seed, config.toml, config.json atau Supabase remote, dan tidak ada commit maupun push.
+
+Belum diuji:
+- perangkat Android;
+- gateway sungguhan dan webhook bertanda tangan;
+- dua start bersamaan dengan kunci berbeda (dilindungi indeks unik payments_one_live_or_paid dan jalur 23505, tetapi belum diuji serentak);
+- deploy fungsi ke Supabase remote;
+- hitung mundur yang benar-benar habis di browser (diuji lewat widget test dan tes integrasi);
+- tombol sandbox yang tersembunyi di browser saat sandbox mati (diuji lewat widget test dan tes integrasi).
+
+Berikutnya: tinjau dan commit unit ini atas persetujuan pengguna, lalu putuskan nasib kontainer edge runtime dan rencana gateway sungguhan.

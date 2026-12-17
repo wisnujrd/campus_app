@@ -210,3 +210,19 @@ Unit fungsi dan Storage selesai. KRS memakai penguncian tabel konservatif, valid
 - Riwayat menampilkan semester tagihan, bukan ID tagihan. Alasan: ID tagihan server berupa UUID dan tidak bermakna bagi mahasiswa.
 - Tagihan dan riwayat dimuat lewat FutureProvider tanpa retry otomatis, sama dengan surat dan notifikasi. Alasan: halaman sudah menyediakan Coba lagi.
 - Halaman admin UKT tidak diubah. Alasan: bagian admin dikerjakan di branch stage-4-integration.
+
+## Stage 4 · UKT tahap transaksi lewat fungsi server · 17 Desember 2026
+
+- Satu Edge Function payments dengan action info, start, check, cancel dan simulate, ditulis dengan fetch tanpa supabase-js. Alasan: runtime lokal tidak perlu mengunduh modul, dependensinya lebih sedikit, dan kunci service role tetap di server.
+- Fungsi memeriksa sesi lewat Auth /auth/v1/user, bukan hanya tanda tangan JWT, lalu menuntut profil student aktif beserta baris students. Alasan: sesi yang sudah keluar atau akun yang dihapus ikut ditolak, dan syaratnya sama dengan RLS yang hanya mengenali profil aktif.
+- Tidak ada migrasi baru. Alasan: grant service role di 20261216000005, yaitu insert kolom tertentu pada payments dan apply_verified_payment, sudah cukup. Timestamp cadangan 20261217120000 tidak dipakai.
+- Jumlah selalu diambil dari tagihan. checkout_key dibuat klien per checkout. Kunci yang sama mengembalikan transaksi yang sama, sedangkan kunci yang sama untuk tagihan atau metode lain ditolak 409. Alasan: permintaan ulang aman tanpa membuat transaksi kedua.
+- Transaksi menunggu yang masih hidup dipakai ulang walau metode yang diminta berbeda, sama dengan demo. Alasan: indeks unik hanya mengizinkan satu transaksi hidup per tagihan, jadi mahasiswa membatalkan dulu untuk ganti metode.
+- Transaksi baru dijawab 201, sedangkan pakai ulang dan replay dijawab 200. Tagihan atau transaksi mahasiswa lain dijawab 404. Alasan: klien bisa mengenali transaksi baru, dan keberadaan data mahasiswa lain tidak terbuka.
+- Kedaluwarsa dicatat secara malas saat start, check, cancel atau simulate, dengan kunci event tetap (expire:<id>, cancel:<id>, sandbox:<id>:<hasil>). Halaman meminta check saat hitung mundur habis atau saat dibuka dengan transaksi yang sudah lewat batas. Alasan: belum ada scheduler, dan kunci tetap membuat pengulangan idempoten lewat gateway_events.
+- simulate hanya aktif bila env PAYMENT_SANDBOX=true di server, dari berkas env yang di-ignore Git. Setiap balasan memuat flag sandbox, dan aplikasi menampilkan tombol sandbox hanya bila server menyatakannya aktif. Alasan: klien tidak pernah bisa menyalakan sandbox, dan pengguna tidak melihat tombol yang pasti ditolak.
+- gateway_reference simulasi berbentuk SIM-VA- atau SIM-QRIS- diikuti 20 digit, dan ditampilkan menggantikan UUID transaksi. Alasan: bentuknya jelas simulasi dan tidak bisa menerima uang.
+- Aplikasi hanya mengirim ulang start, sekali dan dengan kunci yang sama, bila permintaan tidak mendapat balasan. Alasan: kunci membuat start aman diulang, sedangkan aksi lain diulang pengguna lewat tombol.
+- Semua galat fungsi dipetakan ke PaymentIssue hanya dari status HTTP dan kode galat. 401 dan 404 menjadi forbidden, dan galat yang tidak dikenal menjadi unavailable. Alasan: UI tidak pernah menampilkan teks backend.
+- Di mode demo, settle memanggil simulate mock. Alasan: perilaku demo tidak berubah.
+- Halaman admin UKT tidak diubah. Alasan: bagian admin dikerjakan di branch stage-4-integration.

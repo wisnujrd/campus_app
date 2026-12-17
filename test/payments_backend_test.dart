@@ -72,7 +72,8 @@ class _Account implements AuthRepository {
   Stream<void> get sessionEnded => const Stream.empty();
 }
 
-/// Server-shaped bills and transactions, read only.
+/// Server-shaped bills and transactions from a repository that cannot take
+/// transactions.
 class _FakePayments implements PaymentRepository {
   _FakePayments(this.rows, this.payments);
   final List<Bill> rows;
@@ -103,6 +104,13 @@ class _FakePayments implements PaymentRepository {
 
   @override
   Future<Payment> cancel(String id) =>
+      throw FeatureUnavailable('payment-transactions');
+
+  @override
+  Future<bool> sandbox() async => false;
+
+  @override
+  Future<Payment> settle(String id, PaymentStatus outcome) =>
       throw FeatureUnavailable('payment-transactions');
 }
 
@@ -196,7 +204,7 @@ void main() {
     });
   });
 
-  test('the server repository reads only', () {
+  test('the server repository takes transactions through the server', () async {
     final client = SupabaseClient(
       'http://127.0.0.1:9',
       'test-key',
@@ -204,14 +212,11 @@ void main() {
     );
     addTearDown(client.dispose);
     final repo = SupabasePaymentRepository(client, _student, () => _now);
-    expect(repo.transactions, isFalse);
-    for (final action in [
-      () => repo.start(_bill, Method.va),
-      () => repo.check('x'),
-      () => repo.cancel('x'),
-    ]) {
-      expect(action, throwsA(isA<FeatureUnavailable>()));
-    }
+    expect(repo.transactions, isTrue);
+    // Nothing answers on port 9: the sandbox stays off and the actions fail
+    // without any server text.
+    expect(await repo.sandbox(), isFalse);
+    await expectLater(repo.check('x'), throwsA(PaymentIssue.unavailable));
   });
 
   group('page with server bills', () {

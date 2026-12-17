@@ -460,6 +460,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'Bills from campus records. Online payment is not connected to the server yet.';
 
   @override
+  String get payOnline =>
+      'Bills and transactions from the campus server. The gateway is still simulated; no real money moves.';
+
+  @override
+  String get payVaServer =>
+      'Simulated VA number from the server. It cannot receive transfers.';
+
+  @override
+  String get payQrServer =>
+      'Simulated QRIS from the server, with no payable code.';
+
+  @override
+  String get paySandboxNote =>
+      'The server sandbox is on. These buttons only simulate the gateway result.';
+
+  @override
+  String get paySandboxSuccess => 'Sandbox: payment succeeds';
+
+  @override
+  String get paySandboxFail => 'Sandbox: payment fails';
+
+  @override
+  String get paySandboxOff => 'The payment sandbox is off on the server.';
+
+  @override
   String get attProject => 'Projector mode';
 
   @override

@@ -225,3 +225,11 @@ Verifikasi: flutter analyze bersih. flutter test 133 lulus dan 10 dilewati (term
 - Tes baru: test/payments_backend_test.dart (11) dan test/integration/supabase_payments_local_test.dart (4, dijalankan lewat supabase/tests/payments_local.ps1). Tes pembayaran lama disesuaikan ke antarmuka async.
 
 Verifikasi: flutter analyze bersih. flutter test 144 lulus dan 14 dilewati (termasuk 4 tes integrasi UKT yang hanya berjalan lewat skrip lokal). payments_local.ps1 lulus 4/4 dengan sisa 0 baris. Uji browser mahasiswa ID/EN terhadap stack lokal lulus.
+
+## 17 Desember 2026 · Stage 4 unit UKT tahap transaksi
+- Edge Function baru supabase/functions/payments dengan action info, start, check, cancel dan simulate (sandbox saja) untuk mahasiswa aktif. Fungsi mengambil jumlah dari tagihan, menjaga idempotensi checkout_key, memakai ulang transaksi menunggu dan memberi batas 15 menit dengan referensi SIM-VA- atau SIM-QRIS-. Hasil final dicatat lewat apply_verified_payment. Tanpa migrasi baru.
+- SupabasePaymentRepository bertransaksi lewat fungsi itu, memetakan galat ke PaymentIssue tanpa teks backend dan membaca flag sandbox dari server. Provider baru paymentSandboxProvider.
+- Halaman UKT mode backend menampilkan form bayar, referensi gateway, hitung mundur dari expires_at server, Periksa status dan Batalkan transaksi. Tombol sandbox hanya muncul bila server mengizinkan. Tujuh kunci l10n baru (ID/EN).
+- Tes baru: test/payments_txn_test.dart (19) dan test/integration/supabase_payments_txn_local_test.dart (8, dijalankan lewat supabase/tests/payments_txn_local.ps1 [-Sandbox on|off]). test/payments_backend_test.dart disesuaikan.
+
+Verifikasi: flutter analyze bersih. flutter test 163 lulus dan 22 dilewati. payments_txn_local.ps1 lulus 7 dan melewati 1, baik saat sandbox aktif maupun mati, dengan sisa data 0. Uji browser di port 8613 lulus: VA sampai Lunas, QRIS sampai batal dan label bahasa Inggris.

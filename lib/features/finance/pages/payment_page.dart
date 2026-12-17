@@ -58,6 +58,9 @@ class PaymentPage extends ConsumerStatefulWidget {
 class _PaymentPageState extends ConsumerState<PaymentPage> {
   Timer? _timer;
   Method _method = Method.va;
+
+  /// Lapsed transactions already handed to the gateway to record.
+  final _lapsed = <String>{};
   @override
   void dispose() {
     _timer?.cancel();
@@ -75,13 +78,26 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
   void _reload() {
     ref.invalidate(paymentSummaryProvider);
     ref.invalidate(paymentHistoryProvider);
+    ref.invalidate(paymentSandboxProvider);
     ref.invalidate(studentSummaryProvider);
   }
 
-  /// Keeps the countdown moving and reloads once a pending transaction runs
-  /// out, so the demo gateway can settle it as expired.
-  void _tick(bool pending) {
-    if (!pending) {
+  /// Keeps the countdown moving while a transaction is pending. Once one runs
+  /// out, the gateway is asked to record it as expired and the page reloads.
+  void _watch(bool live, List<Payment> history) {
+    // Lapsed before the page saw it pending: shown expired, not yet recorded.
+    final stale = [
+      for (final p in history)
+        if (live &&
+            p.status == PaymentStatus.expired &&
+            p.finished == null &&
+            _lapsed.add(p.id))
+          p.id,
+    ];
+    if (stale.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _expire(stale));
+    }
+    if (!live || !history.any((p) => p.status == PaymentStatus.pending)) {
       _timer?.cancel();
       _timer = null;
       return;
@@ -90,13 +106,29 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
       if (!mounted) return;
       final now = ref.read(paymentClockProvider)();
       final history = ref.read(paymentHistoryProvider).value ?? const [];
-      if (history.any(
-        (p) => p.status == PaymentStatus.pending && !now.isBefore(p.expires),
-      )) {
-        _reload();
-      }
+      final lapsed = [
+        for (final p in history)
+          if (p.status == PaymentStatus.pending &&
+              !now.isBefore(p.expires) &&
+              _lapsed.add(p.id))
+            p.id,
+      ];
+      if (lapsed.isNotEmpty) unawaited(_expire(lapsed));
       setState(() {});
     });
+  }
+
+  /// The gateway decides by its own clock; a refusal leaves the transaction
+  /// for the next check or checkout to record.
+  Future<void> _expire(List<String> ids) async {
+    if (!mounted) return;
+    final repo = ref.read(paymentRepositoryProvider);
+    for (final id in ids) {
+      try {
+        await repo.check(id);
+      } catch (_) {}
+    }
+    if (mounted) _reload();
   }
 
   Future<void> _act(String? confirm, Future<Object?> Function() action) async {
@@ -120,16 +152,23 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
       );
       if (!mounted || ok != true) return;
     }
-    var done = false;
+    Object? failure;
     try {
       await action();
-      done = true;
-    } catch (_) {}
+    } catch (e) {
+      failure = e;
+    }
     if (!mounted) return;
-    if (!done) {
+    if (failure != null) {
+      // Never the server's text, only what the refusal stands for.
+      final message = switch (failure) {
+        PaymentIssue.unavailable => l.actionFailed,
+        PaymentIssue.sandboxOff => l.paySandboxOff,
+        _ => l.payError,
+      };
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(l.payError)));
+      ).showSnackBar(SnackBar(content: Text(message)));
     }
     // A refusal may mean the transaction changed meanwhile: reload either way.
     _reload();
@@ -159,12 +198,15 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
     final bills = billsValue.value;
     final history = historyValue.value;
     if (bills == null || history == null) return const LoadingView();
-    final simulator = switch (repo) {
-      MockPaymentRepository mock => mock,
-      _ => null,
-    };
+    final demo = repo is MockPaymentRepository;
     final live = repo.transactions;
-    _tick(live && history.any((p) => p.status == PaymentStatus.pending));
+    _watch(live, history);
+    // The demo gateway always takes simulated outcomes. The server takes
+    // them only while it says its sandbox is on.
+    final sandbox =
+        live &&
+        history.any((p) => p.status == PaymentStatus.pending) &&
+        (demo || (ref.watch(paymentSandboxProvider).value ?? false));
     String semester(String code) => code.replaceFirst('sm-', 'Semester ');
     String billOf(String id) =>
         bills
@@ -178,7 +220,11 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
     String method(Method m) => m == Method.va ? l.payVa : l.payQris;
     return CampusPage(
       title: l.finance,
-      subtitle: live ? l.payDemo : l.payServer,
+      subtitle: !live
+          ? l.payServer
+          : demo
+          ? l.payDemo
+          : l.payOnline,
       children: [
         if (bills.isEmpty) AppCard(child: Text(l.payEmpty)),
         CardGrid(
@@ -272,16 +318,23 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
                     // Keep the editable text's scroll offset separate from
                     // the expansion flag stored under the transaction key.
                     SelectableText(
-                      p.id,
+                      p.reference ?? p.id,
                       key: const PageStorageKey('payment-reference-scroll'),
                     ),
                     Text('${method(p.method)} · ${billOf(p.billId)}'),
                     if (p.finished != null) Text(timestamp.format(p.finished!)),
                     if (live && p.status == PaymentStatus.pending) ...[
-                      Text(p.method == Method.va ? l.payVaHelp : l.payQrHelp),
+                      Text(switch ((demo, p.method)) {
+                        (true, Method.va) => l.payVaHelp,
+                        (true, Method.qris) => l.payQrHelp,
+                        (false, Method.va) => l.payVaServer,
+                        (false, Method.qris) => l.payQrServer,
+                      }),
+                      // The deadline comes from the gateway's expires_at.
                       Text(
                         '${l.attSession} · ${p.expires.difference(now).inSeconds.clamp(0, 900) ~/ 60}:${(p.expires.difference(now).inSeconds.clamp(0, 900) % 60).toString().padLeft(2, '0')}',
                       ),
+                      if (sandbox && !demo) Text(l.paySandboxNote),
                       Wrap(
                         spacing: 8,
                         children: [
@@ -296,26 +349,24 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
                             ),
                             child: Text(l.payCancel),
                           ),
-                          if (simulator != null) ...[
+                          if (sandbox) ...[
                             FilledButton(
                               onPressed: () => _act(
                                 null,
-                                () async => simulator.simulate(
-                                  p.id,
-                                  PaymentStatus.success,
-                                ),
+                                () => repo.settle(p.id, PaymentStatus.success),
                               ),
-                              child: Text(l.paySuccessDemo),
+                              child: Text(
+                                demo ? l.paySuccessDemo : l.paySandboxSuccess,
+                              ),
                             ),
                             TextButton(
                               onPressed: () => _act(
                                 null,
-                                () async => simulator.simulate(
-                                  p.id,
-                                  PaymentStatus.failed,
-                                ),
+                                () => repo.settle(p.id, PaymentStatus.failed),
                               ),
-                              child: Text(l.payFailDemo),
+                              child: Text(
+                                demo ? l.payFailDemo : l.paySandboxFail,
+                              ),
                             ),
                           ],
                         ],

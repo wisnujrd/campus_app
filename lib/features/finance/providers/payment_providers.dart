@@ -54,3 +54,10 @@ final paymentHistoryProvider = FutureProvider.autoDispose<List<Payment>>(
   (ref) => ref.watch(paymentRepositoryProvider).history(),
   retry: (_, _) => null,
 );
+
+/// Whether the gateway sandbox takes simulated outcomes, as the server said
+/// last. The page shows the sandbox controls only then.
+final paymentSandboxProvider = FutureProvider.autoDispose<bool>(
+  (ref) => ref.watch(paymentRepositoryProvider).sandbox(),
+  retry: (_, _) => null,
+);
