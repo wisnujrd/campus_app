@@ -10,7 +10,10 @@ KrsIssue? krsIssue(
   int maxCredits,
 ) {
   if (c.filled >= c.capacity) return KrsIssue.full;
-  if (c.prerequisite != null && !passed.contains(c.prerequisite)) {
+  final requirements = c.prerequisites.isEmpty
+      ? [if (c.prerequisite != null) c.prerequisite!]
+      : c.prerequisites;
+  if (requirements.any((code) => !passed.contains(code))) {
     return KrsIssue.prerequisite;
   }
   if (chosen.any((o) =>

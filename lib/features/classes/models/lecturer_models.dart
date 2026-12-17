@@ -20,8 +20,10 @@ class TeachingClass {
     required this.components,
     required this.scores,
     required this.published,
+    this.schedules = const [],
   });
   final ClassInfo info;
+  final List<ClassInfo> schedules;
   final List<StudentRow> students;
   final List<GradeComponent> components;
   final Map<String, double> scores;

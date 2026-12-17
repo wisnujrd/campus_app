@@ -178,6 +178,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                       l.loginFailed,
                                     AuthFailureReason.accountUnavailable =>
                                       l.loginAccountUnavailable,
+                                    AuthFailureReason.academicIdentityMissing =>
+                                      l.loginAcademicIdentityMissing,
+                                    AuthFailureReason.invalidRole =>
+                                      l.loginInvalidRole,
                                     AuthFailureReason.rateLimited =>
                                       l.loginRateLimited,
                                     AuthFailureReason.network =>
@@ -198,7 +202,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             if (mode != AuthMode.supabase) ...[
                               const SizedBox(height: AppSpacing.md),
                               Text(
-                                demo ? l.demoAccounts : l.authUnavailable,
+                                demo
+                                    ? l.demoAccounts
+                                    : l.authLocalConfigRequired,
                                 textAlign: TextAlign.center,
                               ),
                             ],

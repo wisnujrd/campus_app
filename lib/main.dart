@@ -8,17 +8,18 @@ import 'shared/providers/app_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SupabaseClient? client;
   if (AppConfig.hasSupabase) {
-    await Supabase.initialize(
+    final instance = await Supabase.initialize(
       url: AppConfig.supabaseUrl,
       publishableKey: AppConfig.supabaseKey,
     );
+    client = instance.client;
   }
-  // Restore before the first frame so a stored session opens on its page
-  // instead of flashing the login page.
-  final container = ProviderContainer();
-  await container.read(sessionProvider.notifier).restore();
   runApp(
-    UncontrolledProviderScope(container: container, child: const CampusApp()),
+    ProviderScope(
+      overrides: [supabaseClientProvider.overrideWithValue(client)],
+      child: const CampusApp(),
+    ),
   );
 }

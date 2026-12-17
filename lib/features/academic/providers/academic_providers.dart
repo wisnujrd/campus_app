@@ -8,8 +8,16 @@ import '../../../shared/providers/mock_database_provider.dart';
 import '../../../shared/widgets/app_states.dart';
 import '../models/academic_models.dart';
 import '../repositories/academic_repository.dart';
+import '../repositories/supabase_academic_repository.dart';
 
 final academicRepositoryProvider = Provider<AcademicRepository>((ref) {
+  final client = ref.watch(supabaseClientProvider);
+  if (client != null) {
+    return SupabaseAcademicRepository(
+      client,
+      ref.watch(currentProfileProvider)?.id ?? '',
+    );
+  }
   if (!AppConfig.demoMode) {
     throw FeatureUnavailable('academic');
   }

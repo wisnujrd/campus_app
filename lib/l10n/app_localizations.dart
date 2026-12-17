@@ -2053,6 +2053,114 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Mengajar Hari Ini'**
   String get teachingToday;
+
+  /// No description provided for @authNetworkError.
+  ///
+  /// In id, this message translates to:
+  /// **'Koneksi ke layanan autentikasi gagal. Coba lagi.'**
+  String get authNetworkError;
+
+  /// No description provided for @authProfileInvalid.
+  ///
+  /// In id, this message translates to:
+  /// **'Profil akademik tidak tersedia atau akun nonaktif.'**
+  String get authProfileInvalid;
+
+  /// No description provided for @authLocalConfigRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Konfigurasi Supabase lokal tidak valid. Periksa URL dan key publik.'**
+  String get authLocalConfigRequired;
+
+  /// No description provided for @accountCohort.
+  ///
+  /// In id, this message translates to:
+  /// **'Tahun masuk'**
+  String get accountCohort;
+
+  /// No description provided for @accountCreate.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat akun'**
+  String get accountCreate;
+
+  /// No description provided for @accountDuplicate.
+  ///
+  /// In id, this message translates to:
+  /// **'Email atau identitas akademik sudah terdaftar.'**
+  String get accountDuplicate;
+
+  /// No description provided for @accountEdit.
+  ///
+  /// In id, this message translates to:
+  /// **'Edit akun'**
+  String get accountEdit;
+
+  /// No description provided for @accountInitialPassword.
+  ///
+  /// In id, this message translates to:
+  /// **'Password awal (minimal 12 karakter)'**
+  String get accountInitialPassword;
+
+  /// No description provided for @accountName.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama lengkap'**
+  String get accountName;
+
+  /// No description provided for @accountProgram.
+  ///
+  /// In id, this message translates to:
+  /// **'Program studi'**
+  String get accountProgram;
+
+  /// No description provided for @accountRefresh.
+  ///
+  /// In id, this message translates to:
+  /// **'Muat ulang'**
+  String get accountRefresh;
+
+  /// No description provided for @accountSave.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan'**
+  String get accountSave;
+
+  /// No description provided for @accountDisabled.
+  ///
+  /// In id, this message translates to:
+  /// **'Nonaktif'**
+  String get accountDisabled;
+
+  /// No description provided for @accountEnabled.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktif'**
+  String get accountEnabled;
+
+  /// No description provided for @noAcademicRecords.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada data akademik.'**
+  String get noAcademicRecords;
+
+  /// No description provided for @academicField.
+  ///
+  /// In id, this message translates to:
+  /// **'{field, select, academic_year_id {Tahun akademik} academic_years {Tahun akademik} active {Aktif} capacity {Kapasitas} class_id {Kelas} class_lecturers {Penugasan dosen} class_schedules {Jadwal} code {Kode} course_classes {Kelas} course_id {Mata kuliah} course_prerequisites {Prasyarat} courses {Mata kuliah} credits {SKS} curricula {Kurikulum} curriculum_courses {Mata kuliah kurikulum} curriculum_id {Kurikulum} ends_at {Jam selesai} ends_on {Tanggal selesai} faculties {Fakultas} faculty_id {Fakultas} label {Label} lecturer_id {Dosen} name {Nama} prerequisite_id {Prasyarat} program_id {Program studi} required {Wajib} room_id {Ruangan} rooms {Ruangan} section {Paralel} semester_id {Semester} semesters {Semester} starts_at {Jam mulai} starts_on {Tanggal mulai} study_programs {Program studi} weekday {Hari (Senin 1 – Minggu 7)} other {{field}}}'**
+  String academicField(String field);
+
+  /// No description provided for @loginAcademicIdentityMissing.
+  ///
+  /// In id, this message translates to:
+  /// **'Identitas akademik akun belum lengkap. Hubungi admin.'**
+  String get loginAcademicIdentityMissing;
+
+  /// No description provided for @loginInvalidRole.
+  ///
+  /// In id, this message translates to:
+  /// **'Peran akun tidak dikenali. Hubungi admin.'**
+  String get loginInvalidRole;
 }
 
 class _AppLocalizationsDelegate

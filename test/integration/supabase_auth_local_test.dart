@@ -91,6 +91,14 @@ void main() {
       expect(client.auth.currentSession, isNull);
     });
 
+    test('academic profile is required for a student', () async {
+      await expectLater(
+        auth.signIn(email('NOACADEMIC'), password()),
+        fails(AuthFailureReason.academicIdentityMissing),
+      );
+      expect(client.auth.currentSession, isNull);
+    });
+
     test('Auth user without a campus profile is refused', () async {
       await expectLater(
         auth.signIn(email('NOPROFILE'), password()),

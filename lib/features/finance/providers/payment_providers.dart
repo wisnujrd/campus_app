@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/errors/feature_unavailable.dart';
 import '../../../shared/models/entities.dart';
@@ -31,12 +30,13 @@ final paymentRepositoryProvider = Provider<PaymentRepository>((ref) {
       ref.watch(paymentClockProvider),
     );
   }
-  if (ref.watch(authModeProvider) != AuthMode.supabase) {
+  final client = ref.watch(supabaseClientProvider);
+  if (client == null) {
     throw FeatureUnavailable('payment');
   }
   if (!student) throw PaymentIssue.forbidden;
   return SupabasePaymentRepository(
-    Supabase.instance.client,
+    client,
     profile.id,
     ref.watch(paymentClockProvider),
   );

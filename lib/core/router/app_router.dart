@@ -6,10 +6,15 @@ import '../../features/attendance/pages/attendance_page.dart';
 import '../../features/administration/pages/letter_page.dart';
 import '../../features/notifications/pages/notification_page.dart';
 import '../../features/admin/pages/admin_page.dart';
+import '../../features/admin/pages/backend_accounts_page.dart';
+import '../../features/admin/pages/backend_master_page.dart';
+import '../../features/admin/pages/backend_monitor_page.dart';
+import '../../features/admin/pages/backend_plans_page.dart';
 import '../../features/academic/pages/academic_page.dart';
 import '../../features/auth/pages/login_page.dart';
 import '../../features/classes/pages/classes_page.dart';
 import '../../features/dashboard/pages/lecturer_dashboard.dart';
+import '../../features/dashboard/pages/backend_academic_dashboard.dart';
 import '../../features/finance/pages/payment_page.dart';
 import '../../features/grades/pages/grades_page.dart';
 import '../../features/elearning/pages/elearning_page.dart';
@@ -35,6 +40,7 @@ String? guard(UserRole? role, String path) {
 
 final routerProvider = Provider<GoRouter>((ref) {
   final role = ref.watch(sessionProvider);
+  final backend = ref.watch(supabaseClientProvider) != null;
   final router = GoRouter(
     initialLocation: role == null ? '/login' : '/dashboard',
     redirect: (context, state) => guard(role, state.uri.path),
@@ -52,6 +58,30 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: item.path,
               builder: (_, state) => switch (item.path) {
+                '/admin/users' when backend && role == UserRole.admin =>
+                  const BackendAccountsPage(),
+                '/admin/master' when backend && role == UserRole.admin =>
+                  const BackendMasterPage(),
+                '/admin/plans' when backend && role == UserRole.admin =>
+                  const BackendPlansPage(),
+                '/admin/monitor' when backend && role == UserRole.admin =>
+                  const BackendMonitorPage(),
+                '/dashboard' when backend => const BackendAcademicDashboard(),
+                final path
+                    when backend &&
+                        !const {
+                          '/profile',
+                          '/settings',
+                          '/schedule',
+                          '/study-plan',
+                          '/classes',
+                          '/grades',
+                          '/academic',
+                          '/finance',
+                          '/administration',
+                          '/notifications',
+                        }.contains(path) =>
+                  const NotConnectedView(),
                 '/dashboard' when role == UserRole.admin => const AdminPage(),
                 final path
                     when path.startsWith('/admin/') && role == UserRole.admin =>
@@ -75,6 +105,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                         role == UserRole.lecturer =>
                   const SchedulePage(),
                 '/finance' when role == UserRole.student => const PaymentPage(),
+                '/finance' when backend => const NotConnectedView(),
                 '/grades' when role == UserRole.student => const GradesPage(),
                 '/academic' when role == UserRole.student =>
                   const AcademicPage(),

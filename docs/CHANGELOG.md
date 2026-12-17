@@ -172,6 +172,26 @@ Unit fungsi dan Storage selesai. KRS memakai penguncian tabel konservatif, valid
 
 Regresi akhir Stage 3 lulus. Analyze bersih, 58/58 tes Flutter lulus, build Web dan APK debug DEMO_MODE=true berhasil, git diff --check bersih. Harness PostgreSQL PGlite lulus ulang.
 
+## Stage 3 Final Verification · 16 Desember 2026
+
+- Memperbaiki fixture Auth seed untuk GoTrue. Tujuh migrasi historis tetap sama.
+- Menambahkan runner native, catalog assertions, HTTP Auth/RLS/Storage dan contention KRS, presensi serta pembayaran. Suite business logic dipakai bersama PGlite dan PostgreSQL native.
+- Mengulangi reset, Auth, constraint dan CRUD Storage privat. Signed URL serta expiry lulus. Suite Flutter demo lulus.
+- Menambahkan runbook Supabase CLI 3.6 lokal dan matriks keputusan akademik pending.
+
+## Stage 4A · Gate lokal
+
+Migrasi 008–009 diterapkan. Edge campus-accounts terbukti lewat HTTP dengan role nyata, duplikasi email/identitas, status, dan retry partial yang tidak memiliki profil. Tes Flutter VM koneksi native 2/2 termasuk sesi aplikasi, role, logout, dan isolasi. Analyze bersih. Regresi 59 lulus (58 sebelumnya dan tes key publik), 1 tes native opt-in dijalankan terpisah. Modul belum terintegrasi dikunci pada mode backend. Unit 4B dimulai dengan RPC KRS, nilai dan master, lalu repository akademik/kelas dan UI admin. Browser/perangkat dan build kedua mode diperiksa pada regresi akhir.
+
+## Stage 4A dan 4B
+
+- Ditambahkan mode lokal eksplisit, repository Auth/session dan profil, dan Edge campus-accounts dengan admin aktif, audit, dan retry provisioning.
+- Ditambahkan migrasi 008–014 untuk kebijakan semester, RPC KRS, nilai, master/relasi, FK roster, penawaran aktif dan cleanup komponen kelas kosong.
+- KRS, enrollment, jadwal, roster, nilai dan dashboard membaca Supabase lokal. Modul lanjutan menampilkan status tersedia pada tahap berikutnya.
+- Suite Stage 3 native lulus pada skema 008–013, kemudian reset seed lokal. Uji Stage 4 HTTP dan Flutter VM lulus ulang dengan 014, aturan admin dan penghapusan kelas kosong.
+
+## Riwayat historis tim - 10355a5
+
 ## 16 Desember 2026 · Verifikasi native Stage 3
 - Tujuh migrasi dan seed diterapkan bersih pada stack Supabase lokal (CLI 3.6.0, PostgreSQL 17, Docker 29.9.2) melalui supabase start dan supabase db reset --local.
 - Tambah supabase/tests/native_full.sql, padanan native local_check.cjs dengan role, auth.uid() dan schema Storage asli. Seluruh tujuh kelompok assertion lulus dan transaksi di-rollback.
@@ -189,6 +209,16 @@ Regresi akhir Stage 3 lulus. Analyze bersih, 58/58 tes Flutter lulus, build Web 
 - Skrip baru: supabase/tests/auth_local.ps1 (akun sementara, password acak, dibersihkan lagi) dan supabase/scripts/set_local_password.ps1 (password uji user seed diketik pengguna, hanya untuk 127.0.0.1).
 
 Verifikasi: flutter analyze bersih. flutter test 84 lulus dan 5 dilewati (integrasi). auth_local.ps1 lulus 5/5 dengan sisa 0 profil dan 0 user Auth. Build Web release dengan config lokal berhasil. Uji browser terhadap stack lokal berhasil untuk password salah, login admin dan mahasiswa, navigasi sesuai peran, profil dari backend, pemulihan sesi saat reload, serta logout (POST /auth/v1/logout 204, token lokal terhapus). Build APK debug demo gagal karena instalasi NDK 27.0.12077973 di mesin ini tidak lengkap. Penyebabnya lingkungan, bukan kode.
+
+
+## Resolusi merge Stage 4A/4B
+
+- Auth gabungan mempertahankan profil akademik, guard sesi dan client terinjeksi, dengan galat bertipe ID/EN dan penanganan akun yang tidak tersedia.
+- Fixture GoTrue, kebijakan semester dan runner direkonsiliasi. Tes tambahan mencakup identitas akademik hilang, race login/logout, restore tertunda, JWT invalid, schema privat, signed URL dimodifikasi dan contention rollback.
+
+- Verifikasi pascamerge lulus untuk basis data, Auth, Stage 4A/4B, Chrome headless dan empat build debug. Runner Chrome membersihkan profil temporer Windows melalui fallback yang memeriksa path lokal.
+
+### Riwayat kontribusi main sebelum integrasi
 
 ## 16 Desember 2026 · Stage 4 unit tampilan fitur yang belum terhubung
 
@@ -225,6 +255,14 @@ Verifikasi: flutter analyze bersih. flutter test 133 lulus dan 10 dilewati (term
 - Tes baru: test/payments_backend_test.dart (11) dan test/integration/supabase_payments_local_test.dart (4, dijalankan lewat supabase/tests/payments_local.ps1). Tes pembayaran lama disesuaikan ke antarmuka async.
 
 Verifikasi: flutter analyze bersih. flutter test 144 lulus dan 14 dilewati (termasuk 4 tes integrasi UKT yang hanya berjalan lewat skrip lokal). payments_local.ps1 lulus 4/4 dengan sisa 0 baris. Uji browser mahasiswa ID/EN terhadap stack lokal lulus.
+
+
+## Integrasi PR #3-#6
+
+PR #3-#6 diintegrasikan. Rute notifikasi, surat, UKT memakai Supabase client terinjeksi. Availability membatasi modul tertunda, sementara dashboard akademik, KRS, jadwal dan nilai tetap aktif. Migrasi save_letter menjadi migrasi ke-15. Urutan riwayat UKT dinyatakan eksplisit dari terbaru.
+
+
+Regresi integrasi PR #3-#6 lulus pada 15 migrasi lokal, 148 tes reguler, seluruh 16 tes opt-in, smoke Chrome dan empat build debug. Android fisik masih pending.
 
 ## 17 Desember 2026 · Stage 4 unit UKT tahap transaksi
 - Edge Function baru supabase/functions/payments dengan action info, start, check, cancel dan simulate (sandbox saja) untuk mahasiswa aktif. Fungsi mengambil jumlah dari tagihan, menjaga idempotensi checkout_key, memakai ulang transaksi menunggu dan memberi batas 15 menit dengan referensi SIM-VA- atau SIM-QRIS-. Hasil final dicatat lewat apply_verified_payment. Tanpa migrasi baru.
