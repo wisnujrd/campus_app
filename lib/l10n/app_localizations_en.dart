@@ -79,6 +79,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminInactive => 'Inactive';
 
   @override
+  String get adminWithdrawn => 'Withdrawn';
+
+  @override
+  String get adminBillingNote =>
+      'Settling transactions on this page is an admin simulation. No real payment gateway is connected.';
+
+  @override
+  String get adminMarkPaid => 'Mark paid (simulation)';
+
+  @override
+  String get adminMarkFailed => 'Mark failed';
+
+  @override
+  String get adminMarkCancelled => 'Cancel transaction';
+
+  @override
+  String get adminSettleConfirm => 'Apply this status to the transaction?';
+
+  @override
   String get adminAmount => 'Amount in rupiah';
 
   @override
@@ -510,6 +529,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get attDemo =>
       'Local demo · Data stays in this app until restart. Validation runs on the client.';
+
+  @override
+  String get attBackend => 'Attendance is synced through Supabase.';
+
+  @override
+  String get attPolling =>
+      'Realtime is disconnected. Data refreshes every 15 seconds.';
+
+  @override
+  String get attInaccurateLocation => 'Location accuracy is not sufficient.';
+
+  @override
+  String get attStaleLocation =>
+      'Location is too old. Refresh it and try again.';
 
   @override
   String get attOpen => 'Open session';

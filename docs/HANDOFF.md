@@ -570,3 +570,11 @@ Berkas berubah di commit perbaikan: test/payments_txn_test.dart, supabase/tests/
 Belum diuji: Android, cabang npx yang benar-benar berhasil (di mesin ini npx tidak punya CLI Supabase), dan unit ini bersama migrasi main 008-14 di DB lokal.
 
 Berikutnya: tinjau branch ini dan putuskan penggabungannya ke main atas persetujuan pengguna. Baris Stage 4E di roadmap sebaiknya diperbarui oleh pemiliknya.
+
+## Unit Stage 4 · Hosting remote · 17 Desember 2026
+
+Tujuan: build web release yang tersambung ke project Supabase remote dan di-hosting di Netlify. Batas: hanya mode `remote` baru di AppConfig dan perbaikan compile main; tidak ada perubahan skema. Kriteria selesai: analyze dan test lulus, migrasi dan Edge Function terpasang di remote atas persetujuan pengguna, lalu alur utama dicek di URL hosting.
+
+Checkpoint kode: branch `feature/stage4-remote-hosting` dari main 86c96b2. Main sebelumnya gagal compile karena mock dan tes surat masih memakai `LearningUpload` yang dihapus unit E-Learning; kini memakai `LearningAttachment`. analyze bersih, 201 tes lulus dan 31 dilewati. Belum diuji: build release dengan URL remote dan alur di hosting.
+
+Cara build: `flutter build web --release --dart-define=SUPABASE_MODE=remote --dart-define=SUPABASE_URL=https://<ref>.supabase.co --dart-define=SUPABASE_KEY=<publishable key>`. Jangan pakai service role key.

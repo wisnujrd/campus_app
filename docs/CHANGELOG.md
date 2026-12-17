@@ -282,3 +282,9 @@ Verifikasi: flutter analyze bersih. flutter test 170 lulus dan 19 dilewati (term
 Verifikasi: flutter analyze bersih. flutter test 163 lulus dan 22 dilewati. payments_txn_local.ps1 lulus 7 dan melewati 1, baik saat sandbox aktif maupun mati, dengan sisa data 0. Uji browser di port 8613 lulus: VA sampai Lunas, QRIS sampai batal dan label bahasa Inggris.
 
 Integrasi main (PR #7): merge 0f87540 menggabungkan origin/main 17fabc3. Provider UKT memakai supabaseClientProvider, dan tes baru membuktikan repository transaksi memanggil fungsi lewat client itu. payments_txn_local.ps1 memakai Supabase CLI dari PATH, lalu npx bila tidak ada, dengan pola $root dan KAMPUSONE_TEST_FLUTTER dari main. Label bahasa Inggris payVa, payQris, payConfirm dan payReceipt kini memakai Simulated. Verifikasi: analyze bersih, flutter test 168 lulus dan 24 dilewati, payments_txn_local.ps1 lulus 7 dan melewati 1 dengan sisa 0. Uji browser build profile di port 8613 lulus: VA sampai Lunas, QRIS sampai batal, dan label bahasa Inggris baru tampil.
+
+## 17 Desember 2026 · Stage 4 hosting remote
+
+- `AppConfig.allowsBackend` menambah mode `SUPABASE_MODE=remote`: hanya HTTPS ke `<ref>.supabase.co` tanpa port, query atau fragment, dengan key publik, dan boleh di build release. Mode `local` tidak berubah: hanya host lokal dan tidak di build release.
+- Memperbaiki main yang gagal compile setelah PR #8 dan #10: mock surat dan tes surat kini memakai `LearningAttachment`, sama dengan antarmuka `LetterRepository`. Berkas hasil gen-l10n diperbarui sesuai ARB.
+- Hasil: flutter analyze bersih, flutter test 201 lulus dan 31 dilewati.

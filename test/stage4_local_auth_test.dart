@@ -22,6 +22,38 @@ void main() {
     expect(AppConfig.isPublicKey('header.!.signature'), isFalse);
   });
 
+  test('backend mode limits where and in which build the app connects', () {
+    const key = 'sb_publishable_example';
+    const hosted = 'https://abcdefghijklmnopqrst.supabase.co';
+    bool allows(
+      String mode,
+      String url, {
+      bool release = false,
+      String k = key,
+    }) =>
+        AppConfig.allowsBackend(mode: mode, url: url, key: k, release: release);
+
+    expect(allows('local', 'http://127.0.0.1:54321'), isTrue);
+    expect(allows('local', 'http://127.0.0.1:54321', release: true), isFalse);
+    expect(allows('local', hosted), isFalse);
+    expect(allows('remote', hosted), isTrue);
+    expect(allows('remote', hosted, release: true), isTrue);
+    expect(
+      allows('remote', 'http://abcdefghijklmnopqrst.supabase.co'),
+      isFalse,
+    );
+    expect(
+      allows('remote', 'https://abcdefghijklmnopqrst.supabase.co:8443'),
+      isFalse,
+    );
+    expect(allows('remote', 'https://evil.example.com'), isFalse);
+    expect(allows('remote', 'https://x.supabase.co.evil.com'), isFalse);
+    expect(allows('remote', 'http://127.0.0.1:54321'), isFalse);
+    expect(allows('remote', hosted, k: 'sb_secret_invalid'), isFalse);
+    expect(allows('remote', '$hosted?x=1'), isFalse);
+    expect(allows('production', hosted), isFalse);
+  });
+
   final env = Platform.environment;
   test(
     'real local Supabase login, session restoration, isolation and routing',
