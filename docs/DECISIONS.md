@@ -191,3 +191,50 @@ Gunakan aturan akademik simulasi yang configurable di server, pertahankan histor
 ## Keputusan merge Auth
 
 Konfigurasi memakai satu client terinjeksi. AuthMode menentukan demo, backend dan tidak tersedia. Role berasal dari profil aktif dan akses akademik memerlukan NIM atau NIDN. Profil nonaktif dan hilang memakai pesan bersama karena RLS tidak membedakan keduanya. Restore berjalan setelah render awal dan tidak memblokir layar login. Revision guard membatalkan hasil lama dan logout menunggu login yang sedang berjalan sebelum mencabut sesi. Backend lokal Android fisik memakai ADB Reverse dan endpoint loopback dalam build debug.
+
+### Riwayat kontribusi main sebelum integrasi
+
+## Stage 4 · Tampilan fitur yang belum terhubung · 16 Desember 2026
+
+- Fitur tanpa repository Supabase ditandai dengan FeatureUnavailable yang dilempar provider repository. Galat ini diturunkan dari Error. Alasan: Riverpod 3 tidak mencoba ulang Error, sama seperti StateError sebelumnya, sedangkan Exception dicoba ulang hingga 10 kali dan setiap kegagalan tercatat di konsol.
+- UI tidak menampilkan isi exception. FeatureUnavailable menjadi "Fitur ini belum terhubung ke server." tanpa tombol ulang, karena mencoba lagi tidak mengubah hasil. Galat lain menjadi "Data tidak dapat dimuat." dengan tombol Coba lagi. Alasan: mapping Stage 4 melarang pesan backend mentah di UI.
+- Pesan tidak menyebut mode demo. Alasan: mode demo tidak tersedia di build release, sehingga pengguna nyata tidak dapat mengikuti petunjuk itu.
+- Halaman memutuskan "belum terhubung" dari galat provider repository, atau dari flag demo yang sama dengan yang dipakai provider (campusServicesDemo, learningDemoProvider), dan hanya bila repository memang tidak ada. Alasan: tes lama yang meng-override repository atau flag demo tetap berlaku, dan pesan akses tetap muncul di mode demo untuk peran yang salah.
+- Pengenalan galat memakai causedBy<T>, yang membuka ProviderException. Alasan: di Riverpod 3, ref.watch dan ref.read pada provider yang gagal melempar ProviderException, bukan galat aslinya.
+- PaymentIssue.forbidden dan AttendanceIssue.unavailable tetap dipakai untuk profil atau peran yang tidak cocok di mode demo. Hanya mode tanpa demo yang memakai FeatureUnavailable.
+## Stage 4 · Repository Supabase notifikasi · 16 Desember 2026
+
+- Notifikasi dipilih sebagai unit berikutnya. Alasan: repository dashboard, akademik, dosen dan admin sudah dikerjakan di branch stage-4-integration, jadi unit itu akan bekerja ganda dan menambah konflik.
+- NotificationRepository menjadi async, termasuk mock. Alasan: Supabase hanya bisa async, dan satu antarmuka untuk mock dan Supabase menjaga pola UI, Riverpod lalu repository.
+- Daftar dan jumlah belum dibaca dimuat lewat FutureProvider tanpa retry otomatis. Alasan: halaman sudah menyediakan Coba lagi dan Muat ulang, sedangkan retry bawaan Riverpod 3 mengulang permintaan gagal di latar dan mencatat Uncaught Error.
+- Penandaan baca hanya lewat RPC mark_notifications_read, karena klien tidak punya izin update pada tabel. mark mengembalikan true hanya bila notifikasi milik pengguna berubah dari belum dibaca, dan mock disamakan.
+- Query tetap memfilter recipient_id walau RLS sudah membatasi, memilih event yang dikenal aplikasi saja dan mengambil maksimal 100 terbaru. Alasan: indeks inbox terpakai dan angka lencana sama dengan isi daftar.
+- Di mode backend referensi UUID tidak ditampilkan dan tidak diperiksa di klien. Alasan: UUID tidak bermakna bagi pengguna, dan halaman tujuan sendiri yang menyatakan data tidak ada atau belum terhubung.
+- Halaman membedakan sumber notifikasi dari jenis repository (MockNotificationRepository), bukan dari flag demo global. Alasan: tes lama memakai repository mock tanpa flag demo, dan pemeriksaan store demo hanya bermakna bila notifikasi berasal dari store itu.
+- Realtime tidak dikerjakan pada unit ini. Alasan: tabel notifications belum masuk publikasi supabase_realtime dan menambahkannya butuh migrasi.
+## Stage 4 · Repository Supabase surat digital · 16 Desember 2026
+
+- Menambah RPC save_letter, bukan memberi izin insert atau update pada letter_requests. Alasan: skema membatasi klien ke SELECT dan semua perubahan status lewat fungsi yang mencatat riwayat, audit dan notifikasi. Pengguna memilih opsi migrasi ini.
+- save_letter memakai change_letter_status yang sudah ada untuk mengajukan. Alasan: aturan transisi, catatan wajib dan notifikasi tetap di satu tempat dan sama dengan transition_letter.
+- Jenis surat yang sudah tersimpan tidak bisa diganti lewat save_letter. Alasan: identity_snapshot dan riwayat dibuat untuk satu jenis, dan halaman memang tidak menyediakan penggantian jenis.
+- Nomor migrasi 20261216190000 dipilih sesudah 20261216000014 milik stage-4-integration. Alasan: urutan migrasi tetap benar setelah kedua branch digabung.
+- Lampiran ditunda dan tombolnya disembunyikan bila repository tidak mendukung (attachments false). Alasan: unggah ke bucket privat butuh alur Storage tersendiri, dan pengguna memilih menunda.
+- Halaman memuat ulang daftar setelah setiap perubahan, berhasil maupun ditolak. Alasan: penolakan server bisa berarti status sudah diubah pihak lain, jadi tampilan harus mengikuti server.
+- Daftar dimuat lewat FutureProvider tanpa retry otomatis, sama dengan notifikasi. Alasan: halaman sudah menyediakan Coba lagi, dan retry bawaan Riverpod 3 mencatat Uncaught Error.
+- Riwayat dari server diurutkan menurut waktu lalu urutan status, dan kolom status menang bila riwayat tertinggal. Alasan: draf dan pengajuan langsung bisa tercatat pada waktu yang sama, dan status di letter_requests adalah sumber kebenaran.
+- UUID ditampilkan sebagai 8 karakter terakhir, sedangkan rute ?ref= tetap memakai UUID lengkap. Alasan: UUID panjang tidak terbaca. Awalan UUID seed sama semua, sedangkan akhiran UUID acak tetap acak.
+## Stage 4 · Repository Supabase UKT tahap baca · 17 Desember 2026
+
+- UKT dikerjakan dua tahap, baca dulu lalu transaksi. Alasan: klien hanya boleh SELECT pada bills dan payments, sedangkan membuat dan menyelesaikan transaksi hanya untuk service role. Tahap transaksi butuh fungsi server tersendiri.
+- Tidak menambah migrasi atau RPC untuk klien. Alasan: hasil pembayaran harus datang dari gateway, dan memberi klien jalan menulis transaksi akan melemahkan aturan itu.
+- Di mode backend, kontrol bayar disembunyikan lewat transactions false, bukan ditampilkan lalu gagal. Alasan: pengguna tidak diajak memulai pembayaran yang pasti tidak bisa diproses.
+- Transaksi menunggu yang lewat batas waktu ditampilkan kedaluwarsa tanpa menulis ke database. Alasan: gateway tidak bisa lagi menyelesaikannya, sedangkan pencatatan status final tetap milik server.
+- semesterId pada Bill dari server berisi kode semester, bukan UUID. Alasan: halaman memberi label dari kode, sama dengan store demo, dan UUID tidak bermakna bagi pengguna.
+- Riwayat menampilkan semester tagihan, bukan ID tagihan. Alasan: ID tagihan server berupa UUID dan tidak bermakna bagi mahasiswa.
+- Tagihan dan riwayat dimuat lewat FutureProvider tanpa retry otomatis, sama dengan surat dan notifikasi. Alasan: halaman sudah menyediakan Coba lagi.
+- Halaman admin UKT tidak diubah. Alasan: bagian admin dikerjakan di branch stage-4-integration.
+
+
+## Integrasi PR #3-#6
+
+Main menjadi baseline bersama setelah integrasi disetujui. Sinkronkan main, buat feature branch, implementasikan dan uji, commit dan push branch tersebut, ajukan PR ke main, review dan merge, lalu sinkronkan main sebelum fitur baru. Branch rencana: feature/stage4-attendance, feature/stage4-elearning, feature/stage4-payment-gateway, feature/stage4-letters-completion, feature/stage4-notifications-completion, test/stage4-integration, feature/ui-ux-polishing.

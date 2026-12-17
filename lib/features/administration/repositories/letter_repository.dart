@@ -6,10 +6,15 @@ import '../../notifications/models/campus_notice.dart';
 import '../models/letter.dart';
 import '../services/letter_document.dart';
 
+/// Letter requests: a student's own, or all of them for an admin.
 abstract interface class LetterRepository {
-  Student get student;
-  List<LetterRequest> list();
-  LetterRequest save(
+  /// Whether a file can be attached to a request.
+  bool get attachments;
+
+  /// The signed-in student's number, shown on the request form.
+  Future<String> studentNumber();
+  Future<List<LetterRequest>> list();
+  Future<LetterRequest> save(
     LetterType type,
     String purpose,
     String extra,
@@ -17,9 +22,13 @@ abstract interface class LetterRepository {
     String? id,
     bool submit = false,
   });
-  void transition(String id, LetterStatus target, {String note = ''});
-  String document(String id);
+  Future<void> transition(String id, LetterStatus target, {String note = ''});
+  Future<String> document(String id);
 }
+
+/// Purpose and extra text must be present and at most 500 characters.
+bool validLetterText(String text) =>
+    text.trim().isNotEmpty && text.trim().length <= 500;
 
 class MockLetterRepository implements LetterRepository {
   MockLetterRepository(
@@ -36,11 +45,15 @@ class MockLetterRepository implements LetterRepository {
   final LetterDocumentService documents;
   UserRole? get role => db.userRoles[profile];
   @override
+  bool get attachments => true;
   Student get student =>
       db.students.where((s) => s.profileId == profile).firstOrNull ??
       (throw LetterIssue.access);
   @override
-  List<LetterRequest> list() => role == UserRole.admin
+  Future<String> studentNumber() async => student.nim;
+  @override
+  Future<List<LetterRequest>> list() async => _list();
+  List<LetterRequest> _list() => role == UserRole.admin
       ? db.letters.reversed.toList()
       : role == UserRole.student
       ? db.letters
@@ -50,20 +63,21 @@ class MockLetterRepository implements LetterRepository {
             .toList()
       : [];
   LetterRequest _find(String id) =>
-      list().where((r) => r.id == id).firstOrNull ?? (throw LetterIssue.access);
+      _list().where((r) => r.id == id).firstOrNull ??
+      (throw LetterIssue.access);
 
   @override
-  LetterRequest save(
+  Future<LetterRequest> save(
     LetterType type,
     String purpose,
     String extra,
     ({String name, int size})? file, {
     String? id,
     bool submit = false,
-  }) {
+  }) async {
     if (role != UserRole.student) throw LetterIssue.access;
-    if (purpose.trim().isEmpty ||
-        extra.trim().isEmpty ||
+    if (!validLetterText(purpose) ||
+        !validLetterText(extra) ||
         purpose.length > 500 ||
         extra.length > 500) {
       throw LetterIssue.invalid;
@@ -95,7 +109,11 @@ class MockLetterRepository implements LetterRepository {
   }
 
   @override
-  void transition(String id, LetterStatus target, {String note = ''}) {
+  Future<void> transition(
+    String id,
+    LetterStatus target, {
+    String note = '',
+  }) async {
     final old = _find(id);
     final allowed = role == UserRole.admin
         ? switch (old.status) {
@@ -186,7 +204,7 @@ class MockLetterRepository implements LetterRepository {
   }
 
   @override
-  String document(String id) {
+  Future<String> document(String id) async {
     final request = _find(id);
     if (request.status != LetterStatus.issued) throw LetterIssue.transition;
     return documents.number(request);

@@ -95,3 +95,12 @@ Flutter analyze bersih, 86 tes reguler lulus dengan 7 opt-in dikecualikan. Dua t
 
 
 Build akhir lulus untuk Web dan Android debug pada kedua mode. APK backend memakai endpoint loopback untuk ADB Reverse. Runtime Android fisik masih pending.
+
+
+## Integrasi PR #3-#6
+
+Gabungan: Flutter analyze bersih, 148 tes reguler lulus, 16 opt-in. Supabase lokal: notifications 2/2, letters 3/3, UKT 4/4, Stage 4A/4B HTTP dan Flutter VM lulus. Surat menguji transisi dan notifikasi, UKT menguji isolasi dan penolakan tulis.
+
+Native Foundation lengkap lulus pada migrasi ke-15, termasuk seed, RLS, Storage signed URL dan contention KRS commit/rollback, presensi serta pembayaran. Chrome headless lulus untuk API notifikasi, surat, UKT, reload sesi, guard dan putus/pulih koneksi. Auth lokal 6/6, notifikasi 2/2, surat 3/3, UKT 4/4 dan satu tes VM native 4A/4B.
+
+Empat build debug lulus. Pemindaian kredensial Web dan APK lulus. ADB tidak melihat perangkat aktif, sehingga runtime Android fisik belum diuji.

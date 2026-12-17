@@ -3,10 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../../core/errors/error_cause.dart';
+import '../../../core/errors/feature_unavailable.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/models/user_role.dart';
 import '../../../shared/providers/app_providers.dart';
+import '../../../shared/widgets/app_states.dart';
 import '../../../shared/widgets/ui.dart';
 import '../models/attendance.dart';
 import '../providers/attendance_providers.dart';
@@ -24,6 +27,9 @@ class AttendancePage extends ConsumerWidget {
     final teacher = ref.watch(sessionProvider) == UserRole.lecturer;
     final state = ref.watch(attendanceReportsProvider);
     if (state.hasError) {
+      if (causedBy<FeatureUnavailable>(state.error!)) {
+        return const NotConnectedView();
+      }
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,

@@ -95,7 +95,7 @@ void main() {
         MockPaymentGateway(),
         clock,
       );
-      final txn = pay.start('bl-5', Method.va);
+      final txn = await pay.start('bl-5', Method.va);
       pay.simulate(txn.id, PaymentStatus.success);
       expect(
         (await MockDashboardRepository(
@@ -105,7 +105,7 @@ void main() {
         isNull,
       );
       final notices = MockNotificationRepository(db, student);
-      expect(notices.list().map((n) => n.event).toSet(), {
+      expect((await notices.list()).map((n) => n.event).toSet(), {
         NoticeEvent.planSubmitted,
         NoticeEvent.learningPublished,
         NoticeEvent.feedback,
@@ -114,10 +114,13 @@ void main() {
         NoticeEvent.payment,
       });
       expect(
-        MockNotificationRepository(db, peer).list().map((n) => n.event).toSet(),
+        (await MockNotificationRepository(
+          db,
+          peer,
+        ).list()).map((n) => n.event).toSet(),
         {NoticeEvent.learningPublished, NoticeEvent.attendanceOpened},
       );
-      expect(MockNotificationRepository(db, teacher).unread, 0);
+      expect(await MockNotificationRepository(db, teacher).unread(), 0);
       expect(learner.submission(assignment)?.feedback, 'Great');
       expect(
         teacherAttendance.reports('cl-if501').single.present,

@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../core/errors/error_cause.dart';
+import '../../../core/errors/feature_unavailable.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../shared/models/entities.dart';
+import '../../../shared/widgets/app_states.dart';
 import '../../../shared/widgets/ui.dart';
 import '../../dashboard/providers/dashboard_provider.dart';
 import '../models/payment.dart';
@@ -24,12 +26,9 @@ class TuitionLink extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final List<Bill> bills;
-    try {
-      bills = ref.watch(paymentSummaryProvider);
-    } on PaymentIssue {
-      return const SizedBox.shrink();
-    }
+    // Hidden while loading, for other roles and when bills cannot be read.
+    final bills = ref.watch(paymentSummaryProvider).value;
+    if (bills == null) return const SizedBox.shrink();
     final bill =
         bills.where((b) => b.status != 'paid').firstOrNull ?? bills.firstOrNull;
     if (paidOnly && bill?.status != 'paid') return const SizedBox.shrink();
@@ -73,7 +72,34 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
     PaymentStatus.cancelled => l.payCancelled,
   };
 
-  Future<void> _act(String? confirm, void Function() action) async {
+  void _reload() {
+    ref.invalidate(paymentSummaryProvider);
+    ref.invalidate(paymentHistoryProvider);
+    ref.invalidate(studentSummaryProvider);
+  }
+
+  /// Keeps the countdown moving and reloads once a pending transaction runs
+  /// out, so the demo gateway can settle it as expired.
+  void _tick(bool pending) {
+    if (!pending) {
+      _timer?.cancel();
+      _timer = null;
+      return;
+    }
+    _timer ??= Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      final now = ref.read(paymentClockProvider)();
+      final history = ref.read(paymentHistoryProvider).value ?? const [];
+      if (history.any(
+        (p) => p.status == PaymentStatus.pending && !now.isBefore(p.expires),
+      )) {
+        _reload();
+      }
+      setState(() {});
+    });
+  }
+
+  Future<void> _act(String? confirm, Future<Object?> Function() action) async {
     final l = AppLocalizations.of(context);
     if (confirm != null) {
       final ok = await showDialog<bool>(
@@ -94,52 +120,65 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
       );
       if (!mounted || ok != true) return;
     }
+    var done = false;
     try {
-      action();
-      ref.invalidate(paymentSummaryProvider);
-      ref.invalidate(studentSummaryProvider);
-    } on PaymentIssue {
+      await action();
+      done = true;
+    } catch (_) {}
+    if (!mounted) return;
+    if (!done) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(l.payError)));
     }
-    setState(() {});
+    // A refusal may mean the transaction changed meanwhile: reload either way.
+    _reload();
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final PaymentRepository repo;
-    final List<Bill> bills;
-    final List<Payment> history;
     try {
       repo = ref.watch(paymentRepositoryProvider);
-      bills = repo.bills();
-      history = repo.history();
-    } on PaymentIssue {
+    } catch (e) {
+      if (causedBy<FeatureUnavailable>(e)) return const NotConnectedView();
+      if (!causedBy<PaymentIssue>(e)) rethrow;
       return Center(child: Text(l.payError));
     }
+    final billsValue = ref.watch(paymentSummaryProvider);
+    final historyValue = ref.watch(paymentHistoryProvider);
+    for (final value in [billsValue, historyValue]) {
+      if (value.hasError && !value.hasValue) {
+        if (causedBy<PaymentIssue>(value.error!)) {
+          return Center(child: Text(l.payError));
+        }
+        return ErrorStateView(error: value.error!, onRetry: _reload);
+      }
+    }
+    final bills = billsValue.value;
+    final history = historyValue.value;
+    if (bills == null || history == null) return const LoadingView();
     final simulator = switch (repo) {
       MockPaymentRepository mock => mock,
       _ => null,
     };
-    final pending = history.any((p) => p.status == PaymentStatus.pending);
-    if (pending) {
-      _timer ??= Timer.periodic(
-        const Duration(seconds: 1),
-        (_) => setState(() {}),
-      );
-    } else {
-      _timer?.cancel();
-      _timer = null;
-    }
+    final live = repo.transactions;
+    _tick(live && history.any((p) => p.status == PaymentStatus.pending));
+    String semester(String code) => code.replaceFirst('sm-', 'Semester ');
+    String billOf(String id) =>
+        bills
+            .where((b) => b.id == id)
+            .map((b) => semester(b.semesterId))
+            .firstOrNull ??
+        id;
     final date = DateFormat.yMMMd(l.localeName);
     final timestamp = DateFormat.yMMMd(l.localeName).add_Hm();
     final now = ref.read(paymentClockProvider)();
     String method(Method m) => m == Method.va ? l.payVa : l.payQris;
     return CampusPage(
       title: l.finance,
-      subtitle: l.payDemo,
+      subtitle: live ? l.payDemo : l.payServer,
       children: [
         if (bills.isEmpty) AppCard(child: Text(l.payEmpty)),
         CardGrid(
@@ -153,9 +192,7 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        '${l.payBill} · ${bill.semesterId.replaceFirst('sm-', 'Semester ')}',
-                      ),
+                      Text('${l.payBill} · ${semester(bill.semesterId)}'),
                       Text(
                         _money(l, bill.totalAmount),
                         style: const TextStyle(
@@ -168,7 +205,8 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
                         bill.status == 'paid' ? l.payPaid : l.payUnpaid,
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      if (bill.status != 'paid' &&
+                      if (live &&
+                          bill.status != 'paid' &&
                           !history.any(
                             (p) =>
                                 p.billId == bill.id &&
@@ -237,9 +275,9 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
                       p.id,
                       key: const PageStorageKey('payment-reference-scroll'),
                     ),
-                    Text('${method(p.method)} · ${p.billId}'),
+                    Text('${method(p.method)} · ${billOf(p.billId)}'),
                     if (p.finished != null) Text(timestamp.format(p.finished!)),
-                    if (p.status == PaymentStatus.pending) ...[
+                    if (live && p.status == PaymentStatus.pending) ...[
                       Text(p.method == Method.va ? l.payVaHelp : l.payQrHelp),
                       Text(
                         '${l.attSession} · ${p.expires.difference(now).inSeconds.clamp(0, 900) ~/ 60}:${(p.expires.difference(now).inSeconds.clamp(0, 900) % 60).toString().padLeft(2, '0')}',
@@ -262,7 +300,7 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
                             FilledButton(
                               onPressed: () => _act(
                                 null,
-                                () => simulator.simulate(
+                                () async => simulator.simulate(
                                   p.id,
                                   PaymentStatus.success,
                                 ),
@@ -272,7 +310,7 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
                             TextButton(
                               onPressed: () => _act(
                                 null,
-                                () => simulator.simulate(
+                                () async => simulator.simulate(
                                   p.id,
                                   PaymentStatus.failed,
                                 ),

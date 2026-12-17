@@ -132,6 +132,19 @@ async function runBrowser() {
     await call('Page.reload',{ignoreCache:true});
     await until(profileRead,'profile resolved after actual Chrome reload');
     await until(async()=>/^#\/(dashboard|profile)$/.test(await evaluate('location.hash')),'restored route');
+    if (process.env.KAMPUSONE_TEST_TEAM_ROUTES === '1') {
+      for (const [route, table] of [
+        ['/notifications', 'notifications'],
+        ['/administration', 'letter_requests'],
+        ['/finance', 'bills'],
+      ]) {
+        traffic.length = 0;
+        await evaluate('location.hash=' + JSON.stringify(route) + '; true', 'team route');
+        await until(() => traffic.some(({path,status}) =>
+          path === '/rest/v1/' + table && status === 200), route + ' native data');
+      }
+      console.log('PASS Chrome notifications, letters and tuition routes use local Supabase');
+    }
     await evaluate("location.hash='/admin/users'; true",'role guard navigation');
     await until(async()=>await evaluate('location.hash')==='#/unauthorized','Chrome role guard');
     assert.ok(!traffic.some(({path,status})=>path.includes('/canvaskit/') && status===404),

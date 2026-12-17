@@ -17,65 +17,71 @@ void main() {
     repo = MockPaymentRepository(db, 'pr-student', gateway, () => now);
     other = MockPaymentRepository(db, 'pr-st2', gateway, () => now);
   });
-  test('bill access, ownership and empty history', () {
-    final payment = repo.start(id, Method.va);
-    expect(other.bills(), isEmpty);
-    expect(other.history(), isEmpty);
-    expect(() => other.start(id, Method.qris), throwsA(PaymentIssue.forbidden));
-    expect(() => other.check(payment.id), throwsA(PaymentIssue.forbidden));
-    expect(() => other.cancel(payment.id), throwsA(PaymentIssue.forbidden));
+  test('bill access, ownership and empty history', () async {
+    final payment = await repo.start(id, Method.va);
+    expect(await other.bills(), isEmpty);
+    expect(await other.history(), isEmpty);
+    await expectLater(
+      other.start(id, Method.qris),
+      throwsA(PaymentIssue.forbidden),
+    );
+    await expectLater(other.check(payment.id), throwsA(PaymentIssue.forbidden));
+    await expectLater(
+      other.cancel(payment.id),
+      throwsA(PaymentIssue.forbidden),
+    );
   });
   test(
     'checkout uses bill amount and prevents multiple pending transactions',
-    () {
-      final payment = repo.start(id, Method.va);
-      expect(payment.amount, repo.bills().single.totalAmount);
+    () async {
+      final payment = await repo.start(id, Method.va);
+      expect(payment.amount, (await repo.bills()).single.totalAmount);
       expect(payment.status, PaymentStatus.pending);
-      expect(repo.start(id, Method.qris), same(payment));
-      expect(repo.history(), hasLength(1));
+      expect(await repo.start(id, Method.qris), same(payment));
+      expect(await repo.history(), hasLength(1));
     },
   );
   test('successful settlement is idempotent and updates dashboard', () async {
     final dashboard = MockDashboardRepository(db, 'pr-student');
     expect((await dashboard.studentSummary()).billDueInDays, isNotNull);
-    final payment = repo.start(id, Method.qris);
+    final payment = await repo.start(id, Method.qris);
     final done = repo.simulate(payment.id, PaymentStatus.success);
     expect(repo.simulate(payment.id, PaymentStatus.success), same(done));
-    expect(repo.check(payment.id), same(done));
-    expect(repo.bills().single.status, 'paid');
+    expect(await repo.check(payment.id), same(done));
+    expect((await repo.bills()).single.status, 'paid');
     expect((await dashboard.studentSummary()).billDueInDays, isNull);
-    expect(() => repo.start(id, Method.va), throwsA(PaymentIssue.paid));
-    expect(
-      () => repo.cancel(payment.id),
+    await expectLater(repo.start(id, Method.va), throwsA(PaymentIssue.paid));
+    await expectLater(
+      repo.cancel(payment.id),
       throwsA(PaymentIssue.invalidTransition),
     );
   });
-  test('failure and cancellation preserve bill and allow retries', () {
-    final failed = repo.start(id, Method.qris);
+  test('failure and cancellation preserve bill and allow retries', () async {
+    final failed = await repo.start(id, Method.qris);
     repo.simulate(failed.id, PaymentStatus.failed);
     expect(
       () => repo.simulate(failed.id, PaymentStatus.success),
       throwsA(PaymentIssue.invalidTransition),
     );
-    final retry = repo.start(id, Method.va);
+    final retry = await repo.start(id, Method.va);
     expect(retry.id, isNot(failed.id));
-    expect(repo.cancel(retry.id).status, PaymentStatus.cancelled);
-    expect(repo.cancel(retry.id).status, PaymentStatus.cancelled);
-    expect(repo.history().map((p) => p.status), [
+    expect((await repo.cancel(retry.id)).status, PaymentStatus.cancelled);
+    expect((await repo.cancel(retry.id)).status, PaymentStatus.cancelled);
+    expect((await repo.history()).map((p) => p.status), [
       PaymentStatus.cancelled,
       PaymentStatus.failed,
     ]);
-    expect(repo.bills().single.status, 'unpaid');
+    expect((await repo.bills()).single.status, 'unpaid');
   });
-  test('expiry at boundary forbids successful settlement', () {
-    final payment = repo.start(id, Method.va);
+  test('expiry at boundary forbids successful settlement', () async {
+    final payment = await repo.start(id, Method.va);
     now = payment.expires;
     expect(
       () => repo.simulate(payment.id, PaymentStatus.success),
       throwsA(PaymentIssue.invalidTransition),
     );
-    expect(repo.check(payment.id).status, PaymentStatus.expired);
-    expect(repo.bills().single.status, 'unpaid');
-    expect(repo.start(id, Method.va).status, PaymentStatus.pending);
+    expect((await repo.check(payment.id)).status, PaymentStatus.expired);
+    expect((await repo.bills()).single.status, 'unpaid');
+    expect((await repo.start(id, Method.va)).status, PaymentStatus.pending);
   });
 }

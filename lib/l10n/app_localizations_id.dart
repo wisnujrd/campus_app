@@ -454,6 +454,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get payNoHistory => 'Belum ada transaksi.';
 
   @override
+  String get payServer =>
+      'Tagihan dari data kampus. Pembayaran online belum terhubung ke server.';
+
+  @override
   String get attProject => 'Mode proyektor';
 
   @override
@@ -708,6 +712,21 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get comingSoon =>
       'Belum tersedia. Halaman ini masih dalam pengembangan.';
+
+  @override
+  String get notConnectedTitle => 'Belum terhubung';
+
+  @override
+  String get notConnected => 'Fitur ini belum terhubung ke server.';
+
+  @override
+  String get loadFailed => 'Data tidak dapat dimuat.';
+
+  @override
+  String get actionFailed => 'Tindakan gagal. Coba lagi.';
+
+  @override
+  String get refresh => 'Muat ulang';
 
   @override
   String get language => 'Bahasa';

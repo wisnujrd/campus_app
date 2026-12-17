@@ -217,3 +217,49 @@ Verifikasi: flutter analyze bersih. flutter test 84 lulus dan 5 dilewati (integr
 - Fixture GoTrue, kebijakan semester dan runner direkonsiliasi. Tes tambahan mencakup identitas akademik hilang, race login/logout, restore tertunda, JWT invalid, schema privat, signed URL dimodifikasi dan contention rollback.
 
 - Verifikasi pascamerge lulus untuk basis data, Auth, Stage 4A/4B, Chrome headless dan empat build debug. Runner Chrome membersihkan profil temporer Windows melalui fallback yang memeriksa path lokal.
+
+### Riwayat kontribusi main sebelum integrasi
+
+## 16 Desember 2026 · Stage 4 unit tampilan fitur yang belum terhubung
+
+- FeatureUnavailable (lib/core/errors/feature_unavailable.dart) dilempar provider repository dashboard, akademik, dosen, pembayaran dan presensi di mode backend, menggantikan StateError berbahasa Inggris dan galat domain yang menyesatkan.
+- causedBy<T> (lib/core/errors/error_cause.dart) mengenali galat yang dibungkus ProviderException Riverpod 3.
+- NotConnectedView dan ErrorStateView di lib/shared/widgets/app_states.dart, dengan kunci l10n baru notConnectedTitle, notConnected dan loadFailed (ID/EN).
+- Beranda mahasiswa dan dosen, daftar kelas, halaman akademik (akademik, KRS, nilai, jadwal) dan jadwal dosen tidak lagi menampilkan exception atau teks e-learning. Admin, e-learning, presensi, pembayaran, surat dan notifikasi menampilkan pesan belum terhubung di mode backend. Mode demo tidak berubah.
+- Perbaikan: /finance tidak lagi crash di mode backend, karena on PaymentIssue tidak menangkap ProviderException. Provider pembayaran tidak lagi dicoba ulang dan tidak lagi mencatat Uncaught Error di konsol.
+- learningDemoProvider ditambahkan mengikuti pola attendanceDemoProvider dan paymentDemoProvider.
+- Tes baru: test/not_connected_test.dart (26).
+
+Verifikasi: flutter analyze bersih. flutter test 110 lulus dan 5 dilewati. Uji browser build Web release dengan config lokal dan tiga akun sementara: semua rute mahasiswa, dosen dan admin yang belum terintegrasi menampilkan pesan belum terhubung, profil/pengaturan/login/logout tetap berfungsi, dan konsol tanpa Uncaught Error. Akun sementara dihapus lagi.
+## 16 Desember 2026 · Stage 4 unit repository Supabase notifikasi
+
+- SupabaseNotificationRepository (lib/features/notifications/repositories/supabase_notification_repository.dart) membaca 100 notifikasi terbaru milik pengguna, menghitung yang belum dibaca dan menandai baca lewat RPC mark_notifications_read. noticeFromRow dan noticeRoute memetakan baris server ke model aplikasi.
+- NotificationRepository dan MockNotificationRepository menjadi async. noticeListProvider dan unreadCountProvider memuat data tanpa retry otomatis. unreadNoticesProvider tetap memberi angka lencana.
+- Halaman notifikasi menampilkan loading, galat umum dengan Coba lagi, tombol Muat ulang dan pesan "Tindakan gagal" bila penandaan gagal. Di mode backend UUID tidak ditampilkan. Surat tanpa status tidak lagi crash.
+- Kunci l10n baru actionFailed dan refresh (ID/EN).
+- Tes baru: test/notifications_backend_test.dart (12) dan test/integration/supabase_notifications_local_test.dart (2, dijalankan lewat supabase/tests/notifications_local.ps1).
+
+Verifikasi: flutter analyze bersih. flutter test 122 lulus dan 7 dilewati (termasuk 2 tes integrasi notifikasi yang hanya berjalan lewat skrip lokal). notifications_local.ps1 lulus 2/2 dengan sisa 0 notifikasi, 0 profil dan 0 user Auth. Uji browser build Web release dengan config lokal untuk mahasiswa (ID) dan admin (EN): daftar, jam lokal, tandai satu, buka notifikasi, status baca setelah reload dan rute per peran berfungsi. Konsol tanpa Uncaught Error. Akun sementara dihapus lagi.
+## 16 Desember 2026 · Stage 4 unit repository Supabase surat digital
+- Migrasi lokal 20261216190000_letter_drafts.sql: RPC save_letter untuk membuat draf, mengubah draf atau revisi milik sendiri dan opsional langsung mengajukan. Belum dipasang ke Supabase remote.
+- LetterRepository menjadi async dengan attachments dan studentNumber. Mock tetap membaca store demo.
+- SupabaseLetterRepository baru: daftar lewat RLS beserta riwayat status, save_letter, transition_letter, nomor dokumen dari issued_letters, dan kode galat server dipetakan ke LetterIssue.
+- letterListProvider baru tanpa retry otomatis. Halaman surat punya loading, galat umum dengan Coba lagi, memuat ulang daftar setelah setiap perubahan, mengambil NIM dari server, menyembunyikan lampiran di mode backend dan menampilkan referensi pendek untuk UUID. Beranda mahasiswa membaca surat terakhir dari provider yang sama.
+- Tes baru: test/letters_backend_test.dart (11) dan test/integration/supabase_letters_local_test.dart (3, dijalankan lewat supabase/tests/letters_local.ps1). Tes surat di campus_services_test disesuaikan ke antarmuka async.
+
+Verifikasi: flutter analyze bersih. flutter test 133 lulus dan 10 dilewati (termasuk 3 tes integrasi surat yang hanya berjalan lewat skrip lokal). letters_local.ps1 lulus 3/3 dengan sisa 0 baris. Uji browser mahasiswa (ID) dan admin terhadap stack lokal lulus, dari draf sampai dokumen terbit dan notifikasi.
+## 17 Desember 2026 · Stage 4 unit repository Supabase UKT tahap baca
+- PaymentRepository menjadi async dengan transactions. Mock tetap membaca store demo beserta kontrol simulasinya.
+- SupabasePaymentRepository baru: tagihan beserta kode semester dan riwayat transaksi lewat RLS. Transaksi menunggu yang lewat batas waktu tampil kedaluwarsa. Aksi transaksi belum tersedia di mode backend.
+- paymentSummaryProvider dan paymentHistoryProvider tanpa retry otomatis. Halaman UKT punya loading dan galat umum dengan Coba lagi, menyembunyikan kontrol bayar di mode backend dan menampilkan semester tagihan di riwayat. Kunci l10n baru payServer (ID/EN).
+- Tes baru: test/payments_backend_test.dart (11) dan test/integration/supabase_payments_local_test.dart (4, dijalankan lewat supabase/tests/payments_local.ps1). Tes pembayaran lama disesuaikan ke antarmuka async.
+
+Verifikasi: flutter analyze bersih. flutter test 144 lulus dan 14 dilewati (termasuk 4 tes integrasi UKT yang hanya berjalan lewat skrip lokal). payments_local.ps1 lulus 4/4 dengan sisa 0 baris. Uji browser mahasiswa ID/EN terhadap stack lokal lulus.
+
+
+## Integrasi PR #3-#6
+
+PR #3-#6 diintegrasikan. Rute notifikasi, surat, UKT memakai Supabase client terinjeksi. Availability membatasi modul tertunda, sementara dashboard akademik, KRS, jadwal dan nilai tetap aktif. Migrasi save_letter menjadi migrasi ke-15. Urutan riwayat UKT dinyatakan eksplisit dari terbaru.
+
+
+Regresi integrasi PR #3-#6 lulus pada 15 migrasi lokal, 148 tes reguler, seluruh 16 tes opt-in, smoke Chrome dan empat build debug. Android fisik masih pending.

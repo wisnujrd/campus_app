@@ -42,3 +42,8 @@ Panduan konfigurasi lokal, Edge Function, tes Stage 4 dan status per modul ada d
 ## Regresi setelah merge
 
 Runner Node adalah jalur utama. Supabase native SQL dan HTTP PowerShell tersedia sebagai pembanding. Jalankan runner yang memodifikasi seed hanya pada stack fixture disposable. Runner Node menguji JWT invalid, penolakan schema privat, signed URL yang dimodifikasi dan contention commit/rollback dengan observasi lock. Skrip PowerShell Auth menguji akun sementara dan membersihkannya.
+
+
+## Integrasi PR #3-#6
+
+Jalankan notifikasi, surat dan UKT melalui supabase/tests/{notifications,letters,payments}_local.ps1. Jalankan Edge campus-accounts untuk runner akademik. Skrip memakai akun sementara dan pembersihan terarah.

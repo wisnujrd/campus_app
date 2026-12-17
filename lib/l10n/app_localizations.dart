@@ -974,6 +974,12 @@ abstract class AppLocalizations {
   /// **'Belum ada transaksi.'**
   String get payNoHistory;
 
+  /// No description provided for @payServer.
+  ///
+  /// In id, this message translates to:
+  /// **'Tagihan dari data kampus. Pembayaran online belum terhubung ke server.'**
+  String get payServer;
+
   /// No description provided for @attProject.
   ///
   /// In id, this message translates to:
@@ -1459,6 +1465,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Belum tersedia. Halaman ini masih dalam pengembangan.'**
   String get comingSoon;
+
+  /// No description provided for @notConnectedTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum terhubung'**
+  String get notConnectedTitle;
+
+  /// No description provided for @notConnected.
+  ///
+  /// In id, this message translates to:
+  /// **'Fitur ini belum terhubung ke server.'**
+  String get notConnected;
+
+  /// No description provided for @loadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Data tidak dapat dimuat.'**
+  String get loadFailed;
+
+  /// No description provided for @actionFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Tindakan gagal. Coba lagi.'**
+  String get actionFailed;
+
+  /// No description provided for @refresh.
+  ///
+  /// In id, this message translates to:
+  /// **'Muat ulang'**
+  String get refresh;
 
   /// No description provided for @language.
   ///

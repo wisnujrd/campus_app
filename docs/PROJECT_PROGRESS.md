@@ -191,6 +191,12 @@ Unit fungsi dan Storage selesai. KRS memakai penguncian tabel konservatif, valid
 - [ ] Stage 3 · Verifikasi native Supabase, uji transaksi dua koneksi, dan konfirmasi kebijakan resmi. Status verifikasi parsial.
 - [ ] Stage 4 · Menunggu persetujuan.
 
+### Riwayat kontribusi main sebelum integrasi
+
+- [x] Stage 3 · Verifikasi native Supabase lokal: migrasi dan seed, native_smoke dan native_full, 34 pemeriksaan HTTP Auth/PostgREST/Storage, serta KRS dua koneksi (commit dan rollback) lulus pada 16 Desember 2026.
+- [ ] Stage 3 · Konfirmasi kebijakan resmi kampus (kurikulum, nilai mutu, status akademik, surat, geofence, settlement terlambat) dan uji beban lock KRS. Tidak bisa diselesaikan dari kode.
+- [ ] Stage 4 · Disetujui pengguna pada 16 Desember 2026 dan dikerjakan per unit. Unit Auth, tampilan fitur yang belum terhubung, notifikasi, surat digital dan UKT tahap baca selesai. Repository akademik, dosen dan admin dikerjakan di branch stage-4-integration. Repository fitur lain belum.
+
 Regresi akhir Stage 3 lulus. Analyze bersih, 58/58 tes Flutter lulus, build Web dan APK debug DEMO_MODE=true berhasil, git diff --check bersih. Harness PostgreSQL PGlite lulus ulang.
 
 ### Stage 3 Final Verification · Unit 1
@@ -247,3 +253,32 @@ Lihat [riwayat tim](CHANGELOG.md) untuk verifikasi 001-007 dan Auth sebelum peng
 ## Merge Stage 4A/4B - terverifikasi
 
 11 konflik selesai dan 18 auto-merge diperiksa. Regresi database, Auth, akademik, Chrome, kedua Web dan kedua APK debug lulus. Tes fisik ADB Reverse pending. Stage 4C/4D menunggu persetujuan.
+
+### Riwayat kontribusi main sebelum integrasi
+
+- [x] Lingkungan · Supabase lokal (kampusone-local) dipilih sebagai backend pengembangan sebelum Stage 4. Tujuh migrasi dan seed terpasang, Auth/PostgREST/Storage lokal menjawab. Perintah pembuat config.json lokal teruji. Setiap anggota memakai config.json sendiri. Supabase remote belum diperiksa.
+- [x] Stage 4 · Auth Supabase: login, profil sesi dari profiles, pemulihan sesi, logout server dan pesan galat ID/EN. Tes adapter, sesi, halaman login dan integrasi lokal lulus. Uji browser terhadap stack lokal lulus. Build APK tertahan instalasi NDK yang tidak lengkap di mesin ini.
+- [x] Stage 4 · Tampilan fitur yang belum terhubung: di mode backend halaman tanpa repository Supabase menampilkan pesan ID/EN "belum terhubung ke server" tanpa exception mentah, stack trace atau pesan akses yang keliru. Galat lain memakai pesan umum terlokalisasi. 110 tes lulus. Uji browser tiga peran terhadap stack lokal lulus. Crash /finance akibat ProviderException Riverpod 3 dan retry provider pembayaran di mode backend ikut diperbaiki.
+- [x] Stage 4 · Notifikasi Supabase: Pusat Notifikasi membaca notifications milik pengguna lewat RLS, menghitung belum dibaca dan menandai baca lewat RPC mark_notifications_read. Mode demo tetap memakai store mock. 122 tes lulus, tes lokal dua mahasiswa sementara lulus 2/2 dan uji browser mahasiswa serta admin terhadap stack lokal lulus. Realtime dan lencana beranda di mode backend belum.
+- [x] Stage 4 · Surat digital Supabase: mahasiswa membuat draf, mengubah, mengajukan dan membatalkan surat lewat RPC baru save_letter. Admin meninjau, meminta revisi, menolak, menyetujui dan menerbitkan lewat transition_letter, dan dokumen simulasi dibaca dari issued_letters. Mode demo tetap memakai store mock. Migrasi baru hanya dipasang ke stack lokal. 133 tes lulus, tes lokal dua mahasiswa dan satu admin sementara lulus 3/3, dan uji browser mahasiswa serta admin terhadap stack lokal lulus. Lampiran ditunda.
+- [x] Stage 4 · UKT Supabase tahap baca: halaman Pembayaran UKT membaca tagihan dan riwayat transaksi mahasiswa lewat RLS. Di mode backend, kontrol bayar disembunyikan dan halaman menyatakan pembayaran online belum terhubung. Mode demo tetap memakai store mock. 144 tes lulus, tes lokal dua mahasiswa sementara lulus 4/4 dan uji browser ID/EN terhadap stack lokal lulus. Transaksi lewat fungsi server belum.
+
+## Roadmap hasil integrasi
+
+| Tahap | Status | Cakupan |
+| --- | --- | --- |
+| Stage 1 | Verified | Fondasi proyek, baseline historis |
+| Stage 2 | Verified | Simulasi lintas role, regresi Flutter |
+| Stage 3 | Verified | Fondasi PostgreSQL lokal |
+| Stage 4A | Verified | Auth, sesi, akun admin |
+| Stage 4B | Verified | Master akademik, KRS, enrollment, jadwal, nilai, dashboard |
+| Stage 4C | Mock only | Presensi aplikasi; RPC tersedia, Realtime domain belum |
+| Stage 4D | Mock only | E-Learning aplikasi; bucket privat tersedia |
+| Stage 4E | Partially implemented | Tagihan dan riwayat UKT lokal baca saja. Sandbox menunggu keputusan pengguna |
+| Stage 4F | Partially implemented | Notification Center dan surat lokal; lampiran, PDF/download dan Realtime belum |
+| Stage 4G | Partially implemented | Regresi integrasi lokal tersedia, lintas modul penuh menunggu adapter |
+| Stage 4.5 | Missing | Final UI/UX polishing |
+| Stage 5 | Missing | Final testing dan deployment |
+
+
+Gate integrasi lokal lulus. Enam konflik selesai dan 45 path auto-merge diperiksa. Baseline siap untuk merge commit dan PR setelah persetujuan. Android fisik masih pending.

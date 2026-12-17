@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/app_config.dart';
-import '../../../l10n/app_localizations.dart';
+import '../../../core/errors/feature_unavailable.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../../../shared/providers/mock_database_provider.dart';
 import '../../../shared/widgets/app_states.dart';
@@ -19,7 +19,7 @@ final academicRepositoryProvider = Provider<AcademicRepository>((ref) {
     );
   }
   if (!AppConfig.demoMode) {
-    throw StateError('Supabase academic repository is not implemented yet.');
+    throw FeatureUnavailable('academic');
   }
   return MockAcademicRepository(
     ref.watch(mockDatabaseProvider),
@@ -59,13 +59,9 @@ class AcademicView extends ConsumerWidget {
       .when(
         data: builder,
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => MessageView(
-          icon: Icons.error_outline,
-          message: AppLocalizations.of(context).learnUnavailable,
-          action: TextButton(
-            onPressed: () => ref.invalidate(academicProvider),
-            child: Text(AppLocalizations.of(context).accountRefresh),
-          ),
+        error: (e, _) => ErrorStateView(
+          error: e,
+          onRetry: () => ref.invalidate(academicProvider),
         ),
       );
 }

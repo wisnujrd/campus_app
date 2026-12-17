@@ -456,6 +456,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payNoHistory => 'No transactions yet.';
 
   @override
+  String get payServer =>
+      'Bills from campus records. Online payment is not connected to the server yet.';
+
+  @override
   String get attProject => 'Projector mode';
 
   @override
@@ -709,6 +713,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get comingSoon =>
       'Not available yet. This page is still in development.';
+
+  @override
+  String get notConnectedTitle => 'Not connected yet';
+
+  @override
+  String get notConnected => 'This feature is not connected to the server yet.';
+
+  @override
+  String get loadFailed => 'The data could not be loaded.';
+
+  @override
+  String get actionFailed => 'The action failed. Try again.';
+
+  @override
+  String get refresh => 'Refresh';
 
   @override
   String get language => 'Language';

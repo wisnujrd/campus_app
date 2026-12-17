@@ -55,3 +55,8 @@ Uji Chrome terarah terhadap checkout dan bukti pembayaran kembali tertahan pada 
 
 
 - [ ] Uji ulang Android fisik dengan ADB Reverse tcp:54321 ke tcp:54321 dan SUPABASE_URL loopback. ADB tidak melihat perangkat aktif selama resolusi.
+
+
+## Integrasi PR #3-#6
+
+Android fisik belum tersedia pada adb devices. Verifikasi klik manual mencakup pergantian akun di Notification Center, proses surat mahasiswa-admin, dan tagihan serta riwayat UKT. ADB Reverse tetap memakai 127.0.0.1:54321.

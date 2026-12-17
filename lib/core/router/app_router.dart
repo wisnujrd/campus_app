@@ -77,8 +77,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                           '/classes',
                           '/grades',
                           '/academic',
+                          '/finance',
+                          '/administration',
+                          '/notifications',
                         }.contains(path) =>
-                  ComingSoonView(item: item),
+                  const NotConnectedView(),
                 '/dashboard' when role == UserRole.admin => const AdminPage(),
                 final path
                     when path.startsWith('/admin/') && role == UserRole.admin =>
@@ -102,6 +105,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                         role == UserRole.lecturer =>
                   const SchedulePage(),
                 '/finance' when role == UserRole.student => const PaymentPage(),
+                '/finance' when backend => const NotConnectedView(),
                 '/grades' when role == UserRole.student => const GradesPage(),
                 '/academic' when role == UserRole.student =>
                   const AcademicPage(),

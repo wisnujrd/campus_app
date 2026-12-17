@@ -78,3 +78,8 @@ Akun aktif membaca academic_policies. Admin aktif mengubah kebijakan dan master 
 ## Riwayat historis tim - 10355a5
 
 Lihat [riwayat tim](../CHANGELOG.md) untuk verifikasi 001-007 dan Auth sebelum penggabungan.
+
+
+## Integrasi PR #3-#6
+
+Migrasi tambahan 20261216190000_letter_drafts.sql menambah dua fungsi save_letter. Student aktif dibatasi ke pengajuan miliknya. Submit memakai transisi dan notifikasi existing. ERD fisik dan tabel tidak berubah.

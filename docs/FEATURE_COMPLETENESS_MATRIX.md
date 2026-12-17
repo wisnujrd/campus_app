@@ -69,3 +69,8 @@ Status berlaku untuk workspace dan konfigurasi demo. Acuan mencakup PROJECT_INST
 ## Baseline setelah merge
 
 4A/4B memakai adapter backend yang sama untuk akademik dan satu kontrak Auth hasil penggabungan. Demo tetap tersedia. Modul 4C-4F belum diintegrasikan dalam unit merge.
+
+
+## Integrasi PR #3-#6
+
+Notifikasi: backend list, unread, mark one/all, filter dan navigasi. Realtime dan badge backend lintas layar belum tersedia. Surat: backend draft, revisi, review, reject, approve, issue dan preview simulasi. Lampiran aktual serta PDF/download resmi belum tersedia. UKT: tagihan, status dan riwayat mahasiswa baca saja. Server checkout, monitoring UKT admin, gateway sandbox, bukti resmi dan webhook aplikasi masih tertunda.

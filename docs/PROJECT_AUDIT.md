@@ -135,3 +135,8 @@ Stage 3 terverifikasi parsial. Tujuh migrasi dan seed berjalan pada database Pos
 ## Audit setelah resolusi merge
 
 Benturan kontrak Auth, fixture yang hanya memiliki profil, dan replay sesi ditangani di AuthRepository, provider, dan tes. RLS tetap membatasi akun nonaktif dan tanpa profil; keduanya mendapat pesan yang sama. Detail body autentikasi dan signed URL disembunyikan dari output assertion PowerShell.
+
+
+## Integrasi PR #3-#6
+
+PR #3 berisiko memblokir rute backend 4B bila guard diambil mentah. PR #4-#6 memakai singleton pada provider; integrasi menggantinya dengan supabaseClientProvider dan mengaktifkan rute yang benar. Mutasi surat tetap memakai RPC dan RLS. Batas query 100 notifikasi/UKT dan 200 surat perlu pagination apabila volume meningkat.
