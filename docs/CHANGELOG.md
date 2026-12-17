@@ -264,13 +264,21 @@ PR #3-#6 diintegrasikan. Rute notifikasi, surat, UKT memakai Supabase client ter
 
 Regresi integrasi PR #3-#6 lulus pada 15 migrasi lokal, 148 tes reguler, seluruh 16 tes opt-in, smoke Chrome dan empat build debug. Android fisik masih pending.
 
-## Stage 4C
-PR #7 mengintegrasikan baseline tim. Ditambahkan satu migrasi presensi, repository Supabase, QR server dan proyektor, metadata GPS, rekap, Realtime dengan polling, pesan ID/EN dan tes native/Flutter. Runner native lulus setelah upgrade dan fresh fixture: 16 migrasi, 44 tabel ber-RLS, 42 policies, 42 fungsi, 6 trigger, 6 bucket privat, dan 2 tabel publikasi domain.
+## 17 Desember 2026 · Stage 4 unit E-Learning Supabase
+- Migrasi supabase/migrations/20261217110000_learning_workflows.sql (dipasang lokal lewat psql dan dicatat di schema_migrations): policy Storage per path untuk campus-materials, campus-assignments dan campus-submissions, daftar MIME yang diizinkan, akses baca attachment_objects untuk e-learning, serta RPC register_learning_file, save_learning_item, delete_learning_item, mark_learning_material, submit_assignment, grade_submission dan discard_learning_file (campus_private security definer dengan pembungkus public security invoker, hanya authenticated). Notifikasi learningPublished dan feedback dikirim server.
+- LearningRepository menjadi async dengan LearningBoard dan LearningAttachment. Mock tetap untuk mode demo. SupabaseLearningRepository dan SupabaseLearningStorage baru: unggah berkas dengan nama UUID, daftarkan, simpan atau kumpulkan, lalu hapus berkas yang dilepas; unduh lewat signed URL 60 detik. Kode galat server dan Storage dipetakan ke LearningIssue (termasuk inUse dan file baru).
+- learningBoardProvider dan learningRosterProvider tanpa retry otomatis. Halaman e-learning punya loading, galat umum dengan Coba lagi, tombol sibuk saat menyimpan, tombol Unduh berkas di mode backend dan pesan untuk berkas ditolak, item terpakai serta pengumpulan terkunci. Beranda mahasiswa dan dosen membaca provider yang sama. Kunci l10n baru learnCheck, learnFileOpen, learnFileRule, learnInUse dan learnLocked (ID/EN).
+- Notifikasi learningPublished dan feedback dari server kini menampilkan judul item (payload.title), bukan isi kosong.
+- Tes baru: test/learning_backend_test.dart (25), satu tes pemetaan notifikasi e-learning di notifications_backend_test, dan test/integration/supabase_learning_local_test.dart (5, dijalankan lewat supabase/tests/learning_local.ps1). Tes e-learning lama disesuaikan ke antarmuka async.
 
-Smoke Chrome mendeteksi gate /attendance pada allowlist backend. Setelah perbaikan dan build ulang, rute presensi memakai Supabase lokal dan rute tim tetap lulus. Flutter analyze bersih, 151 reguler dan 16 opt-in lulus, empat build debug lulus, pemindaian artefak bersih. Pengujian fisik menunggu HP terotorisasi.
+Verifikasi: flutter analyze bersih. flutter test 170 lulus dan 19 dilewati (termasuk 5 tes integrasi e-learning yang hanya berjalan lewat skrip lokal). learning_local.ps1 lulus 5/5 dengan sisa 0 baris dan 0 objek Storage. Uji SQL rollback migrasi 25/25. Uji browser ID/EN terhadap stack lokal lulus dari terbit materi berkas sampai feedback terlihat.
 
-## 17 Des 2026 · E-Learning backend (T03)
-- Tambah workflow E-Learning Supabase: RPC simpan/hapus item, tandai materi, kumpul tugas dan nilai, plus akses metadata lampiran lewat RLS.
-- Tambah Edge Function `campus-files` untuk signed upload/download bucket privat.
-- Sambungkan halaman E-Learning ke antarmuka async dengan adapter Supabase dan pembungkus demo tetap.
-- Tambah tes integration lokal E-Learning dan skrip penyiapan/pembersihannya.
+## 17 Desember 2026 · Stage 4 unit UKT tahap transaksi
+- Edge Function baru supabase/functions/payments dengan action info, start, check, cancel dan simulate (sandbox saja) untuk mahasiswa aktif. Fungsi mengambil jumlah dari tagihan, menjaga idempotensi checkout_key, memakai ulang transaksi menunggu dan memberi batas 15 menit dengan referensi SIM-VA- atau SIM-QRIS-. Hasil final dicatat lewat apply_verified_payment. Tanpa migrasi baru.
+- SupabasePaymentRepository bertransaksi lewat fungsi itu, memetakan galat ke PaymentIssue tanpa teks backend dan membaca flag sandbox dari server. Provider baru paymentSandboxProvider.
+- Halaman UKT mode backend menampilkan form bayar, referensi gateway, hitung mundur dari expires_at server, Periksa status dan Batalkan transaksi. Tombol sandbox hanya muncul bila server mengizinkan. Tujuh kunci l10n baru (ID/EN).
+- Tes baru: test/payments_txn_test.dart (19) dan test/integration/supabase_payments_txn_local_test.dart (8, dijalankan lewat supabase/tests/payments_txn_local.ps1 [-Sandbox on|off]). test/payments_backend_test.dart disesuaikan.
+
+Verifikasi: flutter analyze bersih. flutter test 163 lulus dan 22 dilewati. payments_txn_local.ps1 lulus 7 dan melewati 1, baik saat sandbox aktif maupun mati, dengan sisa data 0. Uji browser di port 8613 lulus: VA sampai Lunas, QRIS sampai batal dan label bahasa Inggris.
+
+Integrasi main (PR #7): merge 0f87540 menggabungkan origin/main 17fabc3. Provider UKT memakai supabaseClientProvider, dan tes baru membuktikan repository transaksi memanggil fungsi lewat client itu. payments_txn_local.ps1 memakai Supabase CLI dari PATH, lalu npx bila tidak ada, dengan pola $root dan KAMPUSONE_TEST_FLUTTER dari main. Label bahasa Inggris payVa, payQris, payConfirm dan payReceipt kini memakai Simulated. Verifikasi: analyze bersih, flutter test 168 lulus dan 24 dilewati, payments_txn_local.ps1 lulus 7 dan melewati 1 dengan sisa 0. Uji browser build profile di port 8613 lulus: VA sampai Lunas, QRIS sampai batal, dan label bahasa Inggris baru tampil.

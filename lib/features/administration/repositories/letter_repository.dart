@@ -22,13 +22,13 @@ abstract interface class LetterRepository {
     ({String name, int size})? file, {
     String? id,
     bool submit = false,
-    LearningUpload? upload,
+    LearningAttachment? upload,
   });
   Future<void> transition(
     String id,
     LetterStatus target, {
     String note = '',
-    LearningUpload? upload,
+    LearningAttachment? upload,
   });
   Future<String?> fileUrl(String attachmentId);
   Future<String> document(String id);

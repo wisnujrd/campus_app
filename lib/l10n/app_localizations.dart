@@ -236,47 +236,11 @@ abstract class AppLocalizations {
   /// **'Nonaktif'**
   String get adminInactive;
 
-  /// No description provided for @adminWithdrawn.
-  ///
-  /// In id, this message translates to:
-  /// **'Ditarik'**
-  String get adminWithdrawn;
-
   /// No description provided for @adminAmount.
   ///
   /// In id, this message translates to:
   /// **'Nominal rupiah'**
   String get adminAmount;
-
-  /// No description provided for @adminBillingNote.
-  ///
-  /// In id, this message translates to:
-  /// **'Penyelesaian transaksi di halaman ini adalah simulasi admin. Gateway pembayaran asli belum terhubung.'**
-  String get adminBillingNote;
-
-  /// No description provided for @adminMarkPaid.
-  ///
-  /// In id, this message translates to:
-  /// **'Tandai lunas (simulasi)'**
-  String get adminMarkPaid;
-
-  /// No description provided for @adminMarkFailed.
-  ///
-  /// In id, this message translates to:
-  /// **'Tandai gagal'**
-  String get adminMarkFailed;
-
-  /// No description provided for @adminMarkCancelled.
-  ///
-  /// In id, this message translates to:
-  /// **'Batalkan transaksi'**
-  String get adminMarkCancelled;
-
-  /// No description provided for @adminSettleConfirm.
-  ///
-  /// In id, this message translates to:
-  /// **'Terapkan status ini ke transaksi?'**
-  String get adminSettleConfirm;
 
   /// No description provided for @adminConfirm.
   ///
@@ -800,24 +764,6 @@ abstract class AppLocalizations {
   /// **'Mode demo · Hanya metadata file tersimpan.'**
   String get learnMockFile;
 
-  /// No description provided for @learnOpenAttachment.
-  ///
-  /// In id, this message translates to:
-  /// **'Buka lampiran'**
-  String get learnOpenAttachment;
-
-  /// No description provided for @learnStoredFile.
-  ///
-  /// In id, this message translates to:
-  /// **'File tersimpan di penyimpanan privat.'**
-  String get learnStoredFile;
-
-  /// No description provided for @learnUploading.
-  ///
-  /// In id, this message translates to:
-  /// **'Mengunggah…'**
-  String get learnUploading;
-
   /// No description provided for @learnError.
   ///
   /// In id, this message translates to:
@@ -877,6 +823,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'E-Learning tersedia untuk akun demo mahasiswa dan dosen.'**
   String get learnUnavailable;
+
+  /// No description provided for @learnCheck.
+  ///
+  /// In id, this message translates to:
+  /// **'Periksa isian atau akses kelas.'**
+  String get learnCheck;
+
+  /// No description provided for @learnFileOpen.
+  ///
+  /// In id, this message translates to:
+  /// **'Unduh berkas'**
+  String get learnFileOpen;
+
+  /// No description provided for @learnFileRule.
+  ///
+  /// In id, this message translates to:
+  /// **'Gunakan PDF, dokumen Office atau ODF, teks, CSV, gambar, ZIP atau MP4, maksimal 10 MiB.'**
+  String get learnFileRule;
+
+  /// No description provided for @learnInUse.
+  ///
+  /// In id, this message translates to:
+  /// **'Mahasiswa sudah mempelajari atau mengumpulkan item ini. Ubah ke draf untuk menyembunyikannya.'**
+  String get learnInUse;
+
+  /// No description provided for @learnLocked.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengumpulan yang sudah dinilai tidak bisa diubah.'**
+  String get learnLocked;
 
   /// No description provided for @payDemo.
   ///
@@ -1031,20 +1007,50 @@ abstract class AppLocalizations {
   /// No description provided for @payServer.
   ///
   /// In id, this message translates to:
-  /// **'Tagihan dan transaksi diproses server kampus. Gateway pembayaran asli belum terhubung.'**
+  /// **'Tagihan dari data kampus. Pembayaran online belum terhubung ke server.'**
   String get payServer;
 
-  /// No description provided for @payServerHelp.
+  /// No description provided for @payOnline.
   ///
   /// In id, this message translates to:
-  /// **'Referensi dibuat server. Status akhir menunggu verifikasi admin pada simulasi lokal.'**
-  String get payServerHelp;
+  /// **'Tagihan dan transaksi dari server kampus. Gateway masih simulasi, tanpa uang sungguhan.'**
+  String get payOnline;
 
-  /// No description provided for @payCreate.
+  /// No description provided for @payVaServer.
   ///
   /// In id, this message translates to:
-  /// **'Buat transaksi pembayaran?'**
-  String get payCreate;
+  /// **'Nomor VA simulasi dari server. Nomor ini tidak dapat menerima transfer.'**
+  String get payVaServer;
+
+  /// No description provided for @payQrServer.
+  ///
+  /// In id, this message translates to:
+  /// **'QRIS simulasi dari server, tanpa kode yang dapat dibayar.'**
+  String get payQrServer;
+
+  /// No description provided for @paySandboxNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Sandbox server aktif. Tombol berikut hanya menyimulasikan hasil gateway.'**
+  String get paySandboxNote;
+
+  /// No description provided for @paySandboxSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Sandbox: bayar berhasil'**
+  String get paySandboxSuccess;
+
+  /// No description provided for @paySandboxFail.
+  ///
+  /// In id, this message translates to:
+  /// **'Sandbox: bayar gagal'**
+  String get paySandboxFail;
+
+  /// No description provided for @paySandboxOff.
+  ///
+  /// In id, this message translates to:
+  /// **'Sandbox pembayaran tidak aktif di server.'**
+  String get paySandboxOff;
 
   /// No description provided for @attProject.
   ///
@@ -1057,18 +1063,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Keluar dari mode proyektor'**
   String get attExitProject;
-
-  /// No description provided for @attBackend.
-  ///
-  /// In id, this message translates to:
-  /// **'Presensi tersinkronisasi melalui Supabase.'**
-  String get attBackend;
-
-  /// No description provided for @attPolling.
-  ///
-  /// In id, this message translates to:
-  /// **'Realtime belum tersambung. Data dimuat ulang setiap 15 detik.'**
-  String get attPolling;
 
   /// No description provided for @attDemo.
   ///
@@ -1303,18 +1297,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Aktifkan layanan lokasi perangkat.'**
   String get attLocationOff;
-
-  /// No description provided for @attInaccurateLocation.
-  ///
-  /// In id, this message translates to:
-  /// **'Akurasi lokasi terlalu rendah. Coba lagi di dekat jendela atau di luar ruangan.'**
-  String get attInaccurateLocation;
-
-  /// No description provided for @attStaleLocation.
-  ///
-  /// In id, this message translates to:
-  /// **'Data lokasi sudah terlalu lama. Pindai QR kembali.'**
-  String get attStaleLocation;
 
   /// No description provided for @attLocationFailed.
   ///

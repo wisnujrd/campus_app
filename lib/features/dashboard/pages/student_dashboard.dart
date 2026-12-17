@@ -47,20 +47,18 @@ class StudentDashboard extends ConsumerWidget {
             .length ??
         0;
     if (sessions > 0) ref.watch(attendanceTickProvider);
-    final learning = ref.watch(learningRepositoryProvider);
-    final now = learning?.now();
+    // E-learning rows stay hidden while the board loads or fails.
+    final learning = ref.watch(learningBoardProvider).value;
+    final now = ref.watch(learningClockProvider)();
     final upcoming = <LearningItem>[
-      if (learning != null && now != null)
-        for (final course in learning.classes())
-          ...learning
-              .items(course.id)
-              .where(
-                (i) =>
-                    i.kind == LearningKind.assignment &&
-                    i.deadline!.isAfter(now) &&
-                    i.deadline!.difference(now) <= const Duration(days: 7) &&
-                    learning.submission(i) == null,
-              ),
+      if (learning != null)
+        ...learning.items.where(
+          (i) =>
+              i.kind == LearningKind.assignment &&
+              i.deadline!.isAfter(now) &&
+              i.deadline!.difference(now) <= const Duration(days: 7) &&
+              learning.submission(i) == null,
+        ),
     ]..sort((a, b) => a.deadline!.compareTo(b.deadline!));
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
@@ -323,12 +321,12 @@ class StudentDashboard extends ConsumerWidget {
                   ),
                 ),
                 if (learning != null) ...[
-                  for (final announcement in ([
-                    for (final c in learning.classes())
-                      ...learning
-                          .items(c.id)
-                          .where((i) => i.kind == LearningKind.announcement),
-                  ]..sort((a, b) => b.updated.compareTo(a.updated))).take(1))
+                  for (final announcement
+                      in (learning.items
+                              .where((i) => i.kind == LearningKind.announcement)
+                              .toList()
+                            ..sort((a, b) => b.updated.compareTo(a.updated)))
+                          .take(1))
                     ListTile(
                       title: Text(l.learnAnnouncement),
                       subtitle: Text(announcement.title),

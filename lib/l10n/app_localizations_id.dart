@@ -78,26 +78,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get adminInactive => 'Nonaktif';
 
   @override
-  String get adminWithdrawn => 'Ditarik';
-
-  @override
   String get adminAmount => 'Nominal rupiah';
-
-  @override
-  String get adminBillingNote =>
-      'Penyelesaian transaksi di halaman ini adalah simulasi admin. Gateway pembayaran asli belum terhubung.';
-
-  @override
-  String get adminMarkPaid => 'Tandai lunas (simulasi)';
-
-  @override
-  String get adminMarkFailed => 'Tandai gagal';
-
-  @override
-  String get adminMarkCancelled => 'Batalkan transaksi';
-
-  @override
-  String get adminSettleConfirm => 'Terapkan status ini ke transaksi?';
 
   @override
   String get adminConfirm => 'Konfirmasi tindakan administratif';
@@ -362,15 +343,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get learnMockFile => 'Mode demo · Hanya metadata file tersimpan.';
 
   @override
-  String get learnOpenAttachment => 'Buka lampiran';
-
-  @override
-  String get learnStoredFile => 'File tersimpan di penyimpanan privat.';
-
-  @override
-  String get learnUploading => 'Mengunggah…';
-
-  @override
   String get learnError =>
       'Periksa isian atau akses kelas. File demo maksimal 10 MiB.';
 
@@ -401,6 +373,23 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get learnUnavailable =>
       'E-Learning tersedia untuk akun demo mahasiswa dan dosen.';
+
+  @override
+  String get learnCheck => 'Periksa isian atau akses kelas.';
+
+  @override
+  String get learnFileOpen => 'Unduh berkas';
+
+  @override
+  String get learnFileRule =>
+      'Gunakan PDF, dokumen Office atau ODF, teks, CSV, gambar, ZIP atau MP4, maksimal 10 MiB.';
+
+  @override
+  String get learnInUse =>
+      'Mahasiswa sudah mempelajari atau mengumpulkan item ini. Ubah ke draf untuk menyembunyikannya.';
+
+  @override
+  String get learnLocked => 'Pengumpulan yang sudah dinilai tidak bisa diubah.';
 
   @override
   String get payDemo =>
@@ -483,27 +472,38 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get payServer =>
-      'Tagihan dan transaksi diproses server kampus. Gateway pembayaran asli belum terhubung.';
+      'Tagihan dari data kampus. Pembayaran online belum terhubung ke server.';
 
   @override
-  String get payServerHelp =>
-      'Referensi dibuat server. Status akhir menunggu verifikasi admin pada simulasi lokal.';
+  String get payOnline =>
+      'Tagihan dan transaksi dari server kampus. Gateway masih simulasi, tanpa uang sungguhan.';
 
   @override
-  String get payCreate => 'Buat transaksi pembayaran?';
+  String get payVaServer =>
+      'Nomor VA simulasi dari server. Nomor ini tidak dapat menerima transfer.';
+
+  @override
+  String get payQrServer =>
+      'QRIS simulasi dari server, tanpa kode yang dapat dibayar.';
+
+  @override
+  String get paySandboxNote =>
+      'Sandbox server aktif. Tombol berikut hanya menyimulasikan hasil gateway.';
+
+  @override
+  String get paySandboxSuccess => 'Sandbox: bayar berhasil';
+
+  @override
+  String get paySandboxFail => 'Sandbox: bayar gagal';
+
+  @override
+  String get paySandboxOff => 'Sandbox pembayaran tidak aktif di server.';
 
   @override
   String get attProject => 'Mode proyektor';
 
   @override
   String get attExitProject => 'Keluar dari mode proyektor';
-
-  @override
-  String get attBackend => 'Presensi tersinkronisasi melalui Supabase.';
-
-  @override
-  String get attPolling =>
-      'Realtime belum tersambung. Data dimuat ulang setiap 15 detik.';
 
   @override
   String get attDemo =>
@@ -627,14 +627,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get attLocationOff => 'Aktifkan layanan lokasi perangkat.';
-
-  @override
-  String get attInaccurateLocation =>
-      'Akurasi lokasi terlalu rendah. Coba lagi di dekat jendela atau di luar ruangan.';
-
-  @override
-  String get attStaleLocation =>
-      'Data lokasi sudah terlalu lama. Pindai QR kembali.';
 
   @override
   String get attLocationFailed =>

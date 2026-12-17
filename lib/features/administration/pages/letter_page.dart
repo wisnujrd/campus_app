@@ -107,7 +107,7 @@ class _LetterPageState extends ConsumerState<LetterPage> {
       var purpose = old?.purpose ?? '';
       var extra = old?.extra ?? '';
       var attachment = old?.attachment;
-      LearningUpload? attachmentUpload;
+      LearningAttachment? attachmentUpload;
       final storage = ref.read(learningStorageProvider);
       await showDialog<void>(
         context: context,
@@ -174,7 +174,7 @@ class _LetterPageState extends ConsumerState<LetterPage> {
                       TextButton(
                         onPressed: () async {
                           try {
-                            final file = await chooseLearningUpload(storage);
+                            final file = await pickLearningFile(storage);
                             if (file != null && ctx.mounted) {
                               refresh(() {
                                 attachmentUpload = file;
@@ -213,10 +213,10 @@ class _LetterPageState extends ConsumerState<LetterPage> {
 
     Future<void> transition(LetterRequest row, LetterStatus status) async {
       var note = '';
-      LearningUpload? upload;
+      LearningAttachment? upload;
       if (status == LetterStatus.issued && repo is SupabaseLetterRepository) {
         try {
-          upload = await chooseLearningUpload(
+          upload = await pickLearningFile(
             ref.read(learningStorageProvider),
           );
         } catch (_) {

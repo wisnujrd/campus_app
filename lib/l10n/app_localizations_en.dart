@@ -79,26 +79,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminInactive => 'Inactive';
 
   @override
-  String get adminWithdrawn => 'Withdrawn';
-
-  @override
   String get adminAmount => 'Amount in rupiah';
-
-  @override
-  String get adminBillingNote =>
-      'Settling transactions on this page is an admin simulation. No real payment gateway is connected.';
-
-  @override
-  String get adminMarkPaid => 'Mark paid (simulation)';
-
-  @override
-  String get adminMarkFailed => 'Mark failed';
-
-  @override
-  String get adminMarkCancelled => 'Cancel transaction';
-
-  @override
-  String get adminSettleConfirm => 'Apply this status to the transaction?';
 
   @override
   String get adminConfirm => 'Confirm administrative action';
@@ -364,15 +345,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get learnMockFile => 'Demo mode · Only file metadata is stored.';
 
   @override
-  String get learnOpenAttachment => 'Open attachment';
-
-  @override
-  String get learnStoredFile => 'File is stored in private storage.';
-
-  @override
-  String get learnUploading => 'Uploading…';
-
-  @override
   String get learnError =>
       'Check the fields or class access. Demo files are limited to 10 MiB.';
 
@@ -405,6 +377,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'E-Learning is available to student and lecturer demo accounts.';
 
   @override
+  String get learnCheck => 'Check the fields or class access.';
+
+  @override
+  String get learnFileOpen => 'Download file';
+
+  @override
+  String get learnFileRule =>
+      'Use PDF, Office or ODF documents, text, CSV, images, ZIP or MP4, up to 10 MiB.';
+
+  @override
+  String get learnInUse =>
+      'Students have already studied or submitted this item. Switch it to draft to hide it.';
+
+  @override
+  String get learnLocked => 'A graded submission can no longer be changed.';
+
+  @override
   String get payDemo =>
       'Tuition simulation. Use the demo controls to test transaction outcomes.';
 
@@ -424,19 +413,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payPaid => 'Paid';
 
   @override
-  String get payVa => 'Demo virtual account';
+  String get payVa => 'Simulated virtual account';
 
   @override
-  String get payQris => 'Demo QRIS';
+  String get payQris => 'Simulated QRIS';
 
   @override
-  String get payConfirm => 'Create a demo transaction?';
+  String get payConfirm => 'Create a simulated transaction?';
 
   @override
   String get payHistory => 'Transaction history';
 
   @override
-  String get payReceipt => 'Demo payment receipt';
+  String get payReceipt => 'Simulated payment receipt';
 
   @override
   String get payCheck => 'Check status';
@@ -485,27 +474,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payServer =>
-      'Bills and transactions are processed by the campus server. A real payment gateway is not connected.';
+      'Bills from campus records. Online payment is not connected to the server yet.';
 
   @override
-  String get payServerHelp =>
-      'The reference is issued by the server. The final status waits for admin verification in the local simulation.';
+  String get payOnline =>
+      'Bills and transactions from the campus server. The gateway is still simulated; no real money moves.';
 
   @override
-  String get payCreate => 'Create the payment transaction?';
+  String get payVaServer =>
+      'Simulated VA number from the server. It cannot receive transfers.';
+
+  @override
+  String get payQrServer =>
+      'Simulated QRIS from the server, with no payable code.';
+
+  @override
+  String get paySandboxNote =>
+      'The server sandbox is on. These buttons only simulate the gateway result.';
+
+  @override
+  String get paySandboxSuccess => 'Sandbox: payment succeeds';
+
+  @override
+  String get paySandboxFail => 'Sandbox: payment fails';
+
+  @override
+  String get paySandboxOff => 'The payment sandbox is off on the server.';
 
   @override
   String get attProject => 'Projector mode';
 
   @override
   String get attExitProject => 'Exit projector mode';
-
-  @override
-  String get attBackend => 'Attendance is synced through Supabase.';
-
-  @override
-  String get attPolling =>
-      'Realtime is disconnected. Data refreshes every 15 seconds.';
 
   @override
   String get attDemo =>
@@ -629,14 +629,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attLocationOff => 'Turn on device location services.';
-
-  @override
-  String get attInaccurateLocation =>
-      'Location accuracy is too low. Try again near a window or outdoors.';
-
-  @override
-  String get attStaleLocation =>
-      'The location sample is too old. Scan the QR again.';
 
   @override
   String get attLocationFailed =>

@@ -2,7 +2,18 @@ enum Method { va, qris }
 
 enum PaymentStatus { pending, success, failed, expired, cancelled }
 
-enum PaymentIssue implements Exception { forbidden, paid, invalidTransition }
+/// Why a payment action was refused. The server's refusals map onto these
+/// without its text: [expired] when the deadline passed first, [sandboxOff]
+/// when the server does not take simulated outcomes, [unavailable] when the
+/// server could not be reached or answered with an error.
+enum PaymentIssue implements Exception {
+  forbidden,
+  paid,
+  invalidTransition,
+  expired,
+  sandboxOff,
+  unavailable,
+}
 
 class Payment {
   const Payment(
@@ -14,6 +25,7 @@ class Payment {
     this.expires, {
     this.status = PaymentStatus.pending,
     this.finished,
+    this.reference,
   });
   final String id, billId;
   final int amount;
@@ -21,6 +33,10 @@ class Payment {
   final DateTime created, expires;
   final PaymentStatus status;
   final DateTime? finished;
+
+  /// The gateway's reference, such as a virtual account number. The demo
+  /// gateway has none and shows the transaction id instead.
+  final String? reference;
   Payment settle(PaymentStatus result, DateTime now) => Payment(
     id,
     billId,
@@ -30,5 +46,6 @@ class Payment {
     expires,
     status: result,
     finished: now,
+    reference: reference,
   );
 }

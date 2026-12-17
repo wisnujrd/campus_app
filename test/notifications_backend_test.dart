@@ -135,6 +135,23 @@ void main() {
       expect(_serverNotices()[1].detail, '');
     });
 
+    test('learning notices show the item title the server sends', () {
+      for (final event in ['learningPublished', 'feedback']) {
+        final notice = noticeFromRow(
+          _row(
+            'l-$event',
+            'learning',
+            event,
+            payload: {'class_id': 'c1', 'kind': 'material', 'title': 'Modul 3'},
+          ),
+          _student,
+          UserRole.student,
+        )!;
+        expect(notice.detail, 'Modul 3');
+        expect(notice.route, '/elearning');
+      }
+    });
+
     test('an unknown category or event is skipped', () {
       expect(
         noticeFromRow(_row('x', 'chat', 'letter'), _student, UserRole.student),

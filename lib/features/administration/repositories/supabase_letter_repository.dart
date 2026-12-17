@@ -74,7 +74,7 @@ class SupabaseLetterRepository implements LetterRepository {
     ({String name, int size})? file, {
     String? id,
     bool submit = false,
-    LearningUpload? upload,
+    LearningAttachment? upload,
   }) => _guard(() async {
     if (role != UserRole.student) throw LetterIssue.access;
     if (file != null || !validLetterText(purpose) || !validLetterText(extra)) {
@@ -104,7 +104,7 @@ class SupabaseLetterRepository implements LetterRepository {
     String id,
     LetterStatus target, {
     String note = '',
-    LearningUpload? upload,
+    LearningAttachment? upload,
   }) => _guard(() async {
     if ((target == LetterStatus.rejected || target == LetterStatus.revision) &&
         note.trim().isEmpty) {
@@ -155,11 +155,12 @@ class SupabaseLetterRepository implements LetterRepository {
     return url;
   });
 
-  Future<String> _upload(LearningUpload upload, String bucket) async {
-    if (upload.bytes.isEmpty || upload.bytes.length > 10 * 1024 * 1024) {
+  Future<String> _upload(LearningAttachment upload, String bucket) async {
+    final bytes = await upload.read?.call();
+    if (bytes == null || bytes.isEmpty || bytes.length > 10 * 1024 * 1024) {
       throw LetterIssue.invalid;
     }
-    final mediaType = upload.mediaType ?? _mediaType(upload.name);
+    final mediaType = upload.type ?? _mediaType(upload.name);
     final response = await _client.functions
         .invoke(
           'campus-files',
@@ -168,7 +169,7 @@ class SupabaseLetterRepository implements LetterRepository {
             'bucket': bucket,
             'filename': upload.name,
             'media_type': mediaType,
-            'size': upload.bytes.length,
+            'size': bytes.length,
           },
         )
         .timeout(_timeout);
@@ -185,7 +186,7 @@ class SupabaseLetterRepository implements LetterRepository {
         .uploadBinaryToSignedUrl(
           path,
           token,
-          upload.bytes,
+          bytes,
           FileOptions(contentType: mediaType, cacheControl: '60'),
         )
         .timeout(_timeout);
@@ -197,7 +198,7 @@ class SupabaseLetterRepository implements LetterRepository {
             'target_path': path,
             'target_filename': upload.name,
             'target_media_type': mediaType,
-            'target_size': upload.bytes.length,
+            'target_size': bytes.length,
           },
         )
         .timeout(_timeout);

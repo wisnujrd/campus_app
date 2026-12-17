@@ -81,7 +81,10 @@ CampusNotice? noticeFromRow(
   final event = NoticeEvent.values.asNameMap()[row['event_key']];
   if (kind == null || event == null) return null;
   final payload = row['payload'];
-  final status = payload is Map ? payload['status'] : null;
+  // Learning notices name their item, as the demo store does.
+  final status = payload is Map
+      ? payload[kind == NoticeKind.learning ? 'title' : 'status']
+      : null;
   return CampusNotice(
     row['id'] as String,
     recipient,
