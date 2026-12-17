@@ -109,7 +109,7 @@ class _FakeLetters implements LetterRepository {
     ({String name, int size})? file, {
     String? id,
     bool submit = false,
-    LearningUpload? upload,
+    LearningAttachment? upload,
   }) async {
     if (saveError case final error?) throw error;
     saved.add((purpose: purpose, id: id, submit: submit));
@@ -138,7 +138,7 @@ class _FakeLetters implements LetterRepository {
     String id,
     LetterStatus target, {
     String note = '',
-    LearningUpload? upload,
+    LearningAttachment? upload,
   }) async => moved.add((id, target, note));
 
   @override

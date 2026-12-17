@@ -269,3 +269,8 @@ Main menjadi baseline bersama setelah integrasi disetujui. Sinkronkan main, buat
 - Provider UKT mengikuti main dan mengambil client dari supabaseClientProvider. Sebuah tes membuktikan repository transaksi memanggil fungsi lewat client itu. Alasan: client yang disuntikkan bisa diganti di tes dan hanya ada bila konfigurasi lokal sah, sehingga tidak ada jalan ke Supabase.instance.
 - payments_txn_local.ps1 memakai Supabase CLI dari PATH dan baru memakai npx.cmd --no-install supabase bila tidak ada. Pola $root dan KAMPUSONE_TEST_FLUTTER mengikuti skrip main. Alasan: di mesin ini CLI terpasang lewat scoop sehingga npx gagal, sedangkan skrip milik main tidak diubah.
 - Label bahasa Inggris payVa, payQris, payConfirm dan payReceipt kini memakai Simulated. payDemo, payVaHelp dan payQrHelp tetap menyebut demo. Alasan: keempat label pertama tampil juga di mode backend dan versi Indonesianya memakai simulasi, sedangkan tiga lainnya hanya tampil di mode demo dan versi Indonesianya juga menyebut demo.
+
+## Stage 4 · Mode Supabase remote untuk hosting · 17 Desember 2026
+
+Keputusan: aplikasi web yang di-hosting memakai project Supabase remote lewat mode `remote` yang harus dipilih eksplisit saat build. Mode ini hanya menerima `https://<ref>.supabase.co` dan key publik (publishable atau anon). Mode `local` tetap terkunci ke host lokal dan build non-release.
+Alasan: aplikasi dikumpulkan dan di-hosting pada 17 Desember 2026, sedangkan kunci sebelumnya menolak semua build release. Pembatasan host dan key menjaga agar build tidak tersambung ke server lain atau membawa service role key. Pembayaran tetap simulasi sandbox (PAYMENT_SANDBOX=true) dan presensi memakai versi Wisnu yang sudah ada di main.

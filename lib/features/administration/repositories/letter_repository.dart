@@ -82,7 +82,7 @@ class MockLetterRepository implements LetterRepository {
     ({String name, int size})? file, {
     String? id,
     bool submit = false,
-    LearningUpload? upload,
+    LearningAttachment? upload,
   }) async {
     if (role != UserRole.student) throw LetterIssue.access;
     if (!validLetterText(purpose) ||
@@ -127,7 +127,7 @@ class MockLetterRepository implements LetterRepository {
     String id,
     LetterStatus target, {
     String note = '',
-    LearningUpload? upload,
+    LearningAttachment? upload,
   }) async {
     final old = _find(id);
     final allowed = role == UserRole.admin

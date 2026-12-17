@@ -9,18 +9,44 @@ abstract final class AppConfig {
     'SUPABASE_MODE',
     defaultValue: 'local',
   );
-  static bool get hasSupabase {
-    final url = Uri.tryParse(supabaseUrl);
-    return !demoMode &&
-        !kReleaseMode &&
-        backend == 'local' &&
-        url != null &&
-        {'http', 'https'}.contains(url.scheme) &&
-        {'127.0.0.1', 'localhost', '10.0.2.2', '::1'}.contains(url.host) &&
-        url.userInfo.isEmpty &&
-        !url.hasQuery &&
-        !url.hasFragment &&
-        isPublicKey(supabaseKey);
+  static bool get hasSupabase =>
+      !demoMode &&
+      allowsBackend(
+        mode: backend,
+        url: supabaseUrl,
+        key: supabaseKey,
+        release: kReleaseMode,
+      );
+
+  /// `local` only reaches a Supabase stack on this machine and never in a
+  /// release build. `remote` must be chosen explicitly, and only reaches a
+  /// hosted project over HTTPS (`<ref>.supabase.co`), in any build mode.
+  /// Both accept only a public (publishable or anon) key.
+  static bool allowsBackend({
+    required String mode,
+    required String url,
+    required String key,
+    required bool release,
+  }) {
+    final uri = Uri.tryParse(url);
+    if (uri == null ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment ||
+        !isPublicKey(key)) {
+      return false;
+    }
+    return switch (mode) {
+      'local' =>
+        !release &&
+            {'http', 'https'}.contains(uri.scheme) &&
+            {'127.0.0.1', 'localhost', '10.0.2.2', '::1'}.contains(uri.host),
+      'remote' =>
+        uri.scheme == 'https' &&
+            !uri.hasPort &&
+            RegExp(r'^[a-z0-9]{20}\.supabase\.co$').hasMatch(uri.host),
+      _ => false,
+    };
   }
 
   static bool isPublicKey(String key) {

@@ -236,6 +236,42 @@ abstract class AppLocalizations {
   /// **'Nonaktif'**
   String get adminInactive;
 
+  /// No description provided for @adminWithdrawn.
+  ///
+  /// In id, this message translates to:
+  /// **'Ditarik'**
+  String get adminWithdrawn;
+
+  /// No description provided for @adminBillingNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Penyelesaian transaksi di halaman ini adalah simulasi admin. Belum terhubung ke payment gateway nyata.'**
+  String get adminBillingNote;
+
+  /// No description provided for @adminMarkPaid.
+  ///
+  /// In id, this message translates to:
+  /// **'Tandai lunas (simulasi)'**
+  String get adminMarkPaid;
+
+  /// No description provided for @adminMarkFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Tandai gagal'**
+  String get adminMarkFailed;
+
+  /// No description provided for @adminMarkCancelled.
+  ///
+  /// In id, this message translates to:
+  /// **'Batalkan transaksi'**
+  String get adminMarkCancelled;
+
+  /// No description provided for @adminSettleConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Terapkan status ini pada transaksi?'**
+  String get adminSettleConfirm;
+
   /// No description provided for @adminAmount.
   ///
   /// In id, this message translates to:
@@ -1069,6 +1105,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Simulasi lokal · Data hanya tersedia di aplikasi ini hingga dimulai ulang. Validasi dilakukan di perangkat.'**
   String get attDemo;
+
+  /// No description provided for @attBackend.
+  ///
+  /// In id, this message translates to:
+  /// **'Presensi tersinkron melalui Supabase.'**
+  String get attBackend;
+
+  /// No description provided for @attPolling.
+  ///
+  /// In id, this message translates to:
+  /// **'Realtime terputus. Data diperbarui setiap 15 detik.'**
+  String get attPolling;
+
+  /// No description provided for @attInaccurateLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Akurasi lokasi belum memadai.'**
+  String get attInaccurateLocation;
+
+  /// No description provided for @attStaleLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi terlalu lama. Perbarui lalu coba lagi.'**
+  String get attStaleLocation;
 
   /// No description provided for @attOpen.
   ///

@@ -65,11 +65,11 @@ void main() {
         '  Beasiswa  ',
         'Kantor beasiswa',
         null,
-        upload: LearningUpload(
-          name: 'bukti.pdf',
-          size: 15,
-          bytes: Uint8List.fromList('%PDF-1.4 bukti'.codeUnits),
-          mediaType: 'application/pdf',
+        upload: LearningAttachment(
+          'bukti.pdf',
+          15,
+          type: 'application/pdf',
+          read: () async => Uint8List.fromList('%PDF-1.4 bukti'.codeUnits),
         ),
       );
       expect(draft.status, LetterStatus.draft);
@@ -156,11 +156,12 @@ void main() {
       await admin.transition(
         draft.id,
         LetterStatus.issued,
-        upload: LearningUpload(
-          name: 'surat-terbit.pdf',
-          size: 18,
-          bytes: Uint8List.fromList('%PDF-1.4 surat terbit'.codeUnits),
-          mediaType: 'application/pdf',
+        upload: LearningAttachment(
+          'surat-terbit.pdf',
+          18,
+          type: 'application/pdf',
+          read: () async =>
+              Uint8List.fromList('%PDF-1.4 surat terbit'.codeUnits),
         ),
       );
       expect(await a.document(draft.id), 'SIM/${draft.id}');
