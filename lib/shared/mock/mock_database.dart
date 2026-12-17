@@ -169,7 +169,7 @@ class MockDatabase {
       body: 'Riverpod · ProviderScope · AsyncNotifier',
       updated: DateTime(2026, 12, 14),
       format: MaterialKind.document,
-      attachment: (name: 'State Management Flutter.pdf', size: 2048),
+      attachment: LearningAttachment('State Management Flutter.pdf', 2048),
     ),
   ];
   final learningProgress = <({String item, String enrollment})>{};

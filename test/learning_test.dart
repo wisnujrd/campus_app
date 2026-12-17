@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   const course = 'cl-if501';
-  const file = (name: 'work.pdf', size: 123);
+  const file = LearningAttachment('work.pdf', 123);
   late MockDatabase db;
   late MockLearningRepository teacher, student, peer, foreign;
   late DateTime now;
@@ -38,47 +38,59 @@ void main() {
     deadline: now.add(const Duration(hours: 1)),
     maximum: 20,
   );
-  test('classes, drafts, progress and access are scoped', () {
+  test('classes, drafts, progress and access are scoped', () async {
     expect(peer.classes().single.id, course);
     expect(() => peer.items('cl-if502'), throwsA(LearningIssue.forbidden));
-    expect(
-      () => foreign.save(input(LearningKind.material)),
+    await expectLater(
+      foreign.save(input(LearningKind.material)),
       throwsA(LearningIssue.forbidden),
     );
-    final draft = teacher.save(input(LearningKind.material, published: false));
+    final draft = await teacher.save(
+      input(LearningKind.material, published: false),
+    );
     expect(student.items(course), hasLength(1));
-    final published = teacher.save(input(LearningKind.material, id: draft.id));
+    final published = await teacher.save(
+      input(LearningKind.material, id: draft.id),
+    );
     expect(student.items(course), hasLength(2));
-    student.mark(published);
-    student.mark(published);
+    await student.mark(published);
+    await student.mark(published);
     expect(student.progress(course), .5);
     expect(peer.progress(course), 0);
-    teacher.remove(published);
+    final board = await student.board();
+    expect(board.progress(course), .5);
+    expect(board.isStudied(published), isTrue);
+    await teacher.remove(published);
     expect(db.learningProgress, isEmpty);
   });
-  test('task edits, revision, roster, grade and private feedback', () {
-    final task = teacher.save(input(LearningKind.assignment));
-    final edited = teacher.save(
+  test('task edits, revision, roster, grade and private feedback', () async {
+    final task = await teacher.save(input(LearningKind.assignment));
+    final edited = await teacher.save(
       input(LearningKind.assignment, id: task.id, title: 'Updated'),
     );
     expect(student.items(course).last.title, 'Updated');
-    expect(teacher.roster(edited).every((r) => r.submission == null), isTrue);
-    student.submit(edited, file);
-    student.submit(edited, (name: 'revision.pdf', size: 50));
+    expect(
+      (await teacher.roster(edited)).every((r) => r.submission == null),
+      isTrue,
+    );
+    await student.submit(edited, file);
+    await student.submit(edited, const LearningAttachment('revision.pdf', 50));
     expect(db.submissions, hasLength(1));
-    final row = teacher.roster(edited).singleWhere((r) => r.submission != null);
+    final row = (await teacher.roster(
+      edited,
+    )).singleWhere((r) => r.submission != null);
     expect(row.submission!.file.name, 'revision.pdf');
     for (final value in [-1.0, 21.0, double.nan, double.infinity]) {
-      expect(
-        () => teacher.grade(edited, row.id, value, 'x'),
+      await expectLater(
+        teacher.grade(edited, row.id, value, 'x'),
         throwsA(LearningIssue.invalid),
       );
     }
-    expect(
-      () => foreign.grade(edited, row.id, 20, 'x'),
+    await expectLater(
+      foreign.grade(edited, row.id, 20, 'x'),
       throwsA(LearningIssue.forbidden),
     );
-    teacher.grade(edited, row.id, 19, 'Good');
+    await teacher.grade(edited, row.id, 19, 'Good');
     final nextLogin = MockLearningRepository(
       db,
       'pr-student',
@@ -88,23 +100,31 @@ void main() {
     );
     expect(nextLogin.submission(edited)?.feedback, 'Good');
     expect(peer.submission(edited), isNull);
-    expect(() => student.submit(edited, file), throwsA(LearningIssue.graded));
-    expect(() => teacher.remove(edited), throwsA(LearningIssue.invalid));
+    expect((await teacher.board()).received(edited).single.feedback, 'Good');
+    expect((await peer.board()).submission(edited), isNull);
+    await expectLater(
+      student.submit(edited, file),
+      throwsA(LearningIssue.graded),
+    );
+    await expectLater(teacher.remove(edited), throwsA(LearningIssue.invalid));
     expect(db.finalGrades.any((g) => g.finalScore == 19), isFalse);
   });
   test(
     'invalid file and deadline preserve store, announcements can be edited and removed',
-    () {
-      final task = teacher.save(input(LearningKind.assignment));
-      expect(
-        () => student.submit(task, (name: '', size: 0)),
+    () async {
+      final task = await teacher.save(input(LearningKind.assignment));
+      await expectLater(
+        student.submit(task, const LearningAttachment('', 0)),
         throwsA(LearningIssue.invalid),
       );
       now = task.deadline!.add(const Duration(seconds: 1));
-      expect(() => student.submit(task, file), throwsA(LearningIssue.deadline));
+      await expectLater(
+        student.submit(task, file),
+        throwsA(LearningIssue.deadline),
+      );
       expect(db.submissions, isEmpty);
-      final news = teacher.save(input(LearningKind.announcement));
-      final edited = teacher.save(
+      final news = await teacher.save(input(LearningKind.announcement));
+      final edited = await teacher.save(
         input(
           LearningKind.announcement,
           id: news.id,
@@ -112,7 +132,7 @@ void main() {
         ),
       );
       expect(peer.items(course).last.title, 'Class announcement');
-      teacher.remove(edited);
+      await teacher.remove(edited);
       expect(peer.items(course).any((i) => i.id == news.id), isFalse);
     },
   );

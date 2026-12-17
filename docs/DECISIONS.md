@@ -239,6 +239,17 @@ Konfigurasi memakai satu client terinjeksi. AuthMode menentukan demo, backend da
 
 Main menjadi baseline bersama setelah integrasi disetujui. Sinkronkan main, buat feature branch, implementasikan dan uji, commit dan push branch tersebut, ajukan PR ke main, review dan merge, lalu sinkronkan main sebelum fitur baru. Branch rencana: feature/stage4-attendance, feature/stage4-elearning, feature/stage4-payment-gateway, feature/stage4-letters-completion, feature/stage4-notifications-completion, test/stage4-integration, feature/ui-ux-polishing.
 
+## Stage 4 · E-Learning Supabase · 17 Desember 2026
+
+- Berkas e-learning disimpan langsung oleh klien ke tiga bucket lewat policy Storage per path, didaftarkan lewat RPC register_learning_file dan dibuka lewat signed URL 60 detik. Ini menggantikan keputusan Stage 3 "bucket privat dilayani backend" khusus untuk campus-materials, campus-assignments dan campus-submissions. Avatar, surat dan dokumen terbit tetap backend saja. Alasan: keputusan pengguna; berkas kuliah perlu diunggah dan diunduh tanpa Edge Function.
+- Nama objek dibuat aplikasi: <kelas>/<uuid>.<ext> untuk materi dan tugas, <kelas>/<mahasiswa>/<uuid>.<ext> untuk pengumpulan. Nama asli disimpan di attachment_objects. Alasan: policy cukup membaca path, dan nama pengguna tidak bisa menimpa atau menebak objek lain.
+- Daftar MIME 18 jenis (PDF, Office, ODF, teks, CSV, gambar raster, ZIP, MP4) tanpa HTML dan SVG, maksimal 10 MiB. Klien memeriksa ekstensi dan ukuran lebih dulu, server memeriksa ulang ukuran dan jenis dari metadata Storage saat pendaftaran. Alasan: HTML dan SVG bisa menjalankan skrip saat dibuka, dan pemeriksaan klien bisa dilewati.
+- Tidak ada policy UPDATE, jadi objek tidak bisa ditimpa. Objek hanya bisa dihapus pemiliknya selama belum didaftarkan. Berkas yang diganti atau itemnya dihapus dilepas oleh RPC lalu dihapus klien sebisanya. Alasan: berkas yang sudah dirujuk tidak boleh hilang dari bawah item. Objek yang tertinggal hanya terbaca oleh pengunggah dan dosen kelas; pembersihan sisi server menjadi tindak lanjut.
+- Item yang materinya sudah dipelajari atau tugasnya sudah dikumpulkan tidak bisa dihapus (inUse); dosen diarahkan mengubahnya ke draf. Ini lebih ketat dari mock untuk materi yang sudah dipelajari, dan mock tidak diubah. Alasan: progres dan nilai mahasiswa tidak boleh hilang diam-diam.
+- Penerbitan ulang setelah draf dan penilaian ulang mengirim notifikasi lagi, sama dengan mock. Notifikasi e-learning dari server memakai payload.title sebagai isi. Alasan: mahasiswa perlu tahu item mana yang terbit atau dinilai, dan klien sudah menampilkan judul pada store demo.
+- Tenggat dicek klien sebelum mengunggah lalu dicek lagi oleh submit_assignment dengan jam server. Pengumpulan yang sudah dinilai terkunci di server. Alasan: unggahan sia-sia dihindari, tetapi jam klien tidak dipercaya.
+- Papan e-learning dimuat sekali sebagai LearningBoard lewat FutureProvider tanpa retry otomatis, dan beranda menyembunyikan baris e-learning bila gagal. Alasan: sama dengan surat, notifikasi dan UKT; halaman menyediakan Coba lagi.
+
 ## Stage 4 · UKT tahap transaksi lewat fungsi server · 17 Desember 2026
 
 - Satu Edge Function payments dengan action info, start, check, cancel dan simulate, ditulis dengan fetch tanpa supabase-js. Alasan: runtime lokal tidak perlu mengunduh modul, dependensinya lebih sedikit, dan kunci service role tetap di server.

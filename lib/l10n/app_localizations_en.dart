@@ -377,6 +377,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'E-Learning is available to student and lecturer demo accounts.';
 
   @override
+  String get learnCheck => 'Check the fields or class access.';
+
+  @override
+  String get learnFileOpen => 'Download file';
+
+  @override
+  String get learnFileRule =>
+      'Use PDF, Office or ODF documents, text, CSV, images, ZIP or MP4, up to 10 MiB.';
+
+  @override
+  String get learnInUse =>
+      'Students have already studied or submitted this item. Switch it to draft to hide it.';
+
+  @override
+  String get learnLocked => 'A graded submission can no longer be changed.';
+
+  @override
   String get payDemo =>
       'Tuition simulation. Use the demo controls to test transaction outcomes.';
 

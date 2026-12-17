@@ -4,25 +4,35 @@ import '../../../shared/models/user_role.dart';
 import '../models/learning.dart';
 import '../services/learning_storage.dart';
 
+/// E-learning for the signed-in student or lecturer.
+///
+/// Pages load a [LearningBoard] and reload it after each action. A refused
+/// action throws a [LearningIssue].
 abstract interface class LearningRepository {
   bool get teacher;
+
+  /// Checks and describes files picked for this repository.
+  LearningStorage get storage;
+
+  /// Whether files are demo metadata only, with nothing to download.
+  bool get simulated;
   DateTime now();
-  List<LearningClass> classes();
-  List<LearningItem> items(String classId);
-  double progress(String classId);
-  bool studied(LearningItem item);
-  void mark(LearningItem item);
-  LearningItem save(LearningItem item);
-  void remove(LearningItem item);
-  Submission? submission(LearningItem item);
-  void submit(LearningItem item, LearningFile file);
-  List<SubmissionRow> roster(LearningItem item);
-  void grade(
+  Future<LearningBoard> board();
+  Future<List<SubmissionRow>> roster(LearningItem item);
+  Future<void> mark(LearningItem item);
+  Future<LearningItem> save(LearningItem item);
+  Future<void> remove(LearningItem item);
+  Future<void> submit(LearningItem item, LearningAttachment file);
+  Future<void> grade(
     LearningItem item,
     String enrollment,
     double value,
     String feedback,
   );
+
+  /// A short-lived download link for [file], or null when files are demo
+  /// metadata only.
+  Future<Uri?> download(LearningAttachment file);
 }
 
 class MockLearningRepository implements LearningRepository {
@@ -40,10 +50,13 @@ class MockLearningRepository implements LearningRepository {
   final DateTime Function() clock;
   @override
   DateTime now() => clock();
+  @override
   final LearningStorage storage;
   final void Function()? changed;
   @override
   bool get teacher => role == UserRole.lecturer;
+  @override
+  bool get simulated => true;
 
   String? _enrollment(String id) {
     if (role != UserRole.student) return null;
@@ -80,7 +93,6 @@ class MockLearningRepository implements LearningRepository {
     }
   }
 
-  @override
   List<LearningClass> classes() => [
     for (final c in db.classes)
       if (c.semesterId == db.currentSemesterId &&
@@ -94,7 +106,6 @@ class MockLearningRepository implements LearningRepository {
           section: c.classCode,
         ),
   ];
-  @override
   List<LearningItem> items(String classId) {
     _require(classId);
     return db.learningItems
@@ -110,7 +121,6 @@ class MockLearningRepository implements LearningRepository {
         (throw LearningIssue.forbidden);
   }
 
-  @override
   double progress(String classId) {
     final materials = items(
       classId,
@@ -120,13 +130,48 @@ class MockLearningRepository implements LearningRepository {
         : materials.where(studied).length / materials.length;
   }
 
-  @override
   bool studied(LearningItem item) => db.learningProgress.contains((
     item: _current(item).id,
     enrollment: _enrollment(item.classId),
   ));
   @override
-  void mark(LearningItem item) {
+  Future<LearningBoard> board() async {
+    final list = classes();
+    final all = [for (final c in list) ...items(c.id)];
+    return LearningBoard(
+      classes: list,
+      items: all,
+      studied: {
+        if (!teacher)
+          for (final i in all)
+            if (i.kind == LearningKind.material && studied(i)) i.id,
+      },
+      submissions: {
+        for (final i in all)
+          if (i.kind == LearningKind.assignment)
+            i.id: teacher
+                ? _roster(
+                    i,
+                  ).map((r) => r.submission).whereType<Submission>().toList()
+                : [?submission(i)],
+      },
+      rosterSizes: {
+        if (teacher)
+          for (final c in list) c.id: db.roster(c.id).length,
+      },
+    );
+  }
+
+  @override
+  Future<Uri?> download(LearningAttachment file) async => null;
+
+  LearningAttachment _stage(LearningAttachment file) {
+    final staged = storage.stage(file.name, file.size);
+    return LearningAttachment(staged.name, staged.size);
+  }
+
+  @override
+  Future<void> mark(LearningItem item) async {
     final current = _current(item);
     final enrollment = _enrollment(item.classId);
     if (enrollment == null || current.kind != LearningKind.material) {
@@ -137,7 +182,7 @@ class MockLearningRepository implements LearningRepository {
   }
 
   @override
-  LearningItem save(LearningItem item) {
+  Future<LearningItem> save(LearningItem item) async {
     _require(item.classId, writing: true);
     final old = item.id.isEmpty ? null : _current(item, writing: true);
     if (item.title.trim().isEmpty ||
@@ -176,7 +221,7 @@ class MockLearningRepository implements LearningRepository {
       updated: now(),
       format: item.format,
       published: item.published,
-      attachment: file == null ? null : storage.stage(file.name, file.size),
+      attachment: file == null ? null : _stage(file),
       url: item.url,
       deadline: item.deadline,
       maximum: item.maximum,
@@ -201,7 +246,7 @@ class MockLearningRepository implements LearningRepository {
   }
 
   @override
-  void remove(LearningItem item) {
+  Future<void> remove(LearningItem item) async {
     final current = _current(item, writing: true);
     if (db.submissions.any((s) => s.itemId == current.id)) {
       throw LearningIssue.invalid;
@@ -214,7 +259,6 @@ class MockLearningRepository implements LearningRepository {
   Submission? _submission(String item, String enrollment) => db.submissions
       .where((s) => s.itemId == item && s.enrollmentId == enrollment)
       .firstOrNull;
-  @override
   Submission? submission(LearningItem item) {
     final current = _current(item);
     return _submission(
@@ -224,7 +268,7 @@ class MockLearningRepository implements LearningRepository {
   }
 
   @override
-  void submit(LearningItem item, LearningFile file) {
+  Future<void> submit(LearningItem item, LearningAttachment file) async {
     final current = _current(item);
     final enrollment =
         _enrollment(item.classId) ?? (throw LearningIssue.forbidden);
@@ -233,14 +277,16 @@ class MockLearningRepository implements LearningRepository {
     if (time.isAfter(current.deadline!)) throw LearningIssue.deadline;
     final old = _submission(current.id, enrollment);
     if (old?.score != null) throw LearningIssue.graded;
-    final valid = storage.stage(file.name, file.size);
+    final valid = _stage(file);
     if (old != null) db.submissions.remove(old);
     db.submissions.add(Submission(current.id, enrollment, valid, time));
     changed?.call();
   }
 
   @override
-  List<SubmissionRow> roster(LearningItem item) {
+  Future<List<SubmissionRow>> roster(LearningItem item) async => _roster(item);
+
+  List<SubmissionRow> _roster(LearningItem item) {
     final current = _current(item, writing: true);
     if (current.kind != LearningKind.assignment) throw LearningIssue.invalid;
     return db.roster(current.classId).map((e) {
@@ -257,14 +303,14 @@ class MockLearningRepository implements LearningRepository {
   }
 
   @override
-  void grade(
+  Future<void> grade(
     LearningItem item,
     String enrollment,
     double value,
     String feedback,
-  ) {
+  ) async {
     final current = _current(item, writing: true);
-    final row = roster(current).where((r) => r.id == enrollment).firstOrNull;
+    final row = _roster(current).where((r) => r.id == enrollment).firstOrNull;
     final old = row?.submission;
     if (old == null ||
         !value.isFinite ||
