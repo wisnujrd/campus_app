@@ -492,3 +492,45 @@ Belum diuji:
 - tombol sandbox yang tersembunyi di browser saat sandbox mati (diuji lewat widget test dan tes integrasi).
 
 Berikutnya: tinjau dan commit unit ini atas persetujuan pengguna, lalu putuskan nasib kontainer edge runtime dan rencana gateway sungguhan.
+
+### Checkpoint integrasi main (PR #7) · 17 Desember 2026
+
+Disetujui pengguna lewat sesi induk: origin/main 17fabc3 (PR #7) digabung secara lokal tanpa push. Unit ini sudah di-commit sebagai c0ed748.
+
+Tujuan: branch ini memuat main terbaru tanpa mengubah perilaku transaksi UKT. Provider dan repository transaksi mengambil client dari supabaseClientProvider. Rute /finance tetap terbuka di mode backend. payments_txn_local.ps1 bisa berjalan dengan Supabase CLI dari PATH. Label bahasa Inggris UKT tidak lagi memakai kata demo.
+
+Batas: konflik diselesaikan dengan bagian main utuh, lalu bagian unit ini sesudahnya. Skrip uji milik main, termasuk payments_local.ps1, tidak diubah. Migrasi main 20261216000008-14 tidak dipasang ke DB lokal bersama. Edge runtime yang sedang berjalan dibiarkan. Tanpa perubahan config.json, config.toml, seed atau Supabase remote. Tanpa push. Commit merge dan commit perbaikan tanpa baris Co-Authored-By.
+
+Kriteria selesai: flutter analyze bersih, flutter test lulus, payments_txn_local.ps1 dengan sandbox aktif lulus dengan sisa data 0, uji browser ID/EN di port 8613 dengan build profile (VA sampai berhasil, QRIS sampai batal), lalu satu commit perbaikan terpisah.
+
+Hasil:
+- Merge 0f87540 berinduk c0ed748 dan 17fabc3. Konflik hanya di CHANGELOG, DECISIONS, HANDOFF dan PROJECT_PROGRESS, dan diselesaikan dengan bagian main utuh, lalu bagian unit ini. Di PROJECT_PROGRESS, butir unit ini kini punya judul sendiri. ARB tergabung otomatis, dan flutter gen-l10n menghasilkan berkas yang sama.
+- Client: payment_providers.dart hasil merge memakai supabaseClientProvider dari main. Tidak ada lagi Supabase.instance di lib maupun test. SupabasePaymentRepository memanggil functions.invoke lewat client yang disuntikkan. Tes baru di test/payments_txn_test.dart membuktikan provider memberi SupabasePaymentRepository yang memanggil /functions/v1/payments lewat client itu.
+- Rute: /finance ada di allowlist backend app_router.dart. Mahasiswa mendapat PaymentPage, peran lain mendapat NotConnectedView.
+- Skrip: payments_txn_local.ps1 memakai supabase dari PATH (di mesin ini shim scoop) dan baru memakai npx.cmd --no-install supabase bila tidak ada. $root dan KAMPUSONE_TEST_FLUTTER mengikuti pola main, dan baris yang menimpa PATH dari registri dihapus seperti di main. Skrip milik main tidak diubah.
+- Label: payVa, payQris, payConfirm dan payReceipt bahasa Inggris kini Simulated virtual account, Simulated QRIS, Create a simulated transaction? dan Simulated payment receipt. payDemo, payVaHelp dan payQrHelp tidak diubah karena hanya tampil di mode demo, dan versi Indonesianya juga menyebut demo. Tes bahasa Inggris kini memeriksa label baru dan memastikan halaman mode backend tidak memuat teks demo.
+
+Verifikasi:
+- flutter analyze bersih. flutter test 168 lulus dan 24 dilewati, yaitu 148 dan 16 dari main ditambah 20 tes unit dan 8 tes integrasi unit ini. Berkas unit ini bersih menurut dart format. Lima berkas milik main (classes_page, grades_page, campus_services, krs_rules dan widget_test) belum rapi menurut dart format dan tidak diubah.
+- payments_txn_local.ps1 dengan sandbox aktif: 7 lulus, 1 dilewati, 8 transaksi dibuat lalu dihapus, sisa 0. Saat supabase dihapus dari PATH, skrip mencoba npx lalu berhenti sebelum membuat data, karena CLI lewat npx tidak terpasang di proyek ini.
+- Build web profile dengan config.json lokal berhasil (exit 0). Bundle memuat API 127.0.0.1:54321 dan tidak memuat string service_role.
+- Uji browser di http://localhost:8613 memakai build web profile dengan config.json lokal. Auto mode menolak sesi ini membaca password acak akun uji, jadi pengguna login sendiri di panel browser dengan akun sementara paytx-<tag>-web.
+  - Alur VA: Semester 5 dibayar lewat Virtual Account simulasi. Referensi SIM-VA tampil dengan hitung mundur 14:55, dan Periksa status tetap menunggu. Sandbox: bayar berhasil menjadikan tagihan Lunas dengan Bukti pembayaran simulasi.
+  - Alur QRIS: Semester 6 dibayar lewat QRIS simulasi, lalu dibatalkan setelah konfirmasi. Riwayat menulis Dibatalkan, dan form bayar muncul lagi.
+  - English: subjudul server, Simulated virtual account, Create a simulated transaction?, label menunggu dan sandbox, Simulated QRIS, Simulated payment receipt, serta status Successful, Cancelled dan Failed tampil benar. Sandbox gagal tercatat Failed.
+  - Notifications menampilkan tiga notifikasi Payment status updated. Ketujuh panggilan fungsi berstatus 201 atau 200, dan permintaan bills serta payments berstatus 200. Galat konsol hanya berasal dari dua percobaan login awal (400) dan query class_enrollments di beranda backend (400).
+  - Pengguna logout. Akun beserta datanya dihapus (3 transaksi, sisa 0), server statis dihentikan, port 8613 dilepas dan launch.json sementara dihapus.
+
+Status edge runtime: kontainer supabase_edge_runtime_kampusone-local tidak disentuh dan tetap berjalan sejak 2026-12-17 03:31:06Z. Kontainer masih melayani payments dari worktree ini dengan sandbox aktif (probe tanpa sesi: 401). campus-accounts dari main tidak dilayani kontainer ini (404), karena daftar fungsinya ditetapkan saat serve dimulai.
+
+Temuan:
+- AppConfig.hasSupabase dari main bernilai false di build release, jadi uji browser lokal kini butuh build profile atau debug.
+- Login backend dari main juga membaca baris students (nim, entry_year, study_programs). Akun uji sementara sudah punya baris itu, jadi login tidak butuh migrasi 008-14.
+- Baris Stage 4E di roadmap PROJECT_PROGRESS dari main masih menulis bahwa UKT baca saja dan sandbox menunggu keputusan pengguna. Baris itu milik main dan tidak diubah di checkpoint ini.
+- Beranda backend dari main menampilkan galat umum di DB lokal bersama, karena query class_enrollments meminta kolom required dan reserved_seats dari migrasi 008-14 yang tidak dipasang (400). Halaman UKT tidak terpengaruh.
+
+Berkas berubah di commit perbaikan: test/payments_txn_test.dart, supabase/tests/payments_txn_local.ps1, lib/l10n/app_en.arb dan app_localizations_en.dart hasil gen-l10n, serta docs/{HANDOFF,PROJECT_PROGRESS,CHANGELOG,DECISIONS}.md. Tanpa perubahan migrasi, seed, config.toml, config.json atau Supabase remote, dan tanpa push.
+
+Belum diuji: Android, cabang npx yang benar-benar berhasil (di mesin ini npx tidak punya CLI Supabase), dan unit ini bersama migrasi main 008-14 di DB lokal.
+
+Berikutnya: tinjau branch ini dan putuskan penggabungannya ke main atas persetujuan pengguna. Baris Stage 4E di roadmap sebaiknya diperbarui oleh pemiliknya.

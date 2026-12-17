@@ -13,14 +13,18 @@
 #   powershell -File supabase/tests/payments_txn_local.ps1 [-Sandbox on|off]
 param([ValidateSet('on', 'off')][string]$Sandbox = 'on')
 $ErrorActionPreference = 'Stop'
-$env:Path = [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine')
-$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$root = if ($PSScriptRoot) { Split-Path -Parent (Split-Path -Parent $PSScriptRoot) } else { (Get-Location).Path }
 $container = 'supabase_db_kampusone-local'
 $status = @{}
+# The Supabase CLI on PATH (for example installed with scoop) wins; otherwise the npx copy.
+$supabase = (Get-Command supabase -ErrorAction SilentlyContinue).Source
 # The CLI may print telemetry warnings on stderr; they must not stop the script.
 $ErrorActionPreference = 'Continue'
 Push-Location $root
-try { supabase status -o env 2>$null | ForEach-Object { if ($_ -match '^([A-Z_]+)="?(.*?)"?$') { $status[$Matches[1]] = $Matches[2] } } }
+try {
+  $lines = if ($supabase) { & $supabase status -o env 2>$null } else { npx.cmd --no-install supabase status -o env 2>$null }
+  $lines | ForEach-Object { if ($_ -match '^([A-Z_]+)="?(.*?)"?$') { $status[$Matches[1]] = $Matches[2] } }
+}
 finally { Pop-Location }
 $ErrorActionPreference = 'Stop'
 $api = $status['API_URL']; $publishable = $status['PUBLISHABLE_KEY']; $service = $status['SERVICE_ROLE_KEY']
@@ -32,7 +36,8 @@ $probe = try { (Invoke-WebRequest -Method Post -Uri "$api/functions/v1/payments"
 if ($probe -ne 401) { throw "The payments function is not served (HTTP $probe). Run: supabase functions serve --env-file supabase/functions/.env.local" }
 
 # Flutter is often missing from PATH in PowerShell; fall back to the SDK named by Android.
-$flutter = (Get-Command flutter -ErrorAction SilentlyContinue).Source
+$flutter = $env:KAMPUSONE_TEST_FLUTTER
+if (-not $flutter) { $flutter = (Get-Command flutter -ErrorAction SilentlyContinue).Source }
 if (-not $flutter) {
   $sdk = (Get-Content "$root\android\local.properties" | Where-Object { $_ -match '^flutter\.sdk=' }) -replace '^flutter\.sdk=', '' -replace '\\\\', '\'
   $flutter = Join-Path $sdk 'bin\flutter.bat'

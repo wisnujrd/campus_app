@@ -396,19 +396,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payPaid => 'Paid';
 
   @override
-  String get payVa => 'Demo virtual account';
+  String get payVa => 'Simulated virtual account';
 
   @override
-  String get payQris => 'Demo QRIS';
+  String get payQris => 'Simulated QRIS';
 
   @override
-  String get payConfirm => 'Create a demo transaction?';
+  String get payConfirm => 'Create a simulated transaction?';
 
   @override
   String get payHistory => 'Transaction history';
 
   @override
-  String get payReceipt => 'Demo payment receipt';
+  String get payReceipt => 'Simulated payment receipt';
 
   @override
   String get payCheck => 'Check status';

@@ -8,6 +8,8 @@ import 'package:campus_app/features/finance/repositories/payment_repository.dart
 import 'package:campus_app/features/finance/repositories/supabase_payment_repository.dart';
 import 'package:campus_app/l10n/app_localizations.dart';
 import 'package:campus_app/shared/models/entities.dart';
+import 'package:campus_app/shared/models/user_role.dart';
+import 'package:campus_app/shared/providers/app_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -197,6 +199,12 @@ class _Gateway implements PaymentRepository {
     if (!sandboxOn) throw PaymentIssue.sandboxOff;
     return _finish(id, outcome);
   }
+}
+
+/// A session already signed in as a student, without a backend round trip.
+class _SignedInStudent extends SessionNotifier {
+  @override
+  UserRole? build() => UserRole.student;
 }
 
 void main() {
@@ -421,6 +429,34 @@ void main() {
       ]);
       final failing = _repo([], (_) => _json(403, {'error': 'forbidden'}));
       expect(await failing.sandbox(), isFalse);
+    });
+
+    test('the provider calls the function with the injected client', () async {
+      final urls = <Uri>[];
+      final client = SupabaseClient(
+        'http://kampusone.test',
+        'test-key',
+        httpClient: MockClient((request) async {
+          urls.add(request.url);
+          return _json(200, {'sandbox': true});
+        }),
+      );
+      addTearDown(client.dispose);
+      final container = ProviderContainer(
+        overrides: [
+          supabaseClientProvider.overrideWithValue(client),
+          sessionProvider.overrideWith(_SignedInStudent.new),
+          currentProfileProvider.overrideWithValue(
+            const Profile(_student, 'Budi', 'budi@x.test'),
+          ),
+        ],
+        retry: (_, _) => null,
+      );
+      addTearDown(container.dispose);
+      final repo = container.read(paymentRepositoryProvider);
+      expect(repo, isA<SupabasePaymentRepository>());
+      expect(await repo.sandbox(), isTrue);
+      expect(urls, [Uri.parse('http://kampusone.test/functions/v1/payments')]);
     });
   });
 
@@ -657,8 +693,15 @@ void main() {
         ),
         findsOneWidget,
       );
-      await pay(tester, 'Pay');
+      expect(find.text('Simulated virtual account'), findsWidgets);
+      await tap(tester, find.widgetWithText(FilledButton, 'Pay'));
+      expect(find.text('Create a simulated transaction?'), findsOneWidget);
+      await confirm(tester);
       expect(find.textContaining('Pending ·'), findsOneWidget);
+      expect(
+        find.textContaining('Simulated virtual account ·'),
+        findsOneWidget,
+      );
       expect(find.text('Session remaining · 15:00'), findsOneWidget);
       expect(
         find.text(
@@ -679,6 +722,14 @@ void main() {
       await tap(tester, find.text('Sandbox: payment succeeds'));
       expect(find.textContaining('Successful ·'), findsOneWidget);
       expect(find.text('Paid'), findsOneWidget);
+      if (find.text('Simulated payment receipt').evaluate().isEmpty) {
+        await tap(tester, find.textContaining('Successful ·'));
+      }
+      expect(find.text('Simulated payment receipt'), findsOneWidget);
+      expect(
+        find.textContaining(RegExp('demo', caseSensitive: false)),
+        findsNothing,
+      );
     });
   });
 }
