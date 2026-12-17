@@ -95,7 +95,7 @@ void main() {
         MockPaymentGateway(),
         clock,
       );
-      final txn = pay.start('bl-5', Method.va);
+      final txn = await pay.start('bl-5', Method.va);
       pay.simulate(txn.id, PaymentStatus.success);
       expect(
         (await MockDashboardRepository(

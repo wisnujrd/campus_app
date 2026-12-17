@@ -974,6 +974,12 @@ abstract class AppLocalizations {
   /// **'Belum ada transaksi.'**
   String get payNoHistory;
 
+  /// No description provided for @payServer.
+  ///
+  /// In id, this message translates to:
+  /// **'Tagihan dari data kampus. Pembayaran online belum terhubung ke server.'**
+  String get payServer;
+
   /// No description provided for @attProject.
   ///
   /// In id, this message translates to:

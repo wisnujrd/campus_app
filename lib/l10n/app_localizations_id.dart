@@ -454,6 +454,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get payNoHistory => 'Belum ada transaksi.';
 
   @override
+  String get payServer =>
+      'Tagihan dari data kampus. Pembayaran online belum terhubung ke server.';
+
+  @override
   String get attProject => 'Mode proyektor';
 
   @override

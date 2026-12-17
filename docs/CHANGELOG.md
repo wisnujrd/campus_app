@@ -218,3 +218,10 @@ Verifikasi: flutter analyze bersih. flutter test 122 lulus dan 7 dilewati (terma
 - Tes baru: test/letters_backend_test.dart (11) dan test/integration/supabase_letters_local_test.dart (3, dijalankan lewat supabase/tests/letters_local.ps1). Tes surat di campus_services_test disesuaikan ke antarmuka async.
 
 Verifikasi: flutter analyze bersih. flutter test 133 lulus dan 10 dilewati (termasuk 3 tes integrasi surat yang hanya berjalan lewat skrip lokal). letters_local.ps1 lulus 3/3 dengan sisa 0 baris. Uji browser mahasiswa (ID) dan admin terhadap stack lokal lulus, dari draf sampai dokumen terbit dan notifikasi.
+## 17 Desember 2026 · Stage 4 unit repository Supabase UKT tahap baca
+- PaymentRepository menjadi async dengan transactions. Mock tetap membaca store demo beserta kontrol simulasinya.
+- SupabasePaymentRepository baru: tagihan beserta kode semester dan riwayat transaksi lewat RLS. Transaksi menunggu yang lewat batas waktu tampil kedaluwarsa. Aksi transaksi belum tersedia di mode backend.
+- paymentSummaryProvider dan paymentHistoryProvider tanpa retry otomatis. Halaman UKT punya loading dan galat umum dengan Coba lagi, menyembunyikan kontrol bayar di mode backend dan menampilkan semester tagihan di riwayat. Kunci l10n baru payServer (ID/EN).
+- Tes baru: test/payments_backend_test.dart (11) dan test/integration/supabase_payments_local_test.dart (4, dijalankan lewat supabase/tests/payments_local.ps1). Tes pembayaran lama disesuaikan ke antarmuka async.
+
+Verifikasi: flutter analyze bersih. flutter test 144 lulus dan 14 dilewati (termasuk 4 tes integrasi UKT yang hanya berjalan lewat skrip lokal). payments_local.ps1 lulus 4/4 dengan sisa 0 baris. Uji browser mahasiswa ID/EN terhadap stack lokal lulus.

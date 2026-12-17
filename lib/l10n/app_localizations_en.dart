@@ -456,6 +456,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payNoHistory => 'No transactions yet.';
 
   @override
+  String get payServer =>
+      'Bills from campus records. Online payment is not connected to the server yet.';
+
+  @override
   String get attProject => 'Projector mode';
 
   @override
