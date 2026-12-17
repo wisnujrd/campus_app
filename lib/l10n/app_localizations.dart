@@ -98,6 +98,78 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @learnLockedAssignment.
+  ///
+  /// In id, this message translates to:
+  /// **'Tugas sudah memiliki pengumpulan. Instruksi, lampiran, nilai maksimum, dan publikasi terkunci. Tenggat masih dapat diperpanjang.'**
+  String get learnLockedAssignment;
+
+  /// No description provided for @learnFileLimit.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih PDF, gambar PNG/JPG, TXT, ZIP, atau dokumen Office modern hingga 10 MiB.'**
+  String get learnFileLimit;
+
+  /// No description provided for @learnInvalidFields.
+  ///
+  /// In id, this message translates to:
+  /// **'Periksa judul, isi, lampiran, tautan, tenggat, dan nilai maksimum.'**
+  String get learnInvalidFields;
+
+  /// No description provided for @learnFileFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Lampiran belum tersedia. Periksa koneksi atau coba pilih ulang.'**
+  String get learnFileFailed;
+
+  /// No description provided for @learnBackendError.
+  ///
+  /// In id, this message translates to:
+  /// **'Data E-Learning belum dapat dimuat atau disimpan. Coba lagi.'**
+  String get learnBackendError;
+
+  /// No description provided for @learnGeneral.
+  ///
+  /// In id, this message translates to:
+  /// **'Materi umum kelas'**
+  String get learnGeneral;
+
+  /// No description provided for @learnSaving.
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang menyimpan?'**
+  String get learnSaving;
+
+  /// No description provided for @learnNoClasses.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelas E-Learning tersedia setelah penugasan dosen atau enrollment resmi.'**
+  String get learnNoClasses;
+
+  /// No description provided for @learnToGrade.
+  ///
+  /// In id, this message translates to:
+  /// **'Perlu dinilai'**
+  String get learnToGrade;
+
+  /// No description provided for @learnWithdraw.
+  ///
+  /// In id, this message translates to:
+  /// **'Tarik publikasi'**
+  String get learnWithdraw;
+
+  /// No description provided for @learnWithdrawHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Item akan tersembunyi bagi mahasiswa. Data dan histori tetap tersimpan.'**
+  String get learnWithdrawHint;
+
+  /// No description provided for @learnPlan.
+  ///
+  /// In id, this message translates to:
+  /// **'Rencana pembelajaran'**
+  String get learnPlan;
+
   /// No description provided for @plannerSearch.
   ///
   /// In id, this message translates to:

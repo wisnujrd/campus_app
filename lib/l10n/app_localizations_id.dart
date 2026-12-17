@@ -9,6 +9,49 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get learnLockedAssignment =>
+      'Tugas sudah memiliki pengumpulan. Instruksi, lampiran, nilai maksimum, dan publikasi terkunci. Tenggat masih dapat diperpanjang.';
+
+  @override
+  String get learnFileLimit =>
+      'Pilih PDF, gambar PNG/JPG, TXT, ZIP, atau dokumen Office modern hingga 10 MiB.';
+
+  @override
+  String get learnInvalidFields =>
+      'Periksa judul, isi, lampiran, tautan, tenggat, dan nilai maksimum.';
+
+  @override
+  String get learnFileFailed =>
+      'Lampiran belum tersedia. Periksa koneksi atau coba pilih ulang.';
+
+  @override
+  String get learnBackendError =>
+      'Data E-Learning belum dapat dimuat atau disimpan. Coba lagi.';
+
+  @override
+  String get learnGeneral => 'Materi umum kelas';
+
+  @override
+  String get learnSaving => 'Sedang menyimpan?';
+
+  @override
+  String get learnNoClasses =>
+      'Kelas E-Learning tersedia setelah penugasan dosen atau enrollment resmi.';
+
+  @override
+  String get learnToGrade => 'Perlu dinilai';
+
+  @override
+  String get learnWithdraw => 'Tarik publikasi';
+
+  @override
+  String get learnWithdrawHint =>
+      'Item akan tersembunyi bagi mahasiswa. Data dan histori tetap tersimpan.';
+
+  @override
+  String get learnPlan => 'Rencana pembelajaran';
+
+  @override
   String get plannerSearch => 'Cari kelas';
 
   @override

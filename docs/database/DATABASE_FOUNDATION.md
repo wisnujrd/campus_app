@@ -92,3 +92,6 @@ Migrasi 20261217000002-00005 memperluas class_meetings dengan tanggal, jam, ruan
 
 ## Stage 4C-R Completion
 Migrasi 20261217000006 memakai validasi planning existing untuk tanggal override saat pembuatan kelas. Migrasi 20261217000007 menambah RPC pratinjau admin-only untuk jadwal dan konflik dosen. Hak baca dan mutasi pengajuan tetap memakai RLS dan RPC yang ada.
+
+## Stage 4D
+20261217000008 menambah endpoint E-Learning dengan scope pengampu/enrollment, progres, transaksi pengumpulan dan feedback. Tugas/pengumuman dapat berdiri pada level kelas. 20261217000009 menambahkan validasi ruang lingkup file dan registrasi metadata terhadap object nyata. Tiga bucket pembelajaran tetap privat dan hanya Storage Edge menggunakan service key.

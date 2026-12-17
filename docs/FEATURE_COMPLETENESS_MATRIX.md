@@ -95,3 +95,6 @@ Notifikasi: backend list, unread, mark one/all, filter dan navigasi. Realtime da
 
 ## Stage 4C-R Completion
 Wizard dan direktori kelas tersedia pada mode lokal Supabase. Demo mempertahankan alurnya yang sudah ada. Penerimaan UX oleh pengguna dan pengujian kamera/GPS fisik masih tertunda.
+
+## Stage 4D
+Backend lokal: kelas, materi umum/pertemuan, progres, tugas/draft, revisi, penilaian/feedback, pengumuman, notifikasi dan lampiran nyata. Demo memakai jalur lama. Uji Android fisik dan penerimaan pengguna tertunda.

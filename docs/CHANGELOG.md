@@ -284,3 +284,6 @@ Rekap presensi menampilkan hadir dan belum hadir secara eksplisit.
 Koreksi hasil screenshot Chrome: wizard membuka layar mandiri dan pencarian direktori diberi label sesuai konteks admin.
 
 Empat build final lulus dan pemindaian paket tidak menemukan kredensial privileged. Pengujian fisik tertunda.
+
+## Stage 4D
+E-Learning backend memakai kelas resmi dan agenda dari 4C-R, dengan publikasi, progres, pengumpulan/revisi, penilaian, pengumuman dan notifikasi. Edge Function memakai upload byte dan signed URL untuk lampiran privat.

@@ -53,7 +53,7 @@ async function main() {
     return user.id;
   }
   const requests = [];
-  const academic = { room:null, course:null, cls:null, conflict:null, plan:null, spare:null, term:null };
+  const academic = { room:null, course:null, cls:null, conflict:null, conflictRoom:null, plan:null, spare:null, term:null };
   try {
     const adminEmail = testEmail('4a-admin');
     const adminPassword = password();
@@ -170,9 +170,12 @@ async function main() {
         admin.access_token,'POST',proposal)));
       assert.equal(racing.filter(r => r.ok).length,1);
       let assignment = await racing.find(r => r.ok).json();
+      academic.conflictRoom = await rpc(admin,'write_academic_master',master('rooms',{
+        code:'OV-'+unique,name:'Overlap fixture room',
+      }));
       academic.conflict = await rpc(admin,'create_planned_class',{
         details:{course_id:academic.course,semester_id:fixture(13),section:unique+'-overlap',capacity:1},
-        room:fixture(16),first_on:'2026-12-18',day_of_week:5,begins:'10:00',finishes:'11:00',
+        room:academic.conflictRoom,first_on:'2026-12-18',day_of_week:5,begins:'10:00',finishes:'11:00',
         agendas:[{}],
       });
       await rpc(lecturer,'lecturer_assignment_candidates',{target:academic.conflict},403);
@@ -229,6 +232,13 @@ async function main() {
       await rpc(lecturer,'change_class_grades',update,400);
       await rpc(admin,'write_academic_master',master('course_classes',{},'delete',academic.cls),409);
       console.log('PASS academic master CRUD, KRS, seat count, roster, grade publication and locks');
+      if (process.argv.includes('--learning')) {
+        const strangerForm = make('student');
+        await invoke(admin, strangerForm);
+        const stranger = await login(strangerForm.email, strangerForm.password);
+        await require('./stage4_learning.cjs')({ root, anon, service, academic, teacher:lecturer,
+          student, stranger, admin, rpc, enrollment:enrollment.id, fixture, get, sql });
+      }
     }
 
     if (process.argv[2]) {
@@ -248,10 +258,22 @@ async function main() {
       } else {
         execFileSync(flutter, flutterArgs, { env, stdio: 'inherit' });
       }
+      if (process.argv.includes('--learning')) {
+        const args = ['test','--no-pub','test/integration/supabase_learning_local_test.dart'];
+        const learningEnv = { ...env, KAMPUSONE_TEST_LEARNING_DART:'1' };
+        if (process.platform === 'win32') {
+          execFileSync('powershell.exe',['-NoProfile','-Command',
+            '& $env:KAMPUSONE_TEST_FLUTTER test --no-pub test/integration/supabase_learning_local_test.dart; exit $LASTEXITCODE'],
+          {env:{...learningEnv,KAMPUSONE_TEST_FLUTTER:flutter},stdio:'inherit'});
+        } else {
+          execFileSync(flutter,args,{env:learningEnv,stdio:'inherit'});
+        }
+      }
       if (process.argv.includes('--browser')) {
         Object.assign(process.env, {
           KAMPUSONE_TEST_ACCOUNTS: env.KAMPUSONE_TEST_ACCOUNTS,
           KAMPUSONE_TEST_ANON: anon,
+          KAMPUSONE_TEST_CLASS: academic.cls,
         });
         const { runBrowser } = require('./stage4_browser.cjs');
         if (process.env.KAMPUSONE_TEST_BROWSER_ADMIN_ONLY === '1') {
@@ -270,6 +292,14 @@ async function main() {
     const actors = accounts.map((id) => "'" + id + "'::uuid").join(',') || 'null::uuid';
     assert.ok(Object.values(academic).every((value)=>value===null||uid.test(value)));
     const key = (name) => academic[name] ? "'" + academic[name] + "'::uuid" : 'null::uuid';
+    if (academic.cls && process.argv.includes('--learning')) {
+      const paths = sql(`select coalesce(json_agg(json_build_object('bucket',bucket_id,'path',name)),'[]')
+        from storage.objects where bucket_id in ('campus-materials','campus-assignments','campus-submissions')
+          and name like '${academic.cls}/%';`);
+      for (const {bucket,path} of JSON.parse(paths)) {
+        await expect(await http('/storage/v1/object/'+bucket, service, 'DELETE', {prefixes:[path]}),200,'remove fixture object');
+      }
+    }
     sql(`begin;
       create temp table stage4_cleanup as select id from auth.users
       where id in (${actors}) or raw_app_meta_data->>'campus_request' in (${requestList});
@@ -279,6 +309,13 @@ async function main() {
       delete from public.grade_publications where class_id=${key('cls')};
       delete from public.grades where class_id=${key('cls')};
       delete from public.grade_components where class_id in (${key('cls')},${key('conflict')});
+      delete from public.assignment_submissions where class_id=${key('cls')};
+      delete from public.learning_progress where class_id=${key('cls')};
+      delete from public.learning_materials where class_id=${key('cls')};
+      update public.assignments set attachment_id=null where class_id=${key('cls')};
+      delete from public.attachment_objects where learning_class_id=${key('cls')};
+      delete from public.assignments where class_id=${key('cls')};
+      delete from public.class_announcements where class_id=${key('cls')};
       delete from public.class_enrollments where class_id=${key('cls')};
       delete from public.study_plan_items where plan_id=${key('plan')};
       delete from public.study_plan_approvals where plan_id=${key('plan')};
@@ -294,7 +331,7 @@ async function main() {
       delete from public.academic_policies where semester_id=${key('term')};
       delete from public.semesters where id=${key('term')};
       delete from public.courses where id=${key('course')};
-      delete from public.rooms where id=${key('room')};
+      delete from public.rooms where id in (${key('room')},${key('conflictRoom')});
       delete from public.audit_logs where actor_id in (select id from stage4_cleanup)
         or entity_id in (select id from stage4_cleanup);
       delete from public.students where id in (select id from stage4_cleanup);

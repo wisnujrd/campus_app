@@ -132,3 +132,6 @@ Chrome headless lulus untuk mahasiswa, dosen dan admin, termasuk API presensi at
 Upgrade lokal dan fresh fixture lulus pada 22 migrasi, 46 tabel ber-RLS, 44 policies, 57 fungsi, 8 trigger, 6 bucket privat dan 2 tabel publikasi. Native SQL/HTTP/Storage/Realtime serta contention lulus. Uji Stage 4 mencakup override tanggal saat create, kandidat konflik admin-only, proposal paralel, penolakan, konfirmasi ulang dan KRS. Flutter 154 reguler dan 16 opt-in lulus termasuk tes widget wizard pada viewport 390 x 844.
 
 Chrome headless smoke mahasiswa, dosen dan admin berhasil dengan akun independen; wizard admin dibuka melalui klik pada build lokal final. Screenshot 1366 x 900 dan 390 x 844 diperiksa. Setelah memakai navigator root, shell aplikasi tidak muncul pada wizard. Ini verifikasi Web, bukan uji HP fisik.
+
+## Stage 4D
+Upgrade stack utama serta instalasi fresh pada fixture Docker terpisah lulus. Katalog native: 24 migrasi, 46 tabel ber-RLS, 44 policies, 68 fungsi, 8 trigger, 6 bucket privat, 2 tabel publikasi domain. Native SQL/HTTP/Auth/Realtime/Storage dan contention modul existing lulus. Runner Stage 4 menguji kelas/peran, RLS, draft/publikasi, penolakan MIME/ukuran, upload/download, progres, revisi, penilaian, deadline, dan notifikasi. Adapter Dart terpisah lulus untuk upload file, rilis draft, unduh signed URL dan progres persisten.

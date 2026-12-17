@@ -200,6 +200,43 @@ async function runBrowser(roleIndex = 0) {
         console.log('PASS Chrome captured admin class workflow layout');
       }
     }
+    if (roleIndex !== 2 && process.env.KAMPUSONE_TEST_LEARNING === '1') {
+      const route = '/elearning?class=' + encodeURIComponent(process.env.KAMPUSONE_TEST_CLASS);
+      traffic.length = 0;
+      await evaluate('location.hash=' + JSON.stringify(route) + '; true', 'learning class route');
+      await until(() => traffic.some(({path,status}) =>
+        path === '/rest/v1/rpc/learning_class_detail' && status === 200), 'native E-Learning class');
+      await fs.promises.mkdir(path.resolve('build/stage4d-screenshots'), {recursive:true});
+      await call('Emulation.setDeviceMetricsOverride',{width:roleIndex === 0 ? 390 : 1366,height:900,deviceScaleFactor:1,mobile:false});
+      await new Promise(resolve=>setTimeout(resolve,500));
+      const point = roleIndex === 0 ? {x:322,y:210} : {x:1305,y:245};
+      await call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});
+      await call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1});
+      await new Promise(resolve=>setTimeout(resolve,400));
+      const capture=await call('Page.captureScreenshot',{format:'png'});
+      fs.writeFileSync(path.resolve('build/stage4d-screenshots/learning-'+account[2]+'.png'),Buffer.from(capture.data,'base64'));
+      if (roleIndex === 1) {
+        await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+        await new Promise(resolve=>setTimeout(resolve,350));
+        const mobile = await call('Page.captureScreenshot',{format:'png'});
+        fs.writeFileSync(path.resolve('build/stage4d-screenshots/learning-lecturer-mobile.png'),Buffer.from(mobile.data,'base64'));
+      }
+      await call('Emulation.clearDeviceMetricsOverride');
+      traffic.length = 0;
+      await call('Page.reload',{ignoreCache:true});
+      await until(profileRead,'learning session restored after reload');
+      await until(async () => !['#/login',''].includes(await evaluate('location.hash')),'authenticated route after reload');
+      const reloadLoadedDetail = traffic.some(({path,status}) =>
+        path === '/rest/v1/rpc/learning_class_detail' && status===200);
+      if (!reloadLoadedDetail) {
+        await evaluate("location.hash='/profile'; true",'authenticated navigation after reload');
+        await until(async () => await evaluate('location.hash') === '#/profile','profile after reload');
+        await evaluate('location.hash=' + JSON.stringify(route) + '; true','restore class after reload');
+        await until(() => traffic.some(({path,status}) =>
+          path === '/rest/v1/rpc/learning_class_detail' && status===200),'native E-Learning detail after reload');
+      }
+      console.log('PASS Chrome E-Learning API for ' + account[2]);
+    }
     const forbidden = roleIndex === 2 ? '/classes' : '/admin/users';
     await evaluate('location.hash=' + JSON.stringify(forbidden) + '; true','role guard navigation');
     await until(async()=>await evaluate('location.hash')==='#/unauthorized','Chrome role guard');

@@ -777,3 +777,6 @@ Stage 4 menambah FK langsung class_enrollments.student_id ke students.id dan cla
 
 ## Stage 4C-R Completion
 create_planned_class menerima meeting_date opsional di setiap elemen agendas, tanpa kolom atau tabel baru. lecturer_assignment_candidates hanya dapat dipanggil admin dan mengembalikan kandidat, status aktif, indikasi konflik, serta ringkasan jadwal mengajar semester terkait.
+
+## Stage 4D
+attachment_objects.learning_class_id dan learning_assignment_id mengikat file baru dengan kelas dan tugas pengumpulan. learning_assignment_id bersifat opsional dan FK majemuk mengikat kelas. assignments.meeting_id dan class_announcements.meeting_id opsional; class_id tetap wajib.

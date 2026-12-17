@@ -321,3 +321,15 @@ Gate integrasi lokal lulus. Enam konflik selesai dan 45 path auto-merge diperiks
 
 - [x] C5: verifikasi Chrome dan empat build final, scan paket serta Git diff lulus.
 - [ ] Penerimaan fisik dan UX pengguna. Stage 4D menunggu persetujuan checkpoint Git.
+
+## Stage 4D
+- 4D-1: audit terarah selesai. Fondasi Stage 4C-R Completion ada di 6da73f3. Endpoint backend E-Learning sedang dikerjakan.
+
+- 4D-2/3/4: kontrak daftar kelas, detail pertemuan, publikasi, progres, pengumpulan/revisi dan penilaian telah ditulis. Validasi dijalankan setelah Storage siap.
+
+- 4D-5: private Storage, upload aktual, validasi ukuran dan signature file, serta signed URL terhubung ke repository backend. Pengujian runtime menyusul.
+- 4D-6: kelas dan tab E-Learning, editor dosen, pengumpulan/penilaian dan notifikasi backend dihubungkan.
+
+- 4D-7: tes HTTP lokal pertama lulus. Regresi, build dan runtime Chrome berjalan.
+
+- Migrasi lokal dan fresh fixture terverifikasi, termasuk E-Learning HTTP dan adapter Dart. Regresi native dan opt-in modul lama lulus.

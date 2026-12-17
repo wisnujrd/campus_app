@@ -70,3 +70,6 @@ Notifikasi, surat, dan UKT baca saja sekarang menerima client Supabase yang sama
 
 ## Stage 4C
 Presensi kini tersambung ke Supabase lokal. Lihat [panduan presensi, proyektor, ADB Reverse dan uji fisik](STAGE4C_ATTENDANCE_LOCAL.md).
+
+## Stage 4D
+E-Learning lokal dan pembagian kelas tersedia melalui [panduan Stage 4D](STAGE4D_ELEARNING_LOCAL.md). Jalankan campus-accounts dan campus-learning-files untuk skenario lengkap.

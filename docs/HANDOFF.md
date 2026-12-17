@@ -474,3 +474,16 @@ C5 temuan visual: wizard pada viewport 390 px masih mewarisi nav shell dan menyo
 C5 runtime: Chrome port 3010 menghindari server pengguna pada 3000. Rute tiga peran memakai API lokal. Screenshot final direktori dan wizard tersimpan di build/stage4crc-screenshots dan sudah ditinjau. Analyzer bersih dan tiga tes terarah lulus lagi setelah koreksi navigasi.
 
 Checkpoint akhir C5: empat build final debug lulus setelah koreksi navigasi. Scan Web/APK demo dan lokal lulus. Chrome mengulang wizard admin dan layout akhir desktop/mobile terlihat tanpa shell. Pengujian fisik dan penerimaan UX pengguna tertunda; ADB 0 perangkat terotorisasi. Branch aktif feature/stage4-attendance di e02e1fd; perubahan Completion belum di-stage/commit/push, stash utuh. Tahap berikutnya menunggu satu persetujuan checkpoint Git dan pembuatan/pindah ke feature/stage4-elearning dari commit Completion.
+
+## Stage 4D-1 dan 4D-2
+Checkpoint 6da73f3 dipush ke feature/stage4-attendance dan branch feature/stage4-elearning dibuat dari commit yang sama. Stash dan perbedaan akhir baris campus_services tetap utuh. Audit: LearningRepository demo sinkron; backend memiliki tabel materi/progres/tugas/pengumpulan/pengumuman serta RLS baca, trigger deadline dan bucket privat backend-only. Unit ini menambah kontrak baca dan mutasi backend, mempertahankan UI demo dan scope RLS. Kriteria: peran dan kelas terverifikasi server, publish/progres/submit/grade persisten dan notifikasi deduplikasi.
+
+Checkpoint 4D-2/3/4: migration 00008 memakai relasi akademik dan RLS existing. Tugas dengan pengumpulan mengunci instruksi/lampiran/nilai maksimum, dan hanya mengizinkan perpanjangan deadline. Berikutnya 4D-5: upload byte, scope renter file, signed URL dan kompensasi. Kriteria: bucket tetap privat, validasi ukuran/tipe/relasi di backend, serta akses lintas akun diblokir.
+
+Checkpoint 4D-5: migration Storage dan Edge campus-learning-files tersedia; HTTPS signed path dibuat setelah RPC memverifikasi referensi dan hak aktor. Cakupan 4D-6: halaman kelas, tab materi/tugas/pengumuman, form, file picker, dan tautan Notification Center. Kriteria: demo tetap memakai repository sebelumnya, backend membaca data nyata dan mutasi memuat ulang scope.
+
+Checkpoint 4D-6: mode backend kini membuka halaman kelas dengan tab materi/tugas/pengumuman, editor dan tombol file. Notifikasi membawa konteks kelas dan item. Runner HTTP lokal pertama lulus untuk draft/publikasi, progres, upload/download, pengumpulan, revisi, deadline, nilai, notifikasi dan isolasi akun. 4D-7: tes widget, seluruh regresi, fresh fixture, build serta Chrome. Kriteria: artefak final dan hasil verifikasi tercatat sebelum evaluasi pengguna.
+
+Cek UX 4D-7: dosen Android sebelumnya hanya bisa menemukan E-Learning lewat tautan sekunder. E-Learning sekarang menjadi tujuan navigasi utama dosen, tanpa duplikasi sidebar. Widget test menemukan benturan PageStorage saat materi dibuka; SelectionArea mengganti SelectableText internal yang memulihkan offset.
+
+4D-7 antara: fresh fixture 24 migrasi dan native regresi lulus; fixture dihentikan. Adapter Dart upload/download nyata lulus dan opt-in legacy lulus setelah cleanup fixture Auth diulang secara serial. Tes widget terarah lulus setelah perbaikan SelectionArea. Build final, TTL signed URL, dan Chrome masih berjalan.

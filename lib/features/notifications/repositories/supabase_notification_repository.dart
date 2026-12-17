@@ -81,7 +81,14 @@ CampusNotice? noticeFromRow(
     kind,
     event,
     row['entity_id'] as String? ?? '',
-    noticeRoute(event, role),
+    kind == NoticeKind.learning &&
+            payload is Map &&
+            payload['class_id'] is String
+        ? Uri(
+            path: '/elearning',
+            queryParameters: {'class': payload['class_id'] as String},
+          ).toString()
+        : noticeRoute(event, role),
     DateTime.parse(row['created_at'] as String).toLocal(),
     status is String ? status : '',
   )..read = row['read_at'] != null;
@@ -98,6 +105,8 @@ String noticeRoute(NoticeEvent event, UserRole role) => switch (event) {
   NoticeEvent.attendanceRecorded => '/attendance',
   NoticeEvent.payment => '/finance',
   NoticeEvent.learningPublished ||
+  NoticeEvent.learningAssignment ||
+  NoticeEvent.learningAnnouncement ||
   NoticeEvent.deadline ||
   NoticeEvent.feedback => '/elearning',
   NoticeEvent.gradesPublished => '/grades',

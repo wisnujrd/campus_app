@@ -149,3 +149,6 @@ Penyebab awal: AttendancePage memilih nomor berikutnya dari laporan terakhir dan
 
 ## Stage 4C-R Completion
 Alur master lama mencampur field akademik dan waktu, lalu menutup form sebelum agenda selesai. Konteks kelas hilang saat memilih dosen. Aturan backend presensi dan KRS dari e02e1fd tetap menjadi baseline.
+
+## Stage 4D
+Sebelumnya rute backend ditahan dan demo menyimpan metadata file saja. Sekarang route backend membaca kelas resmi, pertemuan, materi, tugas, pengumuman dan progres melalui Supabase. Upload memakai byte aktual melalui Edge. Widget regression menemukan benturan PageStorage saat membuka materi; penggunaan SelectionArea menghilangkan scroll internal. Risiko operasional: URL bertanda tangan hidup hingga TTL, dan staged file tanpa referensi perlu housekeeping terkontrol.

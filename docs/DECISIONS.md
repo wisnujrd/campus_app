@@ -262,3 +262,8 @@ Pemeriksaan kandidat adalah pratinjau. RPC proposal tetap menjadi otoritas untuk
 Rekap menghitung belum hadir dari roster resmi dikurangi record unik per pertemuan.
 
 Wizard memakai navigator root untuk mencegah tab shell mobile dari menampilkan konteks yang tidak sesuai saat admin mengisi rencana.
+
+## Stage 4D
+Backend E-Learning memakai tabel Stage 3 dan pertemuan resmi 4C-R. Materi progres eksplisit; soal dan pengumuman dapat berdiri di tingkat kelas. Nilai E-Learning terkunci setelah diberi skor dan tidak menulis nilai akademik. Tugas dengan pengumpulan mempertahankan instruksi, lampiran, skor maksimum, dan status terbit; deadline dapat diperpanjang.
+
+Storage 4D memakai bucket privat existing, openFile dari file_selector existing, upload byte melalui Edge dengan verifikasi GoTrue dan scope RPC, signed URL 120 detik. Error registrasi yang pasti memicu kompensasi. Hasil jaringan ambigu dan lampiran lama ditahan agar referensi akademik tetap utuh; file tanpa referensi tidak bisa diunduh lewat aplikasi. Signed URL yang sudah diterbitkan dapat berlaku sampai TTL.

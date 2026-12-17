@@ -18,6 +18,7 @@ import '../../features/dashboard/pages/backend_academic_dashboard.dart';
 import '../../features/finance/pages/payment_page.dart';
 import '../../features/grades/pages/grades_page.dart';
 import '../../features/elearning/pages/elearning_page.dart';
+import '../../features/elearning/pages/backend_learning_page.dart';
 import '../../features/schedule/pages/schedule_page.dart';
 import '../../features/study_plan/pages/study_plan_page.dart';
 import '../../features/dashboard/pages/student_dashboard.dart';
@@ -84,6 +85,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                           '/administration',
                           '/notifications',
                           '/attendance',
+                          '/elearning',
                         }.contains(path) =>
                   const NotConnectedView(),
                 '/dashboard' when role == UserRole.admin => const AdminPage(),
@@ -99,7 +101,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                 '/elearning'
                     when role == UserRole.student ||
                         role == UserRole.lecturer =>
-                  ElearningPage(reference: state.uri.queryParameters['ref']),
+                  backend
+                      ? BackendLearningPage(
+                          initialClass: state.uri.queryParameters['class'],
+                          reference: state.uri.queryParameters['ref'],
+                        )
+                      : ElearningPage(
+                          reference: state.uri.queryParameters['ref'],
+                        ),
                 '/attendance'
                     when role == UserRole.student ||
                         role == UserRole.lecturer =>

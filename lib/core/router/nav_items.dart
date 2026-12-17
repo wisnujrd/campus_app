@@ -29,7 +29,13 @@ List<String> primaryPaths(UserRole role) => switch (role) {
     '/academic',
     '/profile',
   ],
-  UserRole.lecturer => ['/dashboard', '/classes', '/attendance', '/profile'],
+  UserRole.lecturer => [
+    '/dashboard',
+    '/classes',
+    '/attendance',
+    '/elearning',
+    '/profile',
+  ],
   UserRole.admin => ['/dashboard', '/profile', '/settings'],
 };
 
@@ -43,7 +49,7 @@ List<String> sidebarPaths(UserRole role) => [
     ],
     path,
   ],
-  if (role == UserRole.lecturer) ...['/schedule', '/elearning'],
+  if (role == UserRole.lecturer) '/schedule',
   if (role == UserRole.admin) ...[
     '/admin/users',
     '/admin/master',

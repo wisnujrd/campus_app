@@ -69,3 +69,6 @@ Jalankan uji mulai dari kelas baru dan preview pertemuan, lalu pengajuan, penola
 
 ## Uji Completion
 Uji kembali dari Rencana pertemuan ke Jadwal, ubah jumlah atau jam, lalu periksa topik tetap tersimpan. Uji tanggal override, error semester, dan kandidat konflik yang dinonaktifkan. Setelah simpan, ajukan dari pesan berhasil atau dari kartu kelas.
+
+## Stage 4D
+Gunakan [panduan E-Learning lokal](architecture/STAGE4D_ELEARNING_LOCAL.md) untuk profil dosen/mahasiswa, draft, publikasi, file, tugas, feedback, dan uji Android fisik.

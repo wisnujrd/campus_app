@@ -27,3 +27,6 @@ Rincian adapter dan command yang sudah digunakan Stage 4A/4B tersedia di [integr
 MeetingRepository membaca class_meetings yang sama di Jadwal, Kelas dan Presensi. AssignmentRepository memakai lecturer_assignment_overview dan change_lecturer_assignment. Admin membuat rencana atomik dengan create_planned_class serta update_class_meeting untuk agenda dan tanggal individual. AttendanceRepository mempertahankan open_attendance dengan validasi pertemuan serta tanggal server.
 
 BackendMasterPage memakai ClassPlannerPage dan direktori kelas. Metode createPlannedClass mengembalikan ID kelas untuk langkah pengajuan. Pratinjau kandidat melalui lecturer_assignment_candidates; mutasi tetap melalui change_lecturer_assignment.
+
+## Stage 4D
+BackendLearningRepository membaca learning_class_list dan learning_class_detail; mutasi memakai write_learning_item, complete_learning_material, submit_learning_assignment dan grade_learning_assignment. Edge campus-learning-files memakai upload_scope/register dan download_scope dengan bearer pengguna, serta Storage service untuk upload dan penandatanganan.

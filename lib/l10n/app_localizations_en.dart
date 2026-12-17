@@ -9,6 +9,49 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get learnLockedAssignment =>
+      'This assignment has submissions. Instructions, attachment, maximum score, and publication are locked. The deadline can be extended.';
+
+  @override
+  String get learnFileLimit =>
+      'Choose a PDF, PNG/JPG image, TXT, ZIP, or modern Office document up to 10 MiB.';
+
+  @override
+  String get learnInvalidFields =>
+      'Check the title, content, attachment, link, deadline, and maximum score.';
+
+  @override
+  String get learnFileFailed =>
+      'The attachment is unavailable. Check your connection or select the file again.';
+
+  @override
+  String get learnBackendError =>
+      'E-Learning could not load or save. Try again.';
+
+  @override
+  String get learnGeneral => 'General class material';
+
+  @override
+  String get learnSaving => 'Saving?';
+
+  @override
+  String get learnNoClasses =>
+      'E-Learning classes appear after lecturer assignment or enrollment.';
+
+  @override
+  String get learnToGrade => 'Needs grading';
+
+  @override
+  String get learnWithdraw => 'Withdraw publication';
+
+  @override
+  String get learnWithdrawHint =>
+      'Students will no longer see this item. Its data and history are retained.';
+
+  @override
+  String get learnPlan => 'Learning plan';
+
+  @override
   String get plannerSearch => 'Search classes';
 
   @override

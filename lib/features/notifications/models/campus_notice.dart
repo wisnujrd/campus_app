@@ -9,6 +9,8 @@ enum NoticeEvent {
   attendanceRecorded,
   payment,
   learningPublished,
+  learningAssignment,
+  learningAnnouncement,
   deadline,
   feedback,
   gradesPublished,

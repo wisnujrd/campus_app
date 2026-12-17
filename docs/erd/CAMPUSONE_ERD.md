@@ -82,3 +82,6 @@ Relasi presensi tetap memakai CLASS_MEETINGS, ATTENDANCE_SESSIONS, ATTENDANCE_RE
 
 ## Stage 4C-R
 Satu COURSE_CLASS memiliki banyak CLASS_MEETINGS, CLASS_SCHEDULES mingguan, dan LECTURER_ASSIGNMENTS. Setiap LECTURER_ASSIGNMENT mengarah ke satu LECTURER dan memiliki banyak LECTURER_ASSIGNMENT_EVENTS. Pengajuan diterima memberi relasi pengampu di CLASS_LECTURERS. Satu CLASS_MEETING dapat memiliki beberapa ATTENDANCE_SESSIONS. ATTENDANCE_RECORDS unik pada pasangan pertemuan dan enrollment. LEARNING_MATERIALS boleh tidak memiliki pertemuan. Jika ada, FK gabungan mengikat pertemuan dengan kelas materi.
+
+## Stage 4D
+Materi, tugas dan pengumuman wajib terkait kelas dan boleh terkait pertemuan. Progres dan pengumpulan memakai enrollment. Lampiran baru membawa scope kelas dan, khusus pengumpulan, assignment. Hubungan ke nilai akademik tetap terpisah.

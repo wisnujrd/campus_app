@@ -158,6 +158,8 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
       NoticeEvent.attendanceRecorded => l.noticeAttendance,
       NoticeEvent.payment => l.noticePayment,
       NoticeEvent.learningPublished => l.noticePublished,
+      NoticeEvent.learningAssignment => l.learnTask,
+      NoticeEvent.learningAnnouncement => l.learnAnnouncement,
       NoticeEvent.deadline => l.noticeDeadline,
       NoticeEvent.feedback => l.noticeFeedback,
       NoticeEvent.gradesPublished => l.noticeGrades,
@@ -304,9 +306,14 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
                   return;
                 }
                 context.go(
-                  Uri.parse(n.route).replace(queryParameters: {
-                    ...Uri.parse(n.route).queryParameters, 'ref': n.reference,
-                  }).toString(),
+                  Uri.parse(n.route)
+                      .replace(
+                        queryParameters: {
+                          ...Uri.parse(n.route).queryParameters,
+                          'ref': n.reference,
+                        },
+                      )
+                      .toString(),
                 );
               },
             ),
