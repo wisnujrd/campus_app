@@ -441,3 +441,18 @@ Checkpoint otomatis akhir Stage 4C. Perbaikan allowlist ada di lib/core/router/a
 Fixture lokal dibersihkan setelah suite. Database aktif kembali dengan 16 migrasi, 6 akun seed tanpa password, 1 sesi dan 1 record seed. Jalankan skrip set_local_password di panduan sebelum login untuk uji HP.
 
 Checkpoint publikasi: pengguna mengizinkan commit dan push Stage 4C ke feature/stage4-attendance setelah verifikasi otomatis. Penerimaan kamera, GPS, dan proyektor lintas perangkat masih tertunda. Ruang lingkup checkpoint ini adalah review, staging selektif, commit dan push branch fitur.
+
+## Stage 4C-R1
+Baseline 1002f25, branch feature/stage4-attendance bersih. Target: kelas dan jadwal mingguan dibuat atomik, class_meetings dipakai ulang dengan tanggal dan agenda yang stabil, admin melihat preview dan dapat mengoreksi pertemuan individual. Kriteria: interval, konflik, keamanan, dan pelestarian histori. Audit: presensi saat ini membuat meeting saat open; UI menambahkan nomor. class_lecturers langsung memberi hak pengampu. KRS dan jadwal membaca template mingguan. R1 hanya mengubah planning kelas.
+
+Checkpoint R1: create_planned_class dan update_class_meeting, preview/edit admin, metadata class_meetings. R2 berikutnya: status dan riwayat penugasan, menjaga class_lecturers sebagai proyeksi pengampu yang telah menerima. Kriteria R2: transisi server, otorisasi, konflik aktual, notifikasi dan UI dua peran.
+
+Checkpoint R2: upgrade SQL 00002/00003 berhasil. UI pengajuan dan review admin/dosen ditulis. R3 berikut: perketat KRS dan buka sesi hanya pada pertemuan tersimpan, hubungkan jadwal serta siapkan referensi E-Learning. Kriteria: pelestarian rekap saat reopen, tanggal server, otorisasi dan KRS tetap aman.
+
+Checkpoint R3: open_attendance berhenti membuat pertemuan, memeriksa tanggal WIB, dan KRS memeriksa pengampu pada add/submit/approve. Jadwal berbagi daftar pertemuan. R4: jalankan pengujian PostgreSQL/HTTP/Flutter, hardening jalur master lama, build, Chrome dan checklist perangkat fisik. Kriteria: tidak ada bypass jadwal dan histori data pengguna tetap utuh.
+
+Checkpoint verifikasi R4: upgrade 20 migrasi pada stack utama. Pengguna sudah memiliki password fixture dan data presensi, jadi reset hanya dilakukan pada proyek Docker terpisah kampusone-stage4cr-fixture di 46221/46222. Native SQL/HTTP/Realtime dan contention lulus. Flutter 153 reguler dan seluruh 16 opt-in lulus. Chrome sudah melihat API lokal mahasiswa, dosen dan admin. Build dan pemeriksaan artefak sedang diselesaikan.
+
+Checkpoint akhir Stage 4C-R: flutter pub get offline, gen-l10n, analyze, 153 reguler, 16 opt-in, 4 build debug dan scan paket lulus. Chrome admin/dosen/mahasiswa membaca API lokal, sesi pulih, guard dan recovery lulus. Pengajuan paralel dan bentrok tanggal aktual lulus pada runner Stage 4. Native upgrade dan fresh fixture 20 migrasi, 46 tabel ber-RLS, 44 policies, 56 fungsi, 8 trigger dan 6 bucket privat. Fixture Docker terpisah dihentikan; stack utama tidak direset. ADB 0 HP terotorisasi. Lihat panduan STAGE4C_ATTENDANCE_LOCAL untuk uji fisik dan provisioning. Perubahan masih di working tree branch feature/stage4-attendance, HEAD 1002f25, stash tiga README utuh.
+
+Checkpoint publikasi Stage 4C-R: pengguna mengizinkan commit dan push ke feature/stage4-attendance. Review dan stage hanya berkas terkait. Pengujian otomatis lulus dan penerimaan fisik masih tertunda.

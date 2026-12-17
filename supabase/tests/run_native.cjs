@@ -7,6 +7,9 @@ function run() {
   const pgModule = process.argv[2];
   assert.ok(pgModule && fs.existsSync(pgModule), 'Pass the absolute path to the pg test module');
   const local = { ...process.env, DO_NOT_TRACK: '1' };
+  const cwd = process.env.KAMPUSONE_NATIVE_WORKDIR;
+  const alternate = Boolean(cwd);
+  const container = alternate ? 'supabase_db_kampusone-stage4cr-fixture' : 'supabase_db_kampusone-local';
   const command = 'npx --no-install supabase status -o json';
   const cli = process.platform === 'win32' ? 'cmd.exe' : 'npx';
   const args = process.platform === 'win32'
@@ -15,24 +18,27 @@ function run() {
   let status;
   try {
     status = JSON.parse(execFileSync(cli, args, {
-      env: local, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+      cwd, env: local, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
     }));
   } catch {
     throw new Error('Could not read local Supabase status. Start the local project first.');
   }
-  assert.match(status.API_URL, /^http:\/\/(127\.0\.0\.1|localhost):54321\/?$/);
+  const api = new URL(status.API_URL);
+  assert.ok(['127.0.0.1','localhost'].includes(api.hostname) && api.port === (alternate ? '46221' : '54321'));
   const db = new URL(status.DB_URL);
   assert.ok(['127.0.0.1', 'localhost'].includes(db.hostname) &&
-    db.port === '54322' && db.pathname === '/postgres', 'Expected the local database');
+    db.port === (alternate ? '46222' : '54322') && db.pathname === '/postgres', 'Expected the local database');
   assert.ok(status.SERVICE_ROLE_KEY && status.ANON_KEY, 'Expected local API credentials');
   const env = {
     ...local,
+    KAMPUSONE_LOCAL_API_ORIGIN: api.origin,
+    KAMPUSONE_LOCAL_DB_CONTAINER: container,
     KAMPUSONE_LOCAL_DB_URL: status.DB_URL,
     KAMPUSONE_LOCAL_SERVICE_KEY: status.SERVICE_ROLE_KEY,
     KAMPUSONE_LOCAL_ANON_KEY: status.ANON_KEY,
     KAMPUSONE_TEST_PG: path.resolve(pgModule),
   };
-  const psql = ['exec', '-i', 'supabase_db_kampusone-local', 'psql',
+  const psql = ['exec', '-i', container, 'psql',
     '-U', 'postgres', '-d', 'postgres', '-XAt', '-v', 'ON_ERROR_STOP=1'];
   for (const file of ['native_catalog.sql', 'native_smoke.sql']) {
     const output = execFileSync('docker', psql, {

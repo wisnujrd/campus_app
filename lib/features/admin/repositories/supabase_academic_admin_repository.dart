@@ -51,6 +51,51 @@ class SupabaseAcademicAdminRepository {
         .timeout(timeout);
   }
 
+  Future<void> createPlannedClass(
+    AcademicRow fields,
+    List<AcademicRow> agendas,
+  ) async {
+    await client
+        .rpc(
+          'create_planned_class',
+          params: {
+            'details': {
+              for (final key in [
+                'course_id',
+                'semester_id',
+                'section',
+                'capacity',
+                'required',
+              ])
+                key: fields[key],
+            },
+            'room': fields['room_id'],
+            'first_on': fields['starts_on'],
+            'day_of_week': int.parse(fields['weekday'] as String),
+            'begins': fields['starts_at'],
+            'finishes': fields['ends_at'],
+            'agendas': agendas,
+          },
+        )
+        .timeout(timeout);
+  }
+
+  Future<void> updateMeeting(AcademicRow values) async {
+    await client
+        .rpc(
+          'update_class_meeting',
+          params: {
+            'target': values['id'],
+            'scheduled_on': values['meeting_date'] == ''
+                ? null
+                : values['meeting_date'],
+            'title': values['topic'],
+            'summary': values['description'],
+          },
+        )
+        .timeout(timeout);
+  }
+
   Future<void> link(
     String entity,
     bool link,

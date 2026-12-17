@@ -61,7 +61,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 '/admin/users' when backend && role == UserRole.admin =>
                   const BackendAccountsPage(),
                 '/admin/master' when backend && role == UserRole.admin =>
-                  const BackendMasterPage(),
+                  BackendMasterPage(
+                    assignments:
+                        state.uri.queryParameters['section'] == 'assignments',
+                  ),
                 '/admin/plans' when backend && role == UserRole.admin =>
                   const BackendPlansPage(),
                 '/admin/monitor' when backend && role == UserRole.admin =>
@@ -100,7 +103,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                 '/attendance'
                     when role == UserRole.student ||
                         role == UserRole.lecturer =>
-                  const AttendancePage(),
+                  AttendancePage(
+                    meetingId: state.uri.queryParameters['meeting'],
+                  ),
                 '/schedule'
                     when role == UserRole.student ||
                         role == UserRole.lecturer =>

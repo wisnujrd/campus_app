@@ -18,6 +18,8 @@ class SupabaseAttendanceRepository implements AttendanceRepository {
         'attendance_forbidden' => AttendanceIssue.forbidden,
         'not_enrolled' => AttendanceIssue.notEnrolled,
         'attendance_settings' => AttendanceIssue.invalidSettings,
+        'attendance_unplanned' => AttendanceIssue.unplanned,
+        'attendance_future_meeting' => AttendanceIssue.futureMeeting,
         'attendance_already_open' => AttendanceIssue.alreadyOpen,
         'attendance_closed' => AttendanceIssue.closed,
         'session_inactive' => AttendanceIssue.expired,
@@ -71,7 +73,12 @@ class SupabaseAttendanceRepository implements AttendanceRepository {
   }
 
   MeetingReport _report(String classId, Map<String, dynamic> report) {
-    final meeting = ClassMeeting(classId, report['number'] as int);
+    final meeting = ClassMeeting(
+      classId,
+      report['number'] as int,
+      backendId: report['meeting_id'] as String?,
+      topic: report['topic'] as String? ?? '',
+    );
     return MeetingReport(meeting, _session(report['session'], meeting), [
       for (final item in report['present'] as List)
         (

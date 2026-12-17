@@ -143,3 +143,6 @@ PR #3 berisiko memblokir rute backend 4B bila guard diambil mentah. PR #4-#6 mem
 
 ## Targeted audit Stage 4C pascamerge
 Baseline PR #7 mempertahankan auth dan akademik, adapter notifikasi/surat/UKT, 15 migrasi, 148 tes reguler dan 16 opt-in. Presensi sebelumnya punya UI proyektor, kamera, GPS, demo dan tabel RLS. Pembukaan sesi dan QR masih mock; fungsi record_verified_attendance hanya mempercayai kontrak service role. Migrasi baru menambah kontrak backend, memakai constraint dan fungsi transaksi yang ada, dan memublikasikan dua tabel. Prioritas penerimaan: kamera, akurasi GPS dalam ruang, dan alur lintas perangkat fisik. Sinyal GPS masih berasal dari klien.
+
+## Stage 4C-R
+Penyebab awal: AttendancePage memilih nomor berikutnya dari laporan terakhir dan open_attendance membuat class_meetings saat sesi dibuka. Riwayat lama yang tidak memiliki tanggal akademik dipertahankan tanpa imputasi. Akses mutasi kelas melalui class_lecturers berpindah ke workflow penerimaan. Template mingguan legacy dipertahankan untuk kelas tanpa tanggal aktual. Uji GPS fisik tetap terpisah.

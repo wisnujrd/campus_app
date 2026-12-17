@@ -115,3 +115,15 @@ Empat build debug lulus. Pemindaian kredensial Web dan APK lulus. ADB tidak meli
 | Proyeksi, kamera serta GPS Xiaomi | Penerimaan fisik menunggu. |
 
 Regresi akhir: Flutter 151/151 reguler, 16/16 opt-in via runner lokal, analyzer bersih. Chrome headless membuktikan pemuatan presensi dan rute tim dari Supabase lokal, reload sesi, otorisasi dan pemulihan jaringan. Empat build debug dan pemeriksaan nilai privileged pada paket lulus. Kamera dan GPS fisik belum diuji.
+
+## Stage 4C-R
+| Skenario | Hasil |
+| --- | --- |
+| Upgrade dan instalasi baru | Stack utama upgrade 16 ke 20 migrasi. Fixture terpisah pada 46221/46222 lulus instalasi baru serta regresi native. |
+| PostgreSQL, Auth, RLS, Storage | 46 tabel ber-RLS, 44 policies, 56 fungsi, 8 trigger, 6 bucket privat, 2 tabel publikasi. Native SQL, HTTP dan contention lulus. |
+| Presensi | Pertemuan tanpa jadwal atau di masa depan ditolak. Histori terkunci, reopen memakai sesi baru, QR lama ditolak dan rekap tetap ada. Realtime dan reconnect lulus. |
+| Penugasan dan KRS | Stage4 runner memverifikasi tanggal, agenda, penolakan, konfirmasi ulang, histori dan gate KRS. |
+| Flutter | 153 tes reguler dan 16 opt-in lulus. |
+| Fisik | Belum dijalankan. |
+
+Chrome headless lulus untuk mahasiswa, dosen dan admin, termasuk API presensi atau pengajuan sesuai peran. Regresi konflik dosen dan persaingan pengajuan lulus. Empat build debug lulus, scan artefak menolak nilai privileged; paket lokal hanya memakai konfigurasi publik. ADB belum menemukan perangkat terotorisasi.

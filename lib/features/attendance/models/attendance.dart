@@ -4,6 +4,8 @@ enum AttendanceIssue implements Exception {
   forbidden,
   notEnrolled,
   invalidSettings,
+  unplanned,
+  futureMeeting,
   alreadyOpen,
   closed,
   expired,
@@ -45,10 +47,17 @@ class Coordinates {
 }
 
 class ClassMeeting {
-  const ClassMeeting(this.classId, this.number);
+  const ClassMeeting(
+    this.classId,
+    this.number, {
+    this.backendId,
+    this.topic = '',
+  });
+  final String? backendId;
+  final String topic;
   final String classId;
   final int number;
-  String get id => '$classId:$number';
+  String get id => backendId ?? '$classId:$number';
 }
 
 class AttendanceSession {

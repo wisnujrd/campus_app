@@ -6,9 +6,15 @@ import '../providers/attendance_providers.dart';
 import 'attendance_messages.dart';
 
 class SessionForm extends ConsumerStatefulWidget {
-  const SessionForm(this.course, this.initialMeeting, {super.key});
+  const SessionForm(
+    this.course,
+    this.initialMeeting, {
+    super.key,
+    this.fixedMeeting = false,
+  });
   final AttendanceClass course;
   final int initialMeeting;
+  final bool fixedMeeting;
 
   @override
   ConsumerState<SessionForm> createState() => _SessionFormState();
@@ -102,15 +108,18 @@ class _SessionFormState extends ConsumerState<SessionForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            DropdownButtonFormField<int>(
-              decoration: InputDecoration(labelText: l.attMeeting),
-              initialValue: _meeting,
-              items: [
-                for (var i = 1; i <= 16; i++)
-                  DropdownMenuItem(value: i, child: Text('$i')),
-              ],
-              onChanged: (v) => _meeting = v ?? _meeting,
-            ),
+            if (widget.fixedMeeting)
+              Text('${l.attMeeting} $_meeting')
+            else
+              DropdownButtonFormField<int>(
+                decoration: InputDecoration(labelText: l.attMeeting),
+                initialValue: _meeting,
+                items: [
+                  for (var i = 1; i <= 16; i++)
+                    DropdownMenuItem(value: i, child: Text('$i')),
+                ],
+                onChanged: (v) => _meeting = v ?? _meeting,
+              ),
             field(l.attMinutes, _minutes),
             field(l.attRadius, _radius),
             const SizedBox(height: 12),

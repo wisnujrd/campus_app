@@ -1,6 +1,6 @@
 select current_setting('server_version') as postgres_version;
 select count(*) as migrations from supabase_migrations.schema_migrations
-where version like '20261216%' or version='20261217000001';
+where version like '20261216%' or version like '20261217%';
 select count(*) as campus_tables, count(*) filter (where c.relrowsecurity) as rls_enabled
 from pg_class c join pg_namespace n on n.oid=c.relnamespace
 where n.nspname in ('public','campus_private') and c.relkind='r';

@@ -293,3 +293,16 @@ Gate integrasi lokal lulus. Enam konflik selesai dan 45 path auto-merge diperiks
 - [ ] Penerimaan fisik HP/laptop bersama pengguna. Commit dan push branch fitur diizinkan setelah pengujian otomatis.
 
 - Smoke Chrome menemukan gate rute presensi dari baseline tim. Allowlist backend diperbarui khusus /attendance; build lokal dan smoke diulang.
+
+## Stage 4C-R
+- R1: migrasi planning dan preview/edit admin ditulis; verifikasi lokal berlangsung.
+
+- R2: migrasi workflow dan UI admin/dosen serta notifikasi tersedia. Upgrade migrasi R1/R2 pada Supabase lokal berhasil; tes perilaku masih berjalan.
+
+- R3: Supabase lokal menerima migrasi integrasi. Jadwal, deep link pertemuan, pemilihan presensi, dan KRS sudah dihubungkan. Regresi lintas peran serta demo masih diverifikasi.
+
+- [x] Upgrade dan fresh fixture R4, native SQL/HTTP/Realtime, 153 reguler dan 16 opt-in.
+- [x] Empat build debug, pemeriksaan artefak, Chrome admin/dosen/mahasiswa, dan git diff selesai.
+- [ ] Penerimaan fisik kamera, GPS dan proyektor lintas perangkat bersama pengguna.
+
+- Publikasi Stage 4C-R di branch fitur diizinkan pengguna sebelum penerimaan fisik.

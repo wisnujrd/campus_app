@@ -27,12 +27,12 @@ async function until(action, label) {
   throw new Error('Timed out: ' + label + (lastError ? ' (' + lastError + ')' : ''));
 }
 
-async function runBrowser() {
-  const [student] = JSON.parse(process.env.KAMPUSONE_TEST_ACCOUNTS);
+async function runBrowser(roleIndex = 0) {
+  const account = JSON.parse(process.env.KAMPUSONE_TEST_ACCOUNTS)[roleIndex];
   const anon = process.env.KAMPUSONE_TEST_ANON;
   const auth = await fetch(api + '/auth/v1/token?grant_type=password',{
     method:'POST',headers:{apikey:anon,'Content-Type':'application/json'},
-    body:JSON.stringify({email:student[0],password:student[1]}),
+    body:JSON.stringify({email:account[0],password:account[1]}),
     signal:AbortSignal.timeout(10000),
   });
   assert.equal(auth.status,200,'Could not obtain a native test session');
@@ -132,7 +132,7 @@ async function runBrowser() {
     await call('Page.reload',{ignoreCache:true});
     await until(profileRead,'profile resolved after actual Chrome reload');
     await until(async()=>/^#\/(dashboard|profile)$/.test(await evaluate('location.hash')),'restored route');
-    if (process.env.KAMPUSONE_TEST_TEAM_ROUTES === '1') {
+    if (roleIndex === 0 && process.env.KAMPUSONE_TEST_TEAM_ROUTES === '1') {
       for (const [route, table] of [
         ['/notifications', 'notifications'],
         ['/administration', 'letter_requests'],
@@ -145,14 +145,23 @@ async function runBrowser() {
       }
       console.log('PASS Chrome notifications, letters and tuition routes use local Supabase');
     }
-    if (process.env.KAMPUSONE_TEST_ATTENDANCE === '1') {
+    if (roleIndex === 0 && process.env.KAMPUSONE_TEST_ATTENDANCE === '1') {
       traffic.length = 0;
       await evaluate("location.hash='/attendance'; true", 'attendance route');
       await until(() => traffic.some(({path,status}) =>
         path === '/rest/v1/rpc/attendance_overview' && status === 200), 'native attendance overview');
       console.log('PASS Chrome student attendance route uses local Supabase');
     }
-    await evaluate("location.hash='/admin/users'; true",'role guard navigation');
+    if (roleIndex !== 0) {
+      const route = roleIndex === 1 ? '/classes' : '/admin/master?section=assignments';
+      traffic.length = 0;
+      await evaluate('location.hash=' + JSON.stringify(route) + '; true', 'assignment route');
+      await until(() => traffic.some(({path,status}) =>
+        path === '/rest/v1/rpc/lecturer_assignment_overview' && status === 200), 'assignment overview for ' + account[2]);
+      console.log('PASS Chrome assignment route for ' + account[2]);
+    }
+    const forbidden = roleIndex === 2 ? '/classes' : '/admin/users';
+    await evaluate('location.hash=' + JSON.stringify(forbidden) + '; true','role guard navigation');
     await until(async()=>await evaluate('location.hash')==='#/unauthorized','Chrome role guard');
     assert.ok(!traffic.some(({path,status})=>path.includes('/canvaskit/') && status===404),
       'Bundled CanvasKit was not served');

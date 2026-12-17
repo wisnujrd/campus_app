@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { execFileSync, spawn } = require('node:child_process');
 
-const args = ['exec', '-i', 'supabase_db_kampusone-local', 'psql',
+const args = ['exec', '-i', process.env.KAMPUSONE_LOCAL_DB_CONTAINER || 'supabase_db_kampusone-local', 'psql',
   '-U', 'postgres', '-d', 'postgres', '-XAt', '-v', 'ON_ERROR_STOP=1'];
 const id = (n) => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
 const uuid = (n) => "'" + id(n) + "'";

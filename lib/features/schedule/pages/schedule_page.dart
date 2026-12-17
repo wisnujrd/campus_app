@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../academic/repositories/meeting_repository.dart';
+import 'meeting_schedule_list.dart';
 
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
@@ -30,7 +32,11 @@ class _SchedulePageState extends ConsumerState<SchedulePage> {
     final locale = l.localeName;
     final lecturer = ref.watch(sessionProvider) == UserRole.lecturer;
     final backend = ref.watch(supabaseClientProvider) != null;
+    final planned = ref.watch(plannedMeetingsProvider);
     Widget schedule(DateTime now, List<ClassInfo> scheduled) {
+      final meetings = planned.value ?? const <PlannedMeeting>[];
+      final classes = meetings.map((m) => m.classId).toSet();
+      scheduled = scheduled.where((c) => !classes.contains(c.classId)).toList();
       final lastDay = backend ? 7 : 5;
       final selected = _day ?? now.weekday.clamp(1, lastDay);
       final monday = now.subtract(Duration(days: now.weekday - 1));
@@ -111,108 +117,118 @@ class _SchedulePageState extends ConsumerState<SchedulePage> {
                 ],
               ),
         children: [
-          const SizedBox(height: 12),
-          SegmentedButton<bool>(
-            segments: [
-              ButtonSegment(value: false, label: Text(l.daily)),
-              ButtonSegment(value: true, label: Text(l.weekly)),
-            ],
-            selected: {_weekly},
-            onSelectionChanged: (v) => setState(() => _weekly = v.first),
-          ),
-          for (var d = 1; d <= lastDay; d++)
-            if (_weekly || d == selected) ...[
-              SectionTitle(DateFormat.MMMMEEEEd(locale).format(date(d))),
-              if (!scheduled.any((c) => c.day == d)) Text(l.noClass),
-              for (final c
-                  in scheduled.where((c) => c.day == d).toList()
-                    ..sort((a, b) => a.start.compareTo(b.start)))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Wrap(
-                          alignment: WrapAlignment.spaceBetween,
-                          spacing: 8,
-                          runSpacing: 6,
-                          children: [
-                            Text(
-                              c.name,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
+          if (backend && planned.isLoading) const LinearProgressIndicator(),
+          if (backend && planned.hasError)
+            TextButton(
+              onPressed: () => ref.invalidate(plannedMeetingsProvider),
+              child: Text(l.accountRefresh),
+            ),
+          if (meetings.isNotEmpty) MeetingScheduleList(meetings),
+          if (scheduled.isNotEmpty || meetings.isEmpty) ...[
+            const SizedBox(height: 12),
+            SegmentedButton<bool>(
+              segments: [
+                ButtonSegment(value: false, label: Text(l.daily)),
+                ButtonSegment(value: true, label: Text(l.weekly)),
+              ],
+              selected: {_weekly},
+              onSelectionChanged: (v) => setState(() => _weekly = v.first),
+            ),
+            for (var d = 1; d <= lastDay; d++)
+              if (_weekly || d == selected) ...[
+                SectionTitle(DateFormat.MMMMEEEEd(locale).format(date(d))),
+                if (!scheduled.any((c) => c.day == d)) Text(l.noClass),
+                for (final c
+                    in scheduled.where((c) => c.day == d).toList()
+                      ..sort((a, b) => a.start.compareTo(b.start)))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            spacing: 8,
+                            runSpacing: 6,
+                            children: [
+                              Text(
+                                c.name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                            ),
-                            StatusChip(
-                              d != now.weekday
-                                  ? l.scheduled
-                                  : clock.compareTo(c.end) >= 0
-                                  ? l.done
-                                  : clock.compareTo(c.start) >= 0
-                                  ? l.ongoing
-                                  : l.next,
-                              color:
-                                  d == now.weekday &&
-                                      clock.compareTo(c.start) >= 0 &&
-                                      clock.compareTo(c.end) < 0
-                                  ? AppColors.success
-                                  : AppColors.blue,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          '${c.start} – ${c.end} · ${l.room} ${c.room}\n${c.lecturer}',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Wrap(
-                          children: [
-                            TextButton(
-                              onPressed: () => lecturer
-                                  ? Navigator.of(context).push<void>(
-                                      MaterialPageRoute(
-                                        builder: (_) =>
-                                            ClassDetailPage(c.classId),
-                                      ),
-                                    )
-                                  : showDialog<void>(
-                                      context: context,
-                                      builder: (ctx) => AlertDialog(
-                                        title: Text(c.name),
-                                        content: Text(
-                                          '${c.code}\n${c.lecturer}\n${c.start}–${c.end} · ${l.room} ${c.room}',
+                              StatusChip(
+                                d != now.weekday
+                                    ? l.scheduled
+                                    : clock.compareTo(c.end) >= 0
+                                    ? l.done
+                                    : clock.compareTo(c.start) >= 0
+                                    ? l.ongoing
+                                    : l.next,
+                                color:
+                                    d == now.weekday &&
+                                        clock.compareTo(c.start) >= 0 &&
+                                        clock.compareTo(c.end) < 0
+                                    ? AppColors.success
+                                    : AppColors.blue,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            '${c.start} – ${c.end} · ${l.room} ${c.room}\n${c.lecturer}',
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Wrap(
+                            children: [
+                              TextButton(
+                                onPressed: () => lecturer
+                                    ? Navigator.of(context).push<void>(
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              ClassDetailPage(c.classId),
                                         ),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () => Navigator.pop(ctx),
-                                            child: Text(
-                                              MaterialLocalizations.of(
-                                                ctx,
-                                              ).closeButtonLabel,
-                                            ),
+                                      )
+                                    : showDialog<void>(
+                                        context: context,
+                                        builder: (ctx) => AlertDialog(
+                                          title: Text(c.name),
+                                          content: Text(
+                                            '${c.code}\n${c.lecturer}\n${c.start}–${c.end} · ${l.room} ${c.room}',
                                           ),
-                                        ],
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(ctx),
+                                              child: Text(
+                                                MaterialLocalizations.of(
+                                                  ctx,
+                                                ).closeButtonLabel,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                              child: Text(l.scheduleDetail),
-                            ),
-                            TextButton(
-                              onPressed: () => context.go('/attendance'),
-                              child: Text(l.attendance),
-                            ),
-                            TextButton(
-                              onPressed: () => context.go('/elearning'),
-                              child: Text(l.materials),
-                            ),
-                          ],
-                        ),
-                      ],
+                                child: Text(l.scheduleDetail),
+                              ),
+                              TextButton(
+                                onPressed: () => context.go('/attendance'),
+                                child: Text(l.attendance),
+                              ),
+                              TextButton(
+                                onPressed: () => context.go('/elearning'),
+                                child: Text(l.materials),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-            ],
+              ],
+          ],
         ],
       );
     }

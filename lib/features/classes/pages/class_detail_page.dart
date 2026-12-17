@@ -6,6 +6,8 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ui.dart';
 import '../models/lecturer_models.dart';
+import '../../academic/repositories/meeting_repository.dart';
+import '../../schedule/pages/meeting_schedule_list.dart';
 import '../providers/lecturer_providers.dart';
 
 String _issueText(AppLocalizations l, GradeIssue i) => switch (i) {
@@ -89,21 +91,23 @@ class _StudentsTabState extends State<_StudentsTab> {
   }
 }
 
-class _ScheduleTab extends StatelessWidget {
+class _ScheduleTab extends ConsumerWidget {
   const _ScheduleTab(this.cls);
   final TeachingClass cls;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final c = cls.info;
+    final planned = ref.watch(plannedMeetingsProvider);
+    final meetings = planned.value?.where((m) => m.classId == c.classId).toList() ?? [];
     final day = DateFormat.EEEE(
       l.localeName,
     ).format(DateTime(2026, 12, 13 + c.day));
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
-        AppCard(
+        if (meetings.isNotEmpty) MeetingScheduleList(meetings) else AppCard(
           child: Text(
             '${c.code} ${c.name}\n$day, ${c.start} - ${c.end}\n${l.room} ${c.room}',
           ),

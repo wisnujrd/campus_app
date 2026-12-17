@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../classes/pages/assignment_list.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -151,6 +152,7 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
       },
       NoticeEvent.planSubmitted => l.noticePlan,
       NoticeEvent.planDecision => l.studyPlan,
+      NoticeEvent.lecturerAssignment => l.assignmentTitle,
       NoticeEvent.adminAnnouncement => l.learnAnnouncement,
       NoticeEvent.attendanceOpened => l.noticeSession,
       NoticeEvent.attendanceRecorded => l.noticeAttendance,
@@ -161,6 +163,7 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
       NoticeEvent.gradesPublished => l.noticeGrades,
     };
     String body(CampusNotice n) => switch (n.event) {
+      NoticeEvent.lecturerAssignment => assignmentStatus(l, n.detail),
       NoticeEvent.letter => withRef(l.administration, n),
       NoticeEvent.planDecision => withRef(switch (n.detail) {
         'approved' => l.approved,
@@ -301,10 +304,9 @@ class _NotificationPageState extends ConsumerState<NotificationPage> {
                   return;
                 }
                 context.go(
-                  Uri(
-                    path: n.route,
-                    queryParameters: {'ref': n.reference},
-                  ).toString(),
+                  Uri.parse(n.route).replace(queryParameters: {
+                    ...Uri.parse(n.route).queryParameters, 'ref': n.reference,
+                  }).toString(),
                 );
               },
             ),

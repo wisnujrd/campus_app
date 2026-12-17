@@ -98,6 +98,132 @@ abstract class AppLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @attUnplanned.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadwal pertemuan belum ditetapkan admin.'**
+  String get attUnplanned;
+
+  /// No description provided for @attFutureMeeting.
+  ///
+  /// In id, this message translates to:
+  /// **'Presensi belum dapat dibuka untuk pertemuan mendatang.'**
+  String get attFutureMeeting;
+
+  /// No description provided for @attReopen.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka kembali presensi'**
+  String get attReopen;
+
+  /// No description provided for @assignmentTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengajuan kelas mengajar'**
+  String get assignmentTitle;
+
+  /// No description provided for @assignmentPending.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu konfirmasi dosen'**
+  String get assignmentPending;
+
+  /// No description provided for @assignmentAccepted.
+  ///
+  /// In id, this message translates to:
+  /// **'Diterima'**
+  String get assignmentAccepted;
+
+  /// No description provided for @assignmentRejected.
+  ///
+  /// In id, this message translates to:
+  /// **'Penolakan diajukan'**
+  String get assignmentRejected;
+
+  /// No description provided for @assignmentApproved.
+  ///
+  /// In id, this message translates to:
+  /// **'Penolakan disetujui'**
+  String get assignmentApproved;
+
+  /// No description provided for @assignmentReconsider.
+  ///
+  /// In id, this message translates to:
+  /// **'Konfirmasi ulang'**
+  String get assignmentReconsider;
+
+  /// No description provided for @assignmentUnassigned.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ditugaskan'**
+  String get assignmentUnassigned;
+
+  /// No description provided for @assignmentReason.
+  ///
+  /// In id, this message translates to:
+  /// **'Alasan atau catatan'**
+  String get assignmentReason;
+
+  /// No description provided for @assignmentConflict.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadwal bentrok dengan pertemuan lain.'**
+  String get assignmentConflict;
+
+  /// No description provided for @assignmentAccept.
+  ///
+  /// In id, this message translates to:
+  /// **'Terima kelas'**
+  String get assignmentAccept;
+
+  /// No description provided for @assignmentReject.
+  ///
+  /// In id, this message translates to:
+  /// **'Ajukan penolakan'**
+  String get assignmentReject;
+
+  /// No description provided for @assignmentApprove.
+  ///
+  /// In id, this message translates to:
+  /// **'Setujui penolakan'**
+  String get assignmentApprove;
+
+  /// No description provided for @assignmentReturn.
+  ///
+  /// In id, this message translates to:
+  /// **'Minta konfirmasi ulang'**
+  String get assignmentReturn;
+
+  /// No description provided for @meetingPreview.
+  ///
+  /// In id, this message translates to:
+  /// **'Pratinjau pertemuan'**
+  String get meetingPreview;
+
+  /// No description provided for @meetingCount.
+  ///
+  /// In id, this message translates to:
+  /// **'Jumlah pertemuan'**
+  String get meetingCount;
+
+  /// No description provided for @meetingTopic.
+  ///
+  /// In id, this message translates to:
+  /// **'Topik pembelajaran'**
+  String get meetingTopic;
+
+  /// No description provided for @meetingDescription.
+  ///
+  /// In id, this message translates to:
+  /// **'Deskripsi pembelajaran'**
+  String get meetingDescription;
+
+  /// No description provided for @meetingInvalid.
+  ///
+  /// In id, this message translates to:
+  /// **'Periksa tanggal, hari (1?7), jam, dan jumlah pertemuan (1?52).'**
+  String get meetingInvalid;
+
   /// No description provided for @adminStatus.
   ///
   /// In id, this message translates to:

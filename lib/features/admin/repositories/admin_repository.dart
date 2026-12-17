@@ -1,5 +1,6 @@
 import '../../../shared/mock/mock_database.dart';
 import '../../../shared/models/entities.dart';
+import '../../academic/models/planned_meeting.dart';
 import '../../../shared/models/user_role.dart';
 import '../../academic/repositories/academic_repository.dart';
 import '../../finance/models/payment.dart';
@@ -402,17 +403,21 @@ class MockAdminRepository implements AdminRepository {
     );
   }
 
-  void saveClass(AdminClassInput input) {
+  String saveClass(AdminClassInput input, {bool planned = false}) {
     _require();
     final course = _db.courses.where((c) => c.id == input.course).firstOrNull;
     final lecturer = _db.lecturers
         .where((l) => l.id == input.lecturer)
         .firstOrNull;
     final old = _db.classes.where((c) => c.id == input.id).firstOrNull;
+    if (_db.plannedMeetings.any((m) => m.classId == input.id)) {
+      throw AdminIssue.inUse;
+    }
     final time = RegExp(r'^([01][0-9]|2[0-3]):[0-5][0-9]$');
     if (course == null ||
-        lecturer == null ||
-        _db.inactiveProfiles.contains(lecturer.profileId) ||
+        (!planned && lecturer == null) ||
+        (lecturer != null &&
+            _db.inactiveProfiles.contains(lecturer.profileId)) ||
         !master().any(
           (m) => m.kind == MasterKind.semester && m.id == input.semester,
         ) ||
@@ -422,7 +427,7 @@ class MockAdminRepository implements AdminRepository {
             _db.schedules.any((s) => s.roomCode == input.room)) ||
         input.section.trim().isEmpty ||
         input.day < 1 ||
-        input.day > 5 ||
+        input.day > (planned ? 7 : 5) ||
         input.capacity < 1 ||
         !time.hasMatch(input.start) ||
         !time.hasMatch(input.end) ||
@@ -463,7 +468,7 @@ class MockAdminRepository implements AdminRepository {
           s.startTime.compareTo(input.end) < 0 &&
           (s.roomCode == input.room ||
               _db.classLecturers.any(
-                (x) => x.classId == s.classId && x.lecturerId == lecturer.id,
+                (x) => x.classId == s.classId && x.lecturerId == lecturer?.id,
               ))) {
         throw AdminIssue.duplicate;
       }
@@ -492,20 +497,57 @@ class MockAdminRepository implements AdminRepository {
       ),
     );
     _db.classLecturers.removeWhere((a) => a.classId == id);
-    _db.classLecturers.add((classId: id, lecturerId: lecturer.id));
+    if (lecturer != null) {
+      _db.classLecturers.add((classId: id, lecturerId: lecturer.id));
+    }
     _db.classInfo[id] = (
       capacity: input.capacity,
       reservedSeats: _db.classInfo[id]?.reservedSeats ?? 0,
       isRequired: input.required,
       prerequisite: input.prerequisite,
-      lecturer: _profile(lecturer.profileId).fullName,
+      lecturer: lecturer == null ? '' : _profile(lecturer.profileId).fullName,
     );
     _log('class.save', id);
+    return id;
+  }
+
+  bool hasMeetingPlan(String id) =>
+      _db.plannedMeetings.any((m) => m.classId == id);
+
+  void savePlannedClass(
+    AdminClassInput input,
+    List<DateTime> dates,
+    List<Map<String, dynamic>> agendas,
+  ) {
+    _require();
+    if (dates.isEmpty || dates.length > 52 || dates.length != agendas.length) {
+      throw AdminIssue.invalid;
+    }
+    final id = saveClass(input, planned: true);
+    final course = _db.courses.firstWhere((c) => c.id == input.course);
+    for (var i = 0; i < dates.length; i++) {
+      _db.plannedMeetings.add(
+        PlannedMeeting(
+          id: '$id:${i + 1}',
+          classId: id,
+          course: course.name,
+          section: input.section,
+          number: i + 1,
+          date: dates[i],
+          start: input.start,
+          end: input.end,
+          room: input.room,
+          topic: agendas[i]['topic'] as String? ?? '',
+          description: agendas[i]['description'] as String? ?? '',
+        ),
+      );
+    }
   }
 
   void removeClass(String id) {
     _require();
-    if (_db.studyPlanItems.any((i) => i.classId == id) ||
+    if (hasMeetingPlan(id) ||
+        _db.studyPlanItems.any((i) => i.classId == id) ||
         _db.learningItems.any((i) => i.classId == id) ||
         _db.attendanceSessions.any((s) => s.meeting.classId == id) ||
         _db.gradeComponents.any((g) => g.classId == id)) {

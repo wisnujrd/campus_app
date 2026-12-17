@@ -22,3 +22,6 @@ Mode demo memakai data sinkron dalam satu instance. Backend harus menangani late
 ## Status aktual
 
 Rincian adapter dan command yang sudah digunakan Stage 4A/4B tersedia di [integrasi lokal](STAGE4_LOCAL_INTEGRATION.md). Bagian terdahulu mendokumentasikan rancangan tahap berikutnya.
+
+## Stage 4C-R
+MeetingRepository membaca class_meetings yang sama di Jadwal, Kelas dan Presensi. AssignmentRepository memakai lecturer_assignment_overview dan change_lecturer_assignment. Admin membuat rencana atomik dengan create_planned_class serta update_class_meeting untuk agenda dan tanggal individual. AttendanceRepository mempertahankan open_attendance dengan validasi pertemuan serta tanggal server.

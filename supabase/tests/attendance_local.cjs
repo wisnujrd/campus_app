@@ -1,10 +1,10 @@
 const assert = require('node:assert/strict');
 const { setTimeout: delay } = require('node:timers/promises');
 
-async function observe(anon, token) {
+async function observe(api, anon, token) {
   const topic = 'realtime:attendance-verification';
   const ws = new WebSocket(
-    'ws://127.0.0.1:54321/realtime/v1/websocket?vsn=1.0.0&apikey=' +
+    api.replace(/^http:/, 'ws:') + '/realtime/v1/websocket?vsn=1.0.0&apikey=' +
       encodeURIComponent(anon),
   );
   const events = [];
@@ -68,8 +68,8 @@ async function waitFor(predicate, label) {
   assert.fail('Realtime did not receive ' + label);
 }
 
-module.exports = async function attendance({ anon, student, peer, lecturer,
-  otherLecturer, id, rpc, request, rows, sql }) {
+module.exports = async function attendance({ api, anon, student, peer, lecturer,
+  otherLecturer, admin, id, rpc, request, rows, sql }) {
   const target = id(31);
   const meeting = 16;
   const form = { target_class: target, meeting_number: meeting,
@@ -86,7 +86,7 @@ module.exports = async function attendance({ anon, student, peer, lecturer,
   };
   try {
     for (const actor of [student, peer, lecturer, otherLecturer]) {
-      watchers.push(await observe(anon, actor));
+      watchers.push(await observe(api, anon, actor));
     }
     const [studentSocket, peerSocket, lecturerSocket, otherSocket] = watchers;
     const seen = (socket, table, type, key) => socket.events.some(
@@ -98,6 +98,13 @@ module.exports = async function attendance({ anon, student, peer, lecturer,
     await fails('open_attendance', lecturer, { ...form, radius: 0 }, 'attendance_settings');
     await fails('open_attendance', lecturer, { ...form, target_class: id(999) }, 'attendance_forbidden');
     assert.equal(sql(`select count(*) from public.class_meetings where class_id='${target}' and number=${meeting}`), '0');
+    await fails('open_attendance', lecturer, form, 'attendance_unplanned');
+    createdMeeting = sql(`insert into public.class_meetings(class_id,number,meeting_date,starts_at,ends_at,room_id)
+      select class_id,${meeting},least((now() at time zone 'Asia/Jakarta')::date,'2027-01-30'::date),
+        starts_at,ends_at,room_id from public.class_schedules where class_id='${target}' limit 1 returning id;`).split('\n')[0];
+    sql(`update public.class_meetings set meeting_date=(now() at time zone 'Asia/Jakarta')::date+1 where id='${createdMeeting}';`);
+    await fails('open_attendance', lecturer, form, 'attendance_future_meeting');
+    sql(`update public.class_meetings set meeting_date=(now() at time zone 'Asia/Jakarta')::date where id='${createdMeeting}';`);
     const opening = await Promise.all([
       call('open_attendance', lecturer, form),
       call('open_attendance', lecturer, form),
@@ -106,6 +113,7 @@ module.exports = async function attendance({ anon, student, peer, lecturer,
     session = await opening.find((r) => r.ok).json();
     assert.equal((await opening.find((r) => !r.ok).json()).message, 'attendance_already_open');
     const input = { target_session: session };
+    await fails('update_class_meeting', admin, {target:createdMeeting,scheduled_on:'2026-12-18',title:'',summary:''}, 'meeting_history_locked');
     createdMeeting = (await rows('attendance_sessions', lecturer, '&id=eq.' + session))[0].meeting_id;
     await waitFor(() => seen(studentSocket, 'attendance_sessions', 'INSERT', session) &&
       seen(peerSocket, 'attendance_sessions', 'INSERT', session), 'session opening for both students');
@@ -149,6 +157,9 @@ module.exports = async function attendance({ anon, student, peer, lecturer,
     await fails('submit_attendance', student, submit(qr.token, { target_session: id(94) }),
       'attendance_closed');
     assert.equal(sql(`select count(*) from public.class_meetings where class_id='${crossClass}' and number=${meeting}`), '0');
+    sql(`insert into public.class_meetings(class_id,number,meeting_date,starts_at,ends_at,room_id)
+      select class_id,16,least((now() at time zone 'Asia/Jakarta')::date,'2027-01-30'::date),
+        starts_at,ends_at,room_id from public.class_schedules where class_id='${crossClass}' limit 1;`);
     const otherSession = await rpc('open_attendance', otherLecturer,
       { ...form, target_class: crossClass });
     try {
@@ -181,7 +192,7 @@ module.exports = async function attendance({ anon, student, peer, lecturer,
     assert.notEqual(next.token, qr.token);
     await fails('submit_attendance', peer, submit(qr.token), 'expired_qr_slot');
     peerSocket.close();
-    const reconnectedPeer = await observe(anon, peer);
+    const reconnectedPeer = await observe(api, anon, peer);
     watchers.push(reconnectedPeer);
     assert.equal((await report(peer)).session.id, session);
     const peerRecord = await rpc('submit_attendance', peer, submit(next.token));
@@ -196,6 +207,8 @@ module.exports = async function attendance({ anon, student, peer, lecturer,
     assert.ok(!otherSocket.events.some((e) => e.record?.id === session || e.record?.id === record));
     assert.ok(!seen(peerSocket, 'attendance_records', 'INSERT', record));
     const expired = await rpc('open_attendance', lecturer, form);
+    assert.deepEqual((await report(lecturer)).present.map(x=>x.enrollment_id).sort(), [id(71),id(72)]);
+    await fails('submit_attendance', peer, submit(next.token,{target_session:expired}), 'attendance_token');
     try {
       const expiredInput = { target_session: expired };
       const earlierQr = await rpc('issue_attendance_qr', lecturer, expiredInput);
@@ -210,10 +223,10 @@ module.exports = async function attendance({ anon, student, peer, lecturer,
     console.log('PASS attendance RPC authorization, QR rotation, GPS, contention, history and Realtime RLS');
   } finally {
     for (const watcher of watchers) watcher.close();
-    if (session) {
-      sql(`delete from public.notifications where entity_id='${session}';
-        delete from public.attendance_records where session_id='${session}';
-        delete from public.attendance_sessions where id='${session}';
+    if (session || createdMeeting) {
+      sql(`delete from public.notifications where entity_id='${session ?? id(0)}';
+        delete from public.attendance_records where session_id='${session ?? id(0)}';
+        delete from public.attendance_sessions where id='${session ?? id(0)}';
         ${createdMeeting ? "delete from public.class_meetings where id='" + createdMeeting + "';" : ''}`);
     }
   }

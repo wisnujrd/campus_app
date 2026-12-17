@@ -9,6 +9,71 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get attUnplanned => 'An administrator has not scheduled this meeting.';
+
+  @override
+  String get attFutureMeeting => 'Attendance cannot open for a future meeting.';
+
+  @override
+  String get attReopen => 'Reopen attendance';
+
+  @override
+  String get assignmentTitle => 'Teaching assignments';
+
+  @override
+  String get assignmentPending => 'Awaiting lecturer confirmation';
+
+  @override
+  String get assignmentAccepted => 'Accepted';
+
+  @override
+  String get assignmentRejected => 'Rejection requested';
+
+  @override
+  String get assignmentApproved => 'Rejection approved';
+
+  @override
+  String get assignmentReconsider => 'Confirm again';
+
+  @override
+  String get assignmentUnassigned => 'Unassigned';
+
+  @override
+  String get assignmentReason => 'Reason or note';
+
+  @override
+  String get assignmentConflict =>
+      'The schedule conflicts with another meeting.';
+
+  @override
+  String get assignmentAccept => 'Accept class';
+
+  @override
+  String get assignmentReject => 'Request rejection';
+
+  @override
+  String get assignmentApprove => 'Approve rejection';
+
+  @override
+  String get assignmentReturn => 'Request confirmation again';
+
+  @override
+  String get meetingPreview => 'Meeting preview';
+
+  @override
+  String get meetingCount => 'Number of meetings';
+
+  @override
+  String get meetingTopic => 'Learning topic';
+
+  @override
+  String get meetingDescription => 'Learning description';
+
+  @override
+  String get meetingInvalid =>
+      'Check the date, weekday (1?7), times, and meeting count (1?52).';
+
+  @override
   String get adminStatus => 'Status';
 
   @override

@@ -116,7 +116,7 @@ class MockAttendanceRepository implements AttendanceRepository {
   ) {
     _require(classId, UserRole.lecturer);
     if (meeting < 1 ||
-        meeting > 16 ||
+        meeting > 52 ||
         minutes < 1 ||
         minutes > 1440 ||
         !center.valid ||
@@ -131,7 +131,19 @@ class MockAttendanceRepository implements AttendanceRepository {
     )) {
       throw AttendanceIssue.alreadyOpen;
     }
-    final key = ClassMeeting(classId, meeting);
+    final plans = _db.plannedMeetings.where((m) => m.classId == classId);
+    final planned = plans.where((m) => m.number == meeting).firstOrNull;
+    if (plans.isNotEmpty && planned == null) throw AttendanceIssue.unplanned;
+    if (planned != null && !planned.canOpen(now)) {
+      throw AttendanceIssue.futureMeeting;
+    }
+    final key = ClassMeeting(
+      classId,
+      meeting,
+      backendId: planned?.id,
+      topic: planned?.topic ?? '',
+    );
+
     final m = _db.meetings.putIfAbsent(key.id, () => key);
     final s = AttendanceSession(
       'as-${_db.attendanceSessions.length + 1}',

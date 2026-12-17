@@ -242,3 +242,14 @@ Main menjadi baseline bersama setelah integrasi disetujui. Sinkronkan main, buat
 ## Stage 4C - validasi presensi
 RPC authenticated memeriksa profil aktif, pengampu atau enrollment. Kunci HMAC-SHA256 dibuat PostgreSQL dan hanya dapat dibaca fungsi trusted. Token hanya memuat versi, sesi, slot 30 detik dan MAC. Postgres memakai clock_timestamp, mengunci kelas saat membuka dan sesi saat menerima presensi atau menutup, lalu memakai kembali record_verified_attendance dan UNIQUE per pertemuan/enrollment. Geofence menghitung jarak server; konfigurasi awal serta keterbatasan GPS ada di panduan Stage 4C.
 Realtime memakai Postgres Changes pada dua tabel existing dengan SELECT RLS, hanya event INSERT sesi/record dan UPDATE sesi. Riverpod memuat ulang snapshot saat event/reconnect dan polling 15 detik. Rekap memakai sesi terbaru dan menggabungkan record per pertemuan. Tidak ada perubahan relasi ERD konseptual; skema fisik memperoleh max_accuracy_m, tabel kunci privat ber-RLS, dan publikasi dua tabel.
+
+## Stage 4C-R1
+Tanggal tanpa jam perangkat dihitung di PostgreSQL dan preview UTC berbasis kalender. Batas defensif 1-52 pertemuan dan rentang semester; jadwal aktual disimpan pada class_meetings. Pertemuan lama tanpa tanggal yang dapat dibuktikan tetap nullable. Agenda dapat diedit dan perubahan tanggal terkunci jika sudah memiliki sesi presensi.
+
+## Stage 4C-R2
+Pengajuan aktif mereservasi jadwal sampai ditolak secara final atau diterima. Keputusan adalah event append-only. class_lecturers tetap proyeksi resmi sehingga ACL roster, nilai dan presensi terjaga; link lama diimpor sebagai accepted tanpa tanggal keputusan historis yang direka. Penggantian pengampu yang telah menerima menunggu workflow khusus.
+
+## Stage 4C-R3 dan R4
+KRS memakai jadwal aktual; template legacy hanya diproyeksikan saat kelas belum memiliki tanggal. Presensi memeriksa tanggal kalender Asia/Jakarta dan hanya memakai identitas pertemuan yang telah disimpan. Riwayat tanpa tanggal tetap terlihat; pembukaan baru perlu pertemuan yang memiliki tanggal. Edit tanggal diblokir setelah ada sesi. RLS dan FK E-Learning dipertahankan saat referensi pertemuan menjadi opsional. Fixture verifikasi dipisahkan karena stack utama berisi data pengujian pengguna.
+
+Untuk kelas baru, satu sesi aktif per kelas dipertahankan dari Stage 4C. Jumlah dipilih saat generate dan tidak tersedia tombol untuk mengurangi daftar pertemuan yang sudah tersimpan. Riwayat presensi mengagregasi kehadiran per pertemuan dan menampilkan status sesi terbaru; setiap pembukaan tetap tersimpan di attendance_sessions. Indikator GPS perangkat tetap punya batas terhadap spoofing.

@@ -86,3 +86,6 @@ Migrasi tambahan 20261216190000_letter_drafts.sql menambah dua fungsi save_lette
 
 ## Stage 4C - ekstensi skema fisik
 Migrasi 20261217000001 menambah kebijakan akurasi pada attendance_sessions, kunci HMAC pada schema privat, lima RPC presensi authenticated serta satu helper privat. Dua tabel existing masuk publikasi supabase_realtime. FK kelas/pertemuan/enrollment, UNIQUE kehadiran dan kebijakan baca tetap dipakai. Tidak ada entitas akademik baru pada ERD konseptual.
+
+## Stage 4C-R
+Migrasi 20261217000002-00005 memperluas class_meetings dengan tanggal, jam, ruangan dan agenda; menambah dua tabel penugasan dengan RLS; membatasi pembukaan presensi pada pertemuan tersimpan; dan menjaga jalur master lama. class_lecturers dipertahankan untuk otorisasi yang sudah mapan, dengan backfill penugasan accepted legacy. Upaya pengajuan dan edit jadwal memakai urutan penguncian seragam dengan perubahan akademik.

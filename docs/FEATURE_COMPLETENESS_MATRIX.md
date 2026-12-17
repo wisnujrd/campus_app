@@ -82,3 +82,13 @@ Notifikasi: backend list, unread, mark one/all, filter dan navigasi. Realtime da
 | Realtime kelas | Terverifikasi via klien WebSocket terpisah, termasuk isolasi peran dan reconnect. |
 | Kamera, GPS dan proyektor lintas laptop/HP | Implementasi tersedia; penerimaan fisik menunggu. |
 | Modul tim | Notifikasi, surat digital, UKT, Auth dan akademik tetap tersedia sesuai baseline. |
+
+## Stage 4C-R
+| Area | Kondisi |
+| --- | --- |
+| Planning kelas dan pertemuan | Workflow admin, preview, agenda dan perubahan tanggal satu pertemuan tersedia. |
+| Penugasan | Pengajuan, respons dosen, review admin, event persisten dan notifikasi. |
+| KRS, jadwal dan presensi | Menggunakan penugasan diterima dan pertemuan yang sudah tersimpan. Pembukaan ulang mempertahankan catatan per pertemuan. |
+| Arsip legacy | ID dan histori tetap ada. Tanggal yang tidak diketahui tetap kosong. |
+| E-Learning | Referensi pertemuan materi menjadi opsional, FK kelas tetap berlaku. Pekerjaan fitur menunggu Stage 4D. |
+| Uji fisik | Menunggu perangkat. |

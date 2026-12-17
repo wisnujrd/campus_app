@@ -63,3 +63,6 @@ Android fisik belum tersedia pada adb devices. Verifikasi klik manual mencakup p
 
 ## Stage 4C
 Gunakan [panduan Web, Android dan checklist perangkat fisik](architecture/STAGE4C_ATTENDANCE_LOCAL.md). Uji native dan build tidak menggantikan proyeksi QR, kamera dan lokasi pada HP.
+
+## Stage 4C-R
+Jalankan uji mulai dari kelas baru dan preview pertemuan, lalu pengajuan, penolakan, konfirmasi ulang, KRS dan enrollment. Pilih pertemuan dari jadwal dosen, proyeksikan QR, pindai dengan HP, tutup dan buka kembali pertemuan yang sama. Periksa QR lama ditolak, roster tetap berisi mahasiswa terdahulu, dan nomor pertemuan tidak bertambah.

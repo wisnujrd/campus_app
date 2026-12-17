@@ -18,9 +18,11 @@ import 'attendance_messages.dart';
 import 'projector_page.dart';
 import 'scanner_page.dart';
 import 'session_form.dart';
+import '../../academic/repositories/meeting_repository.dart';
 
 class AttendancePage extends ConsumerWidget {
-  const AttendancePage({super.key});
+  const AttendancePage({super.key, this.meetingId});
+  final String? meetingId;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
@@ -50,10 +52,14 @@ class AttendancePage extends ConsumerWidget {
     final data = state.value;
     if (data == null) return const Center(child: CircularProgressIndicator());
     final now = attendanceNow(ref);
+    final planning = ref.watch(plannedMeetingsProvider);
+    final meetings = planning.value ?? const <PlannedMeeting>[];
     final live = [
       for (final entry in data.entries)
         for (final r in entry.value)
-          if (r.latest.active(now)) (course: entry.key, report: r),
+          if (r.latest.active(now) &&
+              (meetingId == null || meetingId == r.meeting.id))
+            (course: entry.key, report: r),
     ];
     if (live.isNotEmpty) ref.watch(attendanceTickProvider);
     final count = data.values.expand((v) => v).length;
@@ -131,6 +137,8 @@ class AttendancePage extends ConsumerWidget {
                         '${l.attPresent} · ${entry.value.expand((r) => r.present).length} / ${entry.value.length * (teacher ? entry.key.size : 1)}',
                       ),
                     if (teacher &&
+                        demo &&
+                        !meetings.any((m) => m.classId == entry.key.id) &&
                         !entry.value.any((r) => r.latest.active(now))) ...[
                       const SizedBox(height: 12),
                       FilledButton.icon(
@@ -138,14 +146,65 @@ class AttendancePage extends ConsumerWidget {
                         label: Text(l.attOpen),
                         onPressed: () => showDialog<void>(
                           context: context,
-                          builder: (_) => SessionForm(
-                            entry.key,
-                            entry.value.isEmpty
-                                ? 1
-                                : (entry.value.first.meeting.number % 16) + 1,
-                          ),
+                          builder: (_) => SessionForm(entry.key, 1),
                         ),
                       ),
+                    ],
+                    if (teacher &&
+                        (!demo ||
+                            meetings.any(
+                              (m) => m.classId == entry.key.id,
+                            ))) ...[
+                      if (planning.isLoading) const LinearProgressIndicator(),
+                      if (planning.hasError)
+                        TextButton(
+                          onPressed: () =>
+                              ref.invalidate(plannedMeetingsProvider),
+                          child: Text(l.accountRefresh),
+                        ),
+                      for (final meeting in meetings.where(
+                        (m) =>
+                            m.classId == entry.key.id &&
+                            (meetingId == null || meetingId == m.id),
+                      ))
+                        ExpansionTile(
+                          initiallyExpanded: meetingId == meeting.id,
+                          title: Text(
+                            '${l.attMeeting} ${meeting.number} - ${meeting.topic}',
+                          ),
+                          subtitle: Text(
+                            '${DateFormat.yMMMd(l.localeName).format(meeting.date)} - ${meeting.start}-${meeting.end} - ${meeting.room}',
+                          ),
+                          children: [
+                            if (meeting.description.isNotEmpty)
+                              Text(meeting.description),
+                            Text(
+                              '${l.attPresent} - ${entry.value.where((r) => r.meeting.id == meeting.id).firstOrNull?.present.length ?? 0}/${entry.key.size}',
+                            ),
+                            if (!meeting.canOpen(now))
+                              Text(l.attFutureMeeting)
+                            else if (!entry.value.any(
+                              (r) => r.latest.active(now),
+                            ))
+                              FilledButton(
+                                onPressed: () => showDialog<void>(
+                                  context: context,
+                                  builder: (_) => SessionForm(
+                                    entry.key,
+                                    meeting.number,
+                                    fixedMeeting: true,
+                                  ),
+                                ),
+                                child: Text(
+                                  entry.value.any(
+                                        (r) => r.meeting.id == meeting.id,
+                                      )
+                                      ? l.attReopen
+                                      : l.attOpen,
+                                ),
+                              ),
+                          ],
+                        ),
                     ],
                     if (entry.value.isEmpty)
                       Padding(
@@ -187,7 +246,9 @@ class _Report extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final date = DateFormat.yMMMd(l.localeName).add_Hm();
     final active = report.latest.active(now);
-    final title = '${l.attMeeting} ${report.meeting.number}';
+    final title =
+        '${l.attMeeting} ${report.meeting.number} ${report.meeting.topic}'
+            .trim();
     final status = active ? l.active : l.attEnded;
     if (teacher) {
       return ExpansionTile(
@@ -328,6 +389,7 @@ class _LiveCardState extends ConsumerState<_LiveCard> {
             Text(
               '${DateFormat.Hm(l.localeName).format(s.start)} - ${DateFormat.Hm(l.localeName).format(s.end)}',
             ),
+          if (s.meeting.topic.isNotEmpty) Text(s.meeting.topic),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,

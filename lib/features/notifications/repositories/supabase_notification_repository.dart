@@ -101,4 +101,6 @@ String noticeRoute(NoticeEvent event, UserRole role) => switch (event) {
   NoticeEvent.deadline ||
   NoticeEvent.feedback => '/elearning',
   NoticeEvent.gradesPublished => '/grades',
+  NoticeEvent.lecturerAssignment =>
+    role == UserRole.admin ? '/admin/master?section=assignments' : '/classes',
 };

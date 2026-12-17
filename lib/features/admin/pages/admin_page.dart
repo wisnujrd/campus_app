@@ -1,3 +1,6 @@
+import 'meeting_preview.dart';
+import '../../classes/pages/assignment_list.dart';
+import '../../classes/repositories/assignment_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -629,6 +632,96 @@ class _AdminPageState extends ConsumerState<AdminPage> {
         required: v[10] == 'yes',
       )),
     );
+    Future<void> plan() async {
+      List<String>? input;
+      await _form(
+        l.meetingPreview,
+        [
+          _field(l.adminCourse, '', courses),
+          _field(l.profileTerm, repo.activeTerm, terms),
+          _field(l.adminSection, ''),
+          _field(l.room, '', rooms),
+          _field(l.academicField('starts_on'), ''),
+          _field(l.adminDay, '1'),
+          _field(l.adminStart, '08:00'),
+          _field(l.adminEnd, '09:40'),
+          _field(l.adminCapacity, '30'),
+          _field(l.meetingCount, '16'),
+        ],
+        (values) {
+          final start = DateTime.tryParse(values[4]);
+          final day = int.tryParse(values[5]) ?? 0;
+          final count = int.tryParse(values[9]) ?? 0;
+          if (start == null || day < 1 || day > 7 || count < 1 || count > 52) {
+            throw AdminIssue.invalid;
+          }
+          input = List.of(values);
+        },
+      );
+      final v = input;
+      if (!mounted || v == null) return;
+      final dates = weeklyMeetings(
+        DateTime.parse(v[4]),
+        int.parse(v[5]),
+        int.parse(v[9]),
+      );
+      final agendas = await previewMeetings(
+        context,
+        dates,
+        '${v[6]} - ${v[7]}',
+      );
+      if (!mounted || agendas == null) return;
+      _apply(
+        () => repo.savePlannedClass(
+          (
+            id: '',
+            course: v[0],
+            semester: v[1],
+            section: v[2],
+            lecturer: '',
+            room: v[3],
+            day: int.parse(v[5]),
+            start: v[6],
+            end: v[7],
+            capacity: int.tryParse(v[8]) ?? 0,
+            prerequisite: null,
+            required: true,
+          ),
+          dates,
+          agendas,
+        ),
+      );
+    }
+
+    Future<void> assign(String id) async {
+      final selected = await showDialog<String>(
+        context: context,
+        builder: (dialog) => SimpleDialog(
+          title: Text(l.assignmentTitle),
+          children: [
+            for (final entry in lecturers.entries)
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(dialog, entry.key),
+                child: Text(entry.value),
+              ),
+          ],
+        ),
+      );
+      if (!mounted || selected == null) return;
+      try {
+        await ref
+            .read(assignmentRepositoryProvider)
+            .change('propose', id, teacher: selected);
+        if (mounted) ref.invalidate(assignmentsProvider);
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l.adminError)));
+        }
+      }
+    }
+
     final list = repo
         .classes()
         .where(
@@ -637,13 +730,16 @@ class _AdminPageState extends ConsumerState<AdminPage> {
         )
         .toList();
     return [
-      _button(l.learnAdd, () => edit()),
+      _button(l.learnAdd, plan),
+      const AssignmentList(admin: true),
       if (list.isEmpty) Text(l.learnEmpty),
       for (final c in list)
         _row(
           '${courses[c.courseId] ?? c.courseId} · ${c.classCode}',
           '${c.semesterId} · ${repo.classInput(c.id)!.room} · ${repo.classInput(c.id)!.start}–${repo.classInput(c.id)!.end}',
-          tap: () => edit(repo.classInput(c.id)),
+          tap: repo.hasMeetingPlan(c.id)
+              ? () => assign(c.id)
+              : () => edit(repo.classInput(c.id)),
           trailing: IconButton(
             icon: const Icon(Icons.delete_outline),
             tooltip: l.learnDelete,

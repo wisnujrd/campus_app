@@ -9,6 +9,71 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get attUnplanned => 'Jadwal pertemuan belum ditetapkan admin.';
+
+  @override
+  String get attFutureMeeting =>
+      'Presensi belum dapat dibuka untuk pertemuan mendatang.';
+
+  @override
+  String get attReopen => 'Buka kembali presensi';
+
+  @override
+  String get assignmentTitle => 'Pengajuan kelas mengajar';
+
+  @override
+  String get assignmentPending => 'Menunggu konfirmasi dosen';
+
+  @override
+  String get assignmentAccepted => 'Diterima';
+
+  @override
+  String get assignmentRejected => 'Penolakan diajukan';
+
+  @override
+  String get assignmentApproved => 'Penolakan disetujui';
+
+  @override
+  String get assignmentReconsider => 'Konfirmasi ulang';
+
+  @override
+  String get assignmentUnassigned => 'Belum ditugaskan';
+
+  @override
+  String get assignmentReason => 'Alasan atau catatan';
+
+  @override
+  String get assignmentConflict => 'Jadwal bentrok dengan pertemuan lain.';
+
+  @override
+  String get assignmentAccept => 'Terima kelas';
+
+  @override
+  String get assignmentReject => 'Ajukan penolakan';
+
+  @override
+  String get assignmentApprove => 'Setujui penolakan';
+
+  @override
+  String get assignmentReturn => 'Minta konfirmasi ulang';
+
+  @override
+  String get meetingPreview => 'Pratinjau pertemuan';
+
+  @override
+  String get meetingCount => 'Jumlah pertemuan';
+
+  @override
+  String get meetingTopic => 'Topik pembelajaran';
+
+  @override
+  String get meetingDescription => 'Deskripsi pembelajaran';
+
+  @override
+  String get meetingInvalid =>
+      'Periksa tanggal, hari (1?7), jam, dan jumlah pertemuan (1?52).';
+
+  @override
   String get adminStatus => 'Status';
 
   @override

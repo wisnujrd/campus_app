@@ -15,7 +15,7 @@ async function run() {
     const { Client } = require(process.env.KAMPUSONE_TEST_PG || 'pg');
     const url = new URL(process.env.KAMPUSONE_LOCAL_DB_URL);
     assert.ok(['127.0.0.1', 'localhost'].includes(url.hostname) &&
-      url.port === '54322' && url.pathname === '/postgres', 'Expected local Supabase DB');
+      ['54322','46222'].includes(url.port) && url.pathname === '/postgres', 'Expected local Supabase DB');
     db = new Client({ connectionString: url.href });
     await db.connect();
     await db.query('begin');
@@ -166,6 +166,7 @@ async function run() {
     await statement('delete from public.course_prerequisites where course_id=$1',[id(24)]);
     await statement(`insert into public.course_classes(id,course_id,semester_id,section,capacity)
       values($1,$2,$3,'TEST',10)`,[id(151),id(22),id(14)]);
+    await statement('insert into public.class_lecturers(class_id,lecturer_id) values($1,$2)',[id(151),id(5)]);
     await statement(`insert into public.class_schedules(class_id,room_id,weekday,starts_at,ends_at)
       values($1,$2,5,'08:30','10:00')`,[id(151),id(15)]);
     await statement(`insert into public.study_plan_items(id,plan_id,student_id,semester_id,class_id)

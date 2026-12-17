@@ -3,8 +3,8 @@ const { randomUUID } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const attendance = require('./attendance_local.cjs');
 
-const api = 'http://127.0.0.1:54321';
-const container = 'supabase_db_kampusone-local';
+const api = process.env.KAMPUSONE_LOCAL_API_ORIGIN || 'http://127.0.0.1:54321';
+const container = process.env.KAMPUSONE_LOCAL_DB_CONTAINER || 'supabase_db_kampusone-local';
 const id = (n) => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
 const service = process.env.KAMPUSONE_LOCAL_SERVICE_KEY;
 const anon = process.env.KAMPUSONE_LOCAL_ANON_KEY;
@@ -227,7 +227,7 @@ async function main() {
     sql("update public.profiles set active=true where id='" + id(1) + "';");
     console.log('PASS PostgREST RLS, role escalation, disabled profile, inbox and mutation boundaries');
     await storage(student, otherLecturer);
-    await attendance({ anon, student, peer, lecturer, otherLecturer, id, rpc, request, rows, sql });
+    await attendance({ api, anon, student, peer, lecturer, otherLecturer, admin, id, rpc, request, rows, sql });
 
     const refresh = sessions[0].refresh_token;
     await ok('/auth/v1/logout', { token: student, method: 'POST' });

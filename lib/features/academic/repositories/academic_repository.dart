@@ -105,6 +105,7 @@ class MockAcademicRepository implements AcademicRepository {
       ],
       offered: [
         for (final c in db.classes)
+          if (!db.plannedMeetings.any((m) => m.classId == c.id) || db.classLecturers.any((a) => a.classId == c.id))
           if (c.semesterId == MockDatabase.krsSemesterId) db.classInfoOf(c.id),
       ],
       plannedIds: {

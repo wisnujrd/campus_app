@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../../features/attendance/services/attendance_services.dart';
 import '../../features/attendance/models/attendance.dart';
+import '../../features/academic/models/planned_meeting.dart';
 import '../../features/finance/models/payment.dart';
 import '../../features/elearning/models/learning.dart';
 import '../../features/administration/models/letter.dart';
@@ -68,6 +69,8 @@ class MockDatabase {
   ];
 
   final meetings = <String, ClassMeeting>{};
+  final plannedMeetings = <PlannedMeeting>[];
+  final teachingAssignments = <Map<String, dynamic>>[];
   final attendanceSessions = <AttendanceSession>[];
   final attendanceRecords = <AttendanceRecord>[];
   final courses = <Course>[];

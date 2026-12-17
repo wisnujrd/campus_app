@@ -12,6 +12,7 @@ enum NoticeEvent {
   deadline,
   feedback,
   gradesPublished,
+  lecturerAssignment,
 }
 
 class CampusNotice {
