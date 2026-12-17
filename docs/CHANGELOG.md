@@ -272,3 +272,13 @@ Regresi integrasi PR #3-#6 lulus pada 15 migrasi lokal, 148 tes reguler, seluruh
 - Tes baru: test/learning_backend_test.dart (25), satu tes pemetaan notifikasi e-learning di notifications_backend_test, dan test/integration/supabase_learning_local_test.dart (5, dijalankan lewat supabase/tests/learning_local.ps1). Tes e-learning lama disesuaikan ke antarmuka async.
 
 Verifikasi: flutter analyze bersih. flutter test 170 lulus dan 19 dilewati (termasuk 5 tes integrasi e-learning yang hanya berjalan lewat skrip lokal). learning_local.ps1 lulus 5/5 dengan sisa 0 baris dan 0 objek Storage. Uji SQL rollback migrasi 25/25. Uji browser ID/EN terhadap stack lokal lulus dari terbit materi berkas sampai feedback terlihat.
+
+## 17 Desember 2026 · Stage 4 unit UKT tahap transaksi
+- Edge Function baru supabase/functions/payments dengan action info, start, check, cancel dan simulate (sandbox saja) untuk mahasiswa aktif. Fungsi mengambil jumlah dari tagihan, menjaga idempotensi checkout_key, memakai ulang transaksi menunggu dan memberi batas 15 menit dengan referensi SIM-VA- atau SIM-QRIS-. Hasil final dicatat lewat apply_verified_payment. Tanpa migrasi baru.
+- SupabasePaymentRepository bertransaksi lewat fungsi itu, memetakan galat ke PaymentIssue tanpa teks backend dan membaca flag sandbox dari server. Provider baru paymentSandboxProvider.
+- Halaman UKT mode backend menampilkan form bayar, referensi gateway, hitung mundur dari expires_at server, Periksa status dan Batalkan transaksi. Tombol sandbox hanya muncul bila server mengizinkan. Tujuh kunci l10n baru (ID/EN).
+- Tes baru: test/payments_txn_test.dart (19) dan test/integration/supabase_payments_txn_local_test.dart (8, dijalankan lewat supabase/tests/payments_txn_local.ps1 [-Sandbox on|off]). test/payments_backend_test.dart disesuaikan.
+
+Verifikasi: flutter analyze bersih. flutter test 163 lulus dan 22 dilewati. payments_txn_local.ps1 lulus 7 dan melewati 1, baik saat sandbox aktif maupun mati, dengan sisa data 0. Uji browser di port 8613 lulus: VA sampai Lunas, QRIS sampai batal dan label bahasa Inggris.
+
+Integrasi main (PR #7): merge 0f87540 menggabungkan origin/main 17fabc3. Provider UKT memakai supabaseClientProvider, dan tes baru membuktikan repository transaksi memanggil fungsi lewat client itu. payments_txn_local.ps1 memakai Supabase CLI dari PATH, lalu npx bila tidak ada, dengan pola $root dan KAMPUSONE_TEST_FLUTTER dari main. Label bahasa Inggris payVa, payQris, payConfirm dan payReceipt kini memakai Simulated. Verifikasi: analyze bersih, flutter test 168 lulus dan 24 dilewati, payments_txn_local.ps1 lulus 7 dan melewati 1 dengan sisa 0. Uji browser build profile di port 8613 lulus: VA sampai Lunas, QRIS sampai batal, dan label bahasa Inggris baru tampil.

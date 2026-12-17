@@ -1010,6 +1010,48 @@ abstract class AppLocalizations {
   /// **'Tagihan dari data kampus. Pembayaran online belum terhubung ke server.'**
   String get payServer;
 
+  /// No description provided for @payOnline.
+  ///
+  /// In id, this message translates to:
+  /// **'Tagihan dan transaksi dari server kampus. Gateway masih simulasi, tanpa uang sungguhan.'**
+  String get payOnline;
+
+  /// No description provided for @payVaServer.
+  ///
+  /// In id, this message translates to:
+  /// **'Nomor VA simulasi dari server. Nomor ini tidak dapat menerima transfer.'**
+  String get payVaServer;
+
+  /// No description provided for @payQrServer.
+  ///
+  /// In id, this message translates to:
+  /// **'QRIS simulasi dari server, tanpa kode yang dapat dibayar.'**
+  String get payQrServer;
+
+  /// No description provided for @paySandboxNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Sandbox server aktif. Tombol berikut hanya menyimulasikan hasil gateway.'**
+  String get paySandboxNote;
+
+  /// No description provided for @paySandboxSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Sandbox: bayar berhasil'**
+  String get paySandboxSuccess;
+
+  /// No description provided for @paySandboxFail.
+  ///
+  /// In id, this message translates to:
+  /// **'Sandbox: bayar gagal'**
+  String get paySandboxFail;
+
+  /// No description provided for @paySandboxOff.
+  ///
+  /// In id, this message translates to:
+  /// **'Sandbox pembayaran tidak aktif di server.'**
+  String get paySandboxOff;
+
   /// No description provided for @attProject.
   ///
   /// In id, this message translates to:

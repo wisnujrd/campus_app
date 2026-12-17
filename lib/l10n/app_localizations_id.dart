@@ -475,6 +475,31 @@ class AppLocalizationsId extends AppLocalizations {
       'Tagihan dari data kampus. Pembayaran online belum terhubung ke server.';
 
   @override
+  String get payOnline =>
+      'Tagihan dan transaksi dari server kampus. Gateway masih simulasi, tanpa uang sungguhan.';
+
+  @override
+  String get payVaServer =>
+      'Nomor VA simulasi dari server. Nomor ini tidak dapat menerima transfer.';
+
+  @override
+  String get payQrServer =>
+      'QRIS simulasi dari server, tanpa kode yang dapat dibayar.';
+
+  @override
+  String get paySandboxNote =>
+      'Sandbox server aktif. Tombol berikut hanya menyimulasikan hasil gateway.';
+
+  @override
+  String get paySandboxSuccess => 'Sandbox: bayar berhasil';
+
+  @override
+  String get paySandboxFail => 'Sandbox: bayar gagal';
+
+  @override
+  String get paySandboxOff => 'Sandbox pembayaran tidak aktif di server.';
+
+  @override
   String get attProject => 'Mode proyektor';
 
   @override

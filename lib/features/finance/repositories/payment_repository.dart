@@ -12,6 +12,14 @@ abstract interface class PaymentRepository {
   Future<Payment> start(String billId, Method method);
   Future<Payment> check(String id);
   Future<Payment> cancel(String id);
+
+  /// Whether [settle] is accepted: always by the demo gateway, by the server
+  /// only while its sandbox is on. Neither moves real money.
+  Future<bool> sandbox();
+
+  /// Has the gateway sandbox settle a pending transaction as
+  /// [PaymentStatus.success] or [PaymentStatus.failed].
+  Future<Payment> settle(String id, PaymentStatus outcome);
 }
 
 class MockPaymentRepository implements PaymentRepository {
@@ -85,6 +93,17 @@ class MockPaymentRepository implements PaymentRepository {
   @override
   Future<Payment> cancel(String id) async =>
       simulate(id, PaymentStatus.cancelled);
+
+  @override
+  Future<bool> sandbox() async => true;
+
+  @override
+  Future<Payment> settle(String id, PaymentStatus outcome) async {
+    if (outcome != PaymentStatus.success && outcome != PaymentStatus.failed) {
+      throw PaymentIssue.invalidTransition;
+    }
+    return simulate(id, outcome);
+  }
 
   /// Settles a pending transaction as the demo gateway would.
   Payment simulate(String id, PaymentStatus status) {

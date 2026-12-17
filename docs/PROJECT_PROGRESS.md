@@ -195,7 +195,7 @@ Unit fungsi dan Storage selesai. KRS memakai penguncian tabel konservatif, valid
 
 - [x] Stage 3 · Verifikasi native Supabase lokal: migrasi dan seed, native_smoke dan native_full, 34 pemeriksaan HTTP Auth/PostgREST/Storage, serta KRS dua koneksi (commit dan rollback) lulus pada 16 Desember 2026.
 - [ ] Stage 3 · Konfirmasi kebijakan resmi kampus (kurikulum, nilai mutu, status akademik, surat, geofence, settlement terlambat) dan uji beban lock KRS. Tidak bisa diselesaikan dari kode.
-- [ ] Stage 4 · Disetujui pengguna pada 16 Desember 2026 dan dikerjakan per unit. Unit Auth, tampilan fitur yang belum terhubung, notifikasi, surat digital dan UKT tahap baca selesai. Repository akademik, dosen dan admin dikerjakan di branch stage-4-integration. Repository fitur lain belum.
+- [ ] Stage 4 · Disetujui pengguna pada 16 Desember 2026 dan dikerjakan per unit. Unit Auth, tampilan fitur yang belum terhubung, notifikasi, surat digital, E-Learning, UKT tahap baca dan UKT tahap transaksi selesai. Repository akademik, dosen dan admin dikerjakan di branch stage-4-integration. Repository fitur lain belum.
 
 Regresi akhir Stage 3 lulus. Analyze bersih, 58/58 tes Flutter lulus, build Web dan APK debug DEMO_MODE=true berhasil, git diff --check bersih. Harness PostgreSQL PGlite lulus ulang.
 
@@ -283,3 +283,8 @@ Lihat [riwayat tim](CHANGELOG.md) untuk verifikasi 001-007 dan Auth sebelum peng
 
 
 Gate integrasi lokal lulus. Enam konflik selesai dan 45 path auto-merge diperiksa. Baseline siap untuk merge commit dan PR setelah persetujuan. Android fisik masih pending.
+
+## Unit Stage 4 · UKT tahap transaksi
+
+- [x] Stage 4 · UKT tahap transaksi: Edge Function payments memulai, memeriksa dan membatalkan transaksi VA/QRIS. Fungsi mewajibkan JWT dan mahasiswa aktif, dan service role hanya ada di server. Jumlah diambil dari tagihan, checkout_key menjaga idempotensi, batasnya 15 menit, dan kedaluwarsa dicatat server. Hasil sandbox hanya tersedia bila PAYMENT_SANDBOX=true. Di mode backend, halaman UKT kembali menampilkan form bayar, hitung mundur dari server, periksa/batal dan tombol sandbox berlabel jelas. Tanpa migrasi baru. 163 tes lulus. Tes lokal lulus 7 dan melewati 1, baik dengan sandbox aktif maupun mati. Uji browser ID/EN terhadap stack lokal lulus. Gateway sungguhan, webhook dan scheduler rekonsiliasi belum.
+- [x] Integrasi main (PR #7): merge 0f87540 dan satu commit perbaikan, lokal tanpa push. analyze bersih, 168 tes lulus dan 24 dilewati, payments_txn_local.ps1 lulus 7 dan melewati 1 dengan sisa 0, dan uji browser ID/EN build profile di port 8613 lulus (VA sampai berhasil, QRIS sampai batal). Provider UKT memakai supabaseClientProvider, skrip lokal menemukan Supabase CLI dari PATH, dan label bahasa Inggris UKT memakai Simulated.
