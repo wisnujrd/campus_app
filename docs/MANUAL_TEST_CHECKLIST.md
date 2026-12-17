@@ -60,3 +60,6 @@ Uji Chrome terarah terhadap checkout dan bukti pembayaran kembali tertahan pada 
 ## Integrasi PR #3-#6
 
 Android fisik belum tersedia pada adb devices. Verifikasi klik manual mencakup pergantian akun di Notification Center, proses surat mahasiswa-admin, dan tagihan serta riwayat UKT. ADB Reverse tetap memakai 127.0.0.1:54321.
+
+## Stage 4C
+Gunakan [panduan Web, Android dan checklist perangkat fisik](architecture/STAGE4C_ATTENDANCE_LOCAL.md). Uji native dan build tidak menggantikan proyeksi QR, kamera dan lokasi pada HP.

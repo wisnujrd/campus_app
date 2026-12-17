@@ -76,3 +76,6 @@ erDiagram
 ```
 
 ERD fisik lama belum tersedia. Dibanding ERD konseptual, usulan mengikat profil ke Auth, menambahkan keanggotaan kurikulum, pertemuan, publikasi nilai, kiriman tugas, metadata attachment, histori surat, ledger gateway dan audit. Scope majemuk pada item KRS, enrollment, presensi, nilai dan pengumpulan menolak referensi lintas kelas atau semester. Tabel role terpisah diganti enum role pada profil server.
+
+## Penyesuaian fisik Stage 4C
+Relasi presensi tetap memakai CLASS_MEETINGS, ATTENDANCE_SESSIONS, ATTENDANCE_RECORDS dan CLASS_ENROLLMENTS. Migrasi 20261217000001 menambah ATTENDANCE_SESSIONS.max_accuracy_m. Kunci penandatangan QR tersimpan pada tabel internal campus_private.attendance_qr_key yang tidak berelasi dengan entitas akademik. Rincian publikasi dan fungsi ada di [Database Foundation](../database/DATABASE_FOUNDATION.md).

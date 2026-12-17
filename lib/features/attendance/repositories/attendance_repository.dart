@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../notifications/models/campus_notice.dart';
 import '../../../shared/mock/mock_database.dart';
 import '../../../shared/models/entities.dart';
@@ -6,19 +8,19 @@ import '../models/attendance.dart';
 import '../services/attendance_services.dart';
 
 abstract interface class AttendanceRepository {
-  List<AttendanceClass> classes();
-  List<MeetingReport> reports(String classId);
-  AttendanceSession open(
+  FutureOr<List<AttendanceClass>> classes();
+  FutureOr<List<MeetingReport>> reports(String classId);
+  FutureOr<AttendanceSession> open(
     String classId,
     int meeting,
     int minutes,
     Coordinates center,
     double radius,
   );
-  void close(String id);
-  String displayToken(String id);
+  FutureOr<void> close(String id);
+  FutureOr<String> displayToken(String id);
   String simulateScan(String id);
-  void attend(
+  FutureOr<void> attend(
     String id,
     String token,
     Coordinates position, {

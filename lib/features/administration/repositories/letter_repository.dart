@@ -2,6 +2,7 @@ import '../../../shared/mock/mock_database.dart';
 import '../../../shared/models/entities.dart';
 import '../../../shared/models/user_role.dart';
 import '../../elearning/services/learning_storage.dart';
+import '../../elearning/models/learning.dart';
 import '../../notifications/models/campus_notice.dart';
 import '../models/letter.dart';
 import '../services/letter_document.dart';
@@ -21,8 +22,15 @@ abstract interface class LetterRepository {
     ({String name, int size})? file, {
     String? id,
     bool submit = false,
+    LearningAttachment? upload,
   });
-  Future<void> transition(String id, LetterStatus target, {String note = ''});
+  Future<void> transition(
+    String id,
+    LetterStatus target, {
+    String note = '',
+    LearningAttachment? upload,
+  });
+  Future<String?> fileUrl(String attachmentId);
   Future<String> document(String id);
 }
 
@@ -74,6 +82,7 @@ class MockLetterRepository implements LetterRepository {
     ({String name, int size})? file, {
     String? id,
     bool submit = false,
+    LearningUpload? upload,
   }) async {
     if (role != UserRole.student) throw LetterIssue.access;
     if (!validLetterText(purpose) ||
@@ -97,7 +106,12 @@ class MockLetterRepository implements LetterRepository {
       type,
       purpose.trim(),
       extra.trim(),
-      file == null ? null : storage.stage(file.name, file.size),
+      file == null && upload == null
+          ? null
+          : storage.stage(
+              file?.name ?? upload!.name,
+              file?.size ?? upload?.size ?? 0,
+            ),
       List.unmodifiable([
         ...?old?.steps,
         if (old == null) (status: LetterStatus.draft, time: now, note: ''),
@@ -113,6 +127,7 @@ class MockLetterRepository implements LetterRepository {
     String id,
     LetterStatus target, {
     String note = '',
+    LearningUpload? upload,
   }) async {
     final old = _find(id);
     final allowed = role == UserRole.admin
@@ -209,4 +224,7 @@ class MockLetterRepository implements LetterRepository {
     if (request.status != LetterStatus.issued) throw LetterIssue.transition;
     return documents.number(request);
   }
+
+  @override
+  Future<String?> fileUrl(String attachmentId) async => null;
 }

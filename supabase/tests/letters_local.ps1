@@ -34,6 +34,12 @@ $accounts = [ordered]@{ A = 'student'; B = 'student'; ADMIN = 'admin' }
 $created = @()
 $code = 1
 try {
+  try {
+    $probe = Invoke-WebRequest -Method Options -Uri "$api/functions/v1/campus-files" -Headers @{ Origin = 'http://localhost:3000' } -UseBasicParsing
+    if ($probe.StatusCode -ne 204) { throw 'unexpected status' }
+  } catch {
+    throw 'campus-files Edge Function is not served. Run `npx supabase functions serve` in another terminal.'
+  }
   foreach ($who in $accounts.Keys) {
     $email = "letter-$tag-$($who.ToLower())@kampusone.invalid"
     $body = @{ email = $email; password = $password; email_confirm = $true } | ConvertTo-Json
@@ -66,6 +72,13 @@ try {
   if ($created.Count) {
     $ids = "'{$($created -join ',')}'::uuid[]"
     $letters = "(select id from public.letter_requests where student_id = any($ids))"
+    $paths = & docker exec $container psql -U postgres -d postgres -At -F '|' -c "select bucket, object_path from public.attachment_objects where owner_id = any($ids)"
+    foreach ($line in @($paths)) {
+      if ($line -notmatch '^([^|]+)\|(.+)$') { continue }
+      $bucket = $Matches[1]
+      $escaped = (($Matches[2] -split '/') | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/'
+      try { Invoke-RestMethod -Method Delete -Uri "$api/storage/v1/object/$bucket/$escaped" -Headers $headers | Out-Null } catch { }
+    }
     $cleanup = @"
 begin;
 delete from public.notifications where recipient_id = any($ids) or entity_id in $letters;
@@ -73,6 +86,7 @@ delete from public.audit_logs where actor_id = any($ids) or entity_id in $letter
 delete from public.issued_letters where request_id in $letters;
 delete from public.letter_status_history where request_id in $letters;
 delete from public.letter_requests where student_id = any($ids);
+delete from public.attachment_objects where owner_id = any($ids);
 delete from public.students where id = any($ids);
 delete from public.profiles where id = any($ids);
 commit;
@@ -81,7 +95,7 @@ commit;
     foreach ($id in $created) {
       Invoke-RestMethod -Method Delete -Uri "$api/auth/v1/admin/users/$id" -Headers $headers | Out-Null
     }
-    $left = docker exec $container psql -U postgres -d postgres -At -c "select (select count(*) from public.letter_requests where student_id = any($ids)) + (select count(*) from public.notifications where recipient_id = any($ids)) + (select count(*) from public.audit_logs where actor_id = any($ids)) + (select count(*) from public.profiles where id = any($ids)) + (select count(*) from auth.users where id = any($ids))"
+    $left = docker exec $container psql -U postgres -d postgres -At -c "select (select count(*) from public.letter_requests where student_id = any($ids)) + (select count(*) from public.attachment_objects where owner_id = any($ids)) + (select count(*) from public.notifications where recipient_id = any($ids)) + (select count(*) from public.audit_logs where actor_id = any($ids)) + (select count(*) from public.profiles where id = any($ids)) + (select count(*) from auth.users where id = any($ids))"
     "Cleanup: $left rows left (expected 0)"
     if ($left -ne '0') { $code = 1 }
   }

@@ -97,7 +97,7 @@ class ProjectorPage extends ConsumerWidget {
     }
     final reports = ref.watch(attendanceReportsProvider);
     if (reports.hasError) return message(l.attUnavailable);
-    final data = reports.asData?.value;
+    final data = reports.value;
     if (data == null) return const Center(child: CircularProgressIndicator());
     final current = data.values
         .expand((list) => list)
@@ -105,30 +105,29 @@ class ProjectorPage extends ConsumerWidget {
         .where((s) => s.id == session.id)
         .firstOrNull;
     if (current == null || current.closed) return message(l.attClosed);
-    final now = ref.watch(attendanceClockProvider)();
+    final now = attendanceNow(ref);
     if (!current.active(now)) return message(l.attExpired);
     ref.watch(attendanceTickProvider);
-    final String code;
-    try {
-      code = ref.watch(attendanceRepositoryProvider).displayToken(current.id);
-    } on AttendanceIssue catch (e) {
-      return message(issueText(l, e));
-    }
-
+    final status = attendanceQr(ref, current, now);
+    if (status.hasError) return message(issueText(l, status.error));
+    final code = status.asData?.value;
+    final demo = ref.watch(attendanceDemoProvider);
     return LayoutBuilder(
       builder: (context, box) {
         final wide = box.maxWidth >= 640 && box.maxWidth > box.maxHeight;
         final side = wide
             ? math.min(box.maxHeight - 24, box.maxWidth * .62)
             : math.min(box.maxWidth - 32, box.maxHeight * .62);
-        final qr = QrImageView(
-          key: ValueKey(current.slot(now)),
-          data: code,
-          size: math.max(140.0, side),
-          backgroundColor: Colors.white,
-          padding: EdgeInsets.all(math.max(16.0, side * .1)),
-          semanticsLabel: l.scanQr,
-        );
+        final qr = code == null
+            ? const CircularProgressIndicator()
+            : QrImageView(
+                key: ValueKey(current.slot(now)),
+                data: code.value,
+                size: math.max(140.0, side),
+                backgroundColor: Colors.white,
+                padding: EdgeInsets.all(math.max(16.0, side * .1)),
+                semanticsLabel: l.scanQr,
+              );
         final scale = (box.maxWidth / 1280).clamp(.64, 1.65);
         Widget timer(String label, DateTime end) => Column(
           children: [
@@ -155,7 +154,7 @@ class ProjectorPage extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '${l.attDemoMode} · ${l.attMeeting} ${current.meeting.number}',
+              '${demo ? l.attDemoMode : l.attDeviceMode} · ${l.attMeeting} ${current.meeting.number}',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Colors.lightBlueAccent.shade100,
@@ -164,7 +163,7 @@ class ProjectorPage extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 16),
-            timer(l.attCode, current.tokenEnd(now)),
+            timer(l.attCode, code?.expiresAt ?? now),
             const Divider(color: Colors.white24, height: 24),
             timer(l.attSession, current.end),
           ],

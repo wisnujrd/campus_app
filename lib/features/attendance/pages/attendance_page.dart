@@ -43,9 +43,13 @@ class AttendancePage extends ConsumerWidget {
         ),
       );
     }
-    final data = state.asData?.value;
+    final demo = ref.watch(attendanceDemoProvider);
+    final realtime = demo
+        ? false
+        : ref.watch(attendanceEventsProvider).value?.connected ?? false;
+    final data = state.value;
     if (data == null) return const Center(child: CircularProgressIndicator());
-    final now = ref.watch(attendanceClockProvider)();
+    final now = attendanceNow(ref);
     final live = [
       for (final entry in data.entries)
         for (final r in entry.value)
@@ -83,7 +87,10 @@ class AttendancePage extends ConsumerWidget {
                 Text('${(attended * 100 / count).round()}%'),
               ],
               const SizedBox(height: 8),
-              Text(l.attDemo, style: Theme.of(context).textTheme.bodySmall),
+              Text(
+                demo ? l.attDemo : (realtime ? l.attBackend : l.attPolling),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ],
           ),
         ),
@@ -283,7 +290,9 @@ class _LiveCardState extends ConsumerState<_LiveCard> {
         return;
       }
       if (repo != ref.read(attendanceRepositoryProvider)) return;
-      repo.attend(s.id, value, point, simulated: demo);
+      await repo.attend(s.id, value, point, simulated: demo);
+      if (mounted && !demo) ref.invalidate(attendanceReportsProvider);
+      if (!messenger.mounted) return;
       messenger.showSnackBar(SnackBar(content: Text(l.attSuccess)));
     } on AttendanceIssue catch (e) {
       if (mounted) {
@@ -302,14 +311,9 @@ class _LiveCardState extends ConsumerState<_LiveCard> {
     final l = AppLocalizations.of(context);
     final repo = ref.watch(attendanceRepositoryProvider);
     final present = widget.report.present;
-    String? qr;
-    if (widget.teacher) {
-      try {
-        qr = repo.displayToken(s.id);
-      } on AttendanceIssue catch (e) {
-        return AppCard(child: Text(issueText(l, e)));
-      }
-    }
+    final demo = ref.watch(attendanceDemoProvider);
+    final qrState = widget.teacher ? attendanceQr(ref, s, widget.now) : null;
+    final qr = qrState?.asData?.value;
     return AppCard(
       borderColor: Theme.of(context).colorScheme.primary.withValues(alpha: .35),
       child: Column(
@@ -320,29 +324,37 @@ class _LiveCardState extends ConsumerState<_LiveCard> {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           Text('${l.attMeeting} ${s.meeting.number} · ${s.radius} m'),
+          if (widget.teacher)
+            Text(
+              '${DateFormat.Hm(l.localeName).format(s.start)} - ${DateFormat.Hm(l.localeName).format(s.end)}',
+            ),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             runSpacing: 6,
             children: [
               StatusChip('${l.attSession} ${countdown(widget.now, s.end)}'),
-              StatusChip(
-                '${l.attCode} ${countdown(widget.now, s.tokenEnd(widget.now))}',
-                color: AppColors.blue,
-              ),
+              if (qr != null || (!widget.teacher && demo))
+                StatusChip(
+                  '${l.attCode} ${countdown(widget.now, qr?.expiresAt ?? s.tokenEnd(widget.now))}',
+                  color: AppColors.blue,
+                ),
             ],
           ),
           const SizedBox(height: 12),
           if (widget.teacher) ...[
-            Center(
-              child: QrImageView(
-                data: qr!,
-                size: 220,
-                backgroundColor: Colors.white,
-                padding: const EdgeInsets.all(18),
-                semanticsLabel: l.scanQr,
+            if (qrState?.hasError == true) Text(issueText(l, qrState?.error)),
+            if (qrState?.isLoading == true) const LinearProgressIndicator(),
+            if (qr != null)
+              Center(
+                child: QrImageView(
+                  data: qr.value,
+                  size: 220,
+                  backgroundColor: Colors.white,
+                  padding: const EdgeInsets.all(18),
+                  semanticsLabel: l.scanQr,
+                ),
               ),
-            ),
             const SizedBox(height: 12),
             FilledButton.icon(
               icon: const Icon(Icons.fullscreen),
@@ -363,13 +375,24 @@ class _LiveCardState extends ConsumerState<_LiveCard> {
             for (final p in present) Text('${p.name} · ${p.nim}'),
             const SizedBox(height: 8),
             OutlinedButton(
-              onPressed: () {
-                try {
-                  repo.close(s.id);
-                } on AttendanceIssue catch (e) {
-                  setState(() => _error = e);
-                }
-              },
+              onPressed: _busy
+                  ? null
+                  : () async {
+                      setState(() {
+                        _busy = true;
+                        _error = null;
+                      });
+                      try {
+                        await repo.close(s.id);
+                        if (mounted && !demo) {
+                          ref.invalidate(attendanceReportsProvider);
+                        }
+                      } on AttendanceIssue catch (e) {
+                        if (mounted) setState(() => _error = e);
+                      } finally {
+                        if (mounted) setState(() => _busy = false);
+                      }
+                    },
               child: Text(l.attClose),
             ),
           ] else if (present.isNotEmpty)
@@ -390,14 +413,16 @@ class _LiveCardState extends ConsumerState<_LiveCard> {
               onPressed: () => _check(_Mode.device),
             ),
             const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: () => _check(_Mode.inside),
-              child: Text(l.attInside),
-            ),
-            OutlinedButton(
-              onPressed: () => _check(_Mode.outside),
-              child: Text(l.attOutside),
-            ),
+            if (demo)
+              OutlinedButton(
+                onPressed: () => _check(_Mode.inside),
+                child: Text(l.attInside),
+              ),
+            if (demo)
+              OutlinedButton(
+                onPressed: () => _check(_Mode.outside),
+                child: Text(l.attOutside),
+              ),
           ],
           if (_error != null)
             Text(

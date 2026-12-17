@@ -67,3 +67,6 @@ Sambungkan HP melalui USB debugging dan pastikan adb devices menampilkan perangk
 ## Integrasi PR #3-#6
 
 Notifikasi, surat, dan UKT baca saja sekarang menerima client Supabase yang sama dengan akademik. Route yang tertunda memakai NotConnectedView. Demo tetap memakai repository mock. Lihat matriks fitur untuk batas surat, pembayaran, dan Realtime.
+
+## Stage 4C
+Presensi kini tersambung ke Supabase lokal. Lihat [panduan presensi, proyektor, ADB Reverse dan uji fisik](STAGE4C_ATTENDANCE_LOCAL.md).

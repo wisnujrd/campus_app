@@ -11,8 +11,8 @@ void main() {
   late MockDatabase db;
   late DateTime now;
   late DemoQr qr;
-  late AttendanceRepository teacher, student, other;
-  AttendanceRepository repo(String profile, UserRole role) =>
+  late MockAttendanceRepository teacher, student, other;
+  MockAttendanceRepository repo(String profile, UserRole role) =>
       MockAttendanceRepository(db, profile, role, () => now, qr);
   AttendanceSession open() => teacher.open(id, 7, 2, center, 100);
   void check(AttendanceSession s, String value, [Coordinates point = center]) =>

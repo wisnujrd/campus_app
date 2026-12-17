@@ -83,3 +83,6 @@ Lihat [riwayat tim](../CHANGELOG.md) untuk verifikasi 001-007 dan Auth sebelum p
 ## Integrasi PR #3-#6
 
 Migrasi tambahan 20261216190000_letter_drafts.sql menambah dua fungsi save_letter. Student aktif dibatasi ke pengajuan miliknya. Submit memakai transisi dan notifikasi existing. ERD fisik dan tabel tidak berubah.
+
+## Stage 4C - ekstensi skema fisik
+Migrasi 20261217000001 menambah kebijakan akurasi pada attendance_sessions, kunci HMAC pada schema privat, lima RPC presensi authenticated serta satu helper privat. Dua tabel existing masuk publikasi supabase_realtime. FK kelas/pertemuan/enrollment, UNIQUE kehadiran dan kebijakan baca tetap dipakai. Tidak ada entitas akademik baru pada ERD konseptual.

@@ -45,7 +45,13 @@ void main() {
           MockDatabase.demoPassword,
         );
     final repo = container.read(attendanceRepositoryProvider);
-    final session = repo.open('cl-if501', 7, 2, const Coordinates(-6, 106), 50);
+    final session = await repo.open(
+      'cl-if501',
+      7,
+      2,
+      const Coordinates(-6, 106),
+      50,
+    );
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -70,14 +76,14 @@ void main() {
     expect(find.text('Pemrograman Mobile'), findsOneWidget);
     expect(tester.getSize(find.byType(QrImageView)).width, greaterThan(550));
     expect(find.text('02:00'), findsOneWidget);
-    final first = repo.displayToken(session.id);
+    final first = await repo.displayToken(session.id);
     now = now.add(const Duration(seconds: 30));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
     expect(find.text('01:30'), findsOneWidget);
     expect(find.text('00:30'), findsOneWidget);
     expect(find.byKey(const ValueKey(1)), findsOneWidget);
-    expect(repo.displayToken(session.id), isNot(first));
+    expect(await repo.displayToken(session.id), isNot(first));
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(find.text('Close session'), findsOneWidget);
@@ -124,7 +130,7 @@ void main() {
         isEmpty,
       );
       const center = Coordinates(-6.2, 106.8);
-      final session = teacherRepo.open('cl-if501', 1, 5, center, 50);
+      final session = await teacherRepo.open('cl-if501', 1, 5, center, 50);
       expect(
         (await lecturer.read(
           attendanceReportsProvider.future,
@@ -135,9 +141,9 @@ void main() {
         attendanceReportsProvider.future,
       )).values.expand((v) => v).single;
       expect(visible.latest.id, session.id);
-      studentRepo.attend(
+      await studentRepo.attend(
         session.id,
-        teacherRepo.displayToken(session.id),
+        await teacherRepo.displayToken(session.id),
         center,
         simulated: true,
       );
@@ -205,11 +211,11 @@ void main() {
       expect(find.byType(QrImageView), findsOneWidget);
       final repo = container.read(attendanceRepositoryProvider);
       final id = db.attendanceSessions.single.id;
-      final first = repo.displayToken(id);
+      final first = await repo.displayToken(id);
       now = now.add(const Duration(seconds: 30));
       await tester.pump(const Duration(seconds: 1));
       await tester.pump();
-      expect(repo.displayToken(id), isNot(first));
+      expect(await repo.displayToken(id), isNot(first));
       expect(find.textContaining('14:30'), findsOneWidget);
       await login(UserRole.student);
       expect(find.byType(QrImageView), findsNothing);

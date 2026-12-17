@@ -1,7 +1,7 @@
 import '../../../l10n/app_localizations.dart';
 import '../models/attendance.dart';
 
-String issueText(AppLocalizations l, AttendanceIssue issue) => switch (issue) {
+String issueText(AppLocalizations l, Object? issue) => switch (issue) {
   AttendanceIssue.forbidden => l.attForbidden,
   AttendanceIssue.notEnrolled => l.attNotEnrolled,
   AttendanceIssue.invalidSettings => l.attInvalidSettings,
@@ -17,5 +17,7 @@ String issueText(AppLocalizations l, AttendanceIssue issue) => switch (issue) {
   AttendanceIssue.locationOff => l.attLocationOff,
   AttendanceIssue.locationFailed => l.attLocationFailed,
   AttendanceIssue.cameraFailed => l.attCameraFailed,
-  AttendanceIssue.unavailable => l.attUnavailable,
+  AttendanceIssue.inaccurateLocation => l.attInaccurateLocation,
+  AttendanceIssue.staleLocation => l.attStaleLocation,
+  _ => l.attUnavailable,
 };
